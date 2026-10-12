@@ -30,7 +30,11 @@
 #include <sys\stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
+
+#if defined __TURBOC__
 #include <alloc.h>
+#endif
+
 #include <io.h>
 #include <string.h>
 #include <ctype.h>
