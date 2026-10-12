@@ -25,7 +25,16 @@
 #include "VERSION.H"
 
 #include <stdarg.h>
+
 #include <dos.h>
+#if defined __WATCOMC__
+void     _Cdecl harderr	(int _Cdecl (*handler)());
+unsigned char	_Cdecl inportb(int __portid);
+void	 _Cdecl outport	(int __portid, int __value);
+void	 _Cdecl outportb(int __portid, unsigned char __value);
+void geninterrupt(int i);
+#endif
+
 #include <mem.h>
 #include <sys\stat.h>
 #include <fcntl.h>
@@ -33,13 +42,19 @@
 
 #if defined __TURBOC__
 #include <alloc.h>
+#elif defined __WATCOMC__
+void far  *_Cdecl farmalloc (unsigned long __nbytes);
 #endif
 
 #include <io.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>
+
 #include <conio.h>
+#if defined __WATCOMC__
+void 	 _Cdecl gotoxy		(int __x, int __y);
+#endif
 
 #ifndef __jm__
 typedef enum {false,true} boolean;
