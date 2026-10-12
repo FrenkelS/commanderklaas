@@ -1,0 +1,21 @@
+
+
+
+This diskette contains the file PKLTE105.EXE.  Type
+
+PKLTE105
+
+followed by pressing the Enter key to create the program and
+documentation files for PKLITE version 1.05.  To print the
+documentation files after running PKLTE105, type
+
+COPY *.DOC PRN
+
+followed by the return key.
+
+
+If you distribute PKLITE to friends, associates, or to a computer
+bulletin board system (BBS), please distribute the file PKLTE105.EXE
+rather than the individual files for PKLITE.
+
+
