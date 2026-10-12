@@ -7,6 +7,7 @@ tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keen1act.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c idlibc.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keendemo.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keenscrn.c
+tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c endscrn.c
 
 tasm /MX /ZI /O IDASM.ASM,RCK1\IDASM.OBJ
 
@@ -20,7 +21,7 @@ rename idlibc.obj ic.obj
 rename keendemo.obj kd.obj
 rename keenscrn.obj ks.obj
 rename idasm.obj ia.obj
-copy endscrn.obj es.obj
+rename endscrn.obj es.obj
 tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ia.obj es.obj, rck1,, X:\LIB\cs.lib
 cd ..
 
