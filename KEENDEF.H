@@ -394,7 +394,9 @@ extern int nexttile[], intile[],
 =============================================================================
 */
 
+#if defined __TURBOC__
 extern ControlStruct ctrl, lastctrl;
+#endif
 
 extern Uint32 lasttimecount;
 extern Sint32 monxmax, monymax, originxmin, originymin;
@@ -426,7 +428,11 @@ extern Sint16 switchxtile, switchytile, sparksgone;
 extern boolean buttontouched;
 extern boolean lightson;
 extern Sint16 lastdir;
+
+#if defined __TURBOC__
 extern ControlStruct ctrl, ctrl2;
+#endif
+
 extern Sint16 ankhtime;
 extern Sint16 levelnum;
 

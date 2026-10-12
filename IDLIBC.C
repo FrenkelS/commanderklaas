@@ -511,6 +511,9 @@ ControlStruct ControlMouse ()
      ymove = 0;
  ControlStruct action;
 
+#if defined __WATCOMC__
+ return action;
+#else
  _AX = 3;
  geninterrupt (0x33);		/* mouse status */
  newx = _CX;
@@ -558,6 +561,7 @@ ControlStruct ControlMouse ()
  }
 
  return (action);
+#endif
 }
 
 /*
@@ -589,7 +593,9 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 
  outportb (0x201,inportb (0x201));	/* start the signal pulse */
 
+#if defined __TURBOC__
  asm cli;
+#endif
 
  do
  {
@@ -600,7 +606,9 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
    *ycount+=a2;
  } while ((a1+a2!=0) && (*xcount<500) && (*ycount<500));
 
+#if defined __TURBOC__
  asm sti;
+#endif
 }
 
 
@@ -751,7 +759,9 @@ void LoadDemo (int demonum)
   strcat (str,".");
   strcat (str,_extension);
 
+#if defined __TURBOC__
   LoadFile (str,MK_FP(_DS,&demobuffer));
+#endif
   level=demobuffer[0];
   demoptr = &demobuffer[1];
   indemo = demoplay;
@@ -767,7 +777,9 @@ void SaveDemo (int demonum)
   strcat (str,".");
   strcat (str,_extension);
 
+#if defined __TURBOC__
   SaveFile (str,MK_FP(_DS,&demobuffer),(demoptr-&demobuffer[0]));
+#endif
   indemo = notdemo;
 }
 
@@ -878,6 +890,9 @@ unsigned long LoadFile(char *filename,char huge *buffer)
  buf1=FP_OFF(buffer);
  buf2=FP_SEG(buffer);
 
+#if defined __WATCOMC__
+	return 0;
+#else
 asm		mov	WORD PTR foff1,0  	// file offset = 0 (start)
 asm		mov	WORD PTR foff2,0
 
@@ -948,7 +963,7 @@ asm		mov	ah,3eh
 asm		int	21h
 
 return (flength2*0x10000+flength1);
-
+#endif
 }
 
 //===========================================================================
@@ -969,6 +984,7 @@ void SaveFile(char *filename,char huge *buffer, long size)
  buf1=FP_OFF(buffer);
  buf2=FP_SEG(buffer);
 
+#if defined __TURBOC__
 asm		mov	WORD PTR foff1,0  		// file offset = 0 (start)
 asm		mov	WORD PTR foff2,0
 
@@ -1020,7 +1036,7 @@ out:
 asm		mov	bx,handle		// CLOSE w/handle
 asm		mov	ah,3eh
 asm		int	21h
-
+#endif
 }
 
 //==========================================================================
@@ -1848,6 +1864,7 @@ unsigned LZW_ReadCode(void)
 
 void FadeIn(void)
 {
+#if defined __TURBOC__
 	WaitVBL(1);
 	_ES=FP_SEG(&colors[0]);
 	_DX=FP_OFF(&colors[0]);
@@ -1870,6 +1887,7 @@ void FadeIn(void)
 	_DX=FP_OFF(&colors[3]);
 	_AX=0x1002;
 	geninterrupt(0x10);
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////
@@ -1879,6 +1897,7 @@ void FadeIn(void)
 ////////////////////////////////////////////////////////////////////
 void FadeOut(void)
 {
+#if defined __TURBOC__
 	WaitVBL(1);
 	_ES=FP_SEG(&colors[3]);
 	_DX=FP_OFF(&colors[3]);
@@ -1899,6 +1918,7 @@ void FadeOut(void)
 	_DX=FP_OFF(&colors[0]);
 	_AX=0x1002;
 	geninterrupt(0x10);
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////
@@ -1973,9 +1993,11 @@ void LoadGraphics(void)
 		latchbuffer = bloadin(filename);
 	latchbufferstart = lastparalloc;
 
+#if defined __TURBOC__
 	// start graphics mode:
 	_AX = 0xD;
 	geninterrupt(0x10);
+#endif
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
@@ -2016,11 +2038,13 @@ void LoadGraphics(void)
 	// latch buffer is no longer needed:
 	farfree(latchbufferstart);
 
+#if defined __TURBOC__
 	// set border color to (dark) cyan:
 	_AH = 0x10;
 	_AL = 1;
 	_BH = 3;
 	geninterrupt(0x10);
+#endif
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15, 76, ONEMOMENPIC);
@@ -2073,6 +2097,7 @@ void LoadGraphics(void)
 			height = spritetable[i*4].height;
 			extrabits = (p == 4) * 0xFF;
 
+#if defined __TURBOC__
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;
@@ -2133,6 +2158,7 @@ shift1step2:
 				pop	di;
 				pop	si;
 			}
+#endif
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
@@ -2155,6 +2181,7 @@ shift1step2:
 			height = (spritetable+i*4)[2].height;
 			extrabits = (p == 4) * 0xFF;
 
+#if defined __TURBOC__
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;
@@ -2209,6 +2236,7 @@ shift2step2:
 				pop	di;
 				pop	si;
 			}
+#endif
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
@@ -2231,6 +2259,7 @@ shift2step2:
 			height = (spritetable+i*4)[3].height;
 			extrabits = (p == 4) * 0xFF;
 
+#if defined __TURBOC__
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;
@@ -2285,6 +2314,7 @@ shift3step2:
 				pop	di;
 				pop	si;
 			}
+#endif
 
 			planesrc[p] = planedst[p];	// not actually required here...
 		}

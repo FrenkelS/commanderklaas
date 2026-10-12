@@ -295,11 +295,13 @@ Sint16 ErrorHandler(void)
 	TILE_ALIGN(originx);
 	TILE_ALIGN(originy);
 
+#if defined __TURBOC__
 	// get video mode:
 	asm	mov	ah, 0Fh;
 	asm	int	10h;
 	asm	xor	ah, ah;
 	asm	mov	videomode, ax;
+#endif
 
 	if (videomode == 0xD)	// 320x200 (16 colors) graphics mode
 	{
@@ -310,11 +312,13 @@ Sint16 ErrorHandler(void)
 		Print("back in (if it's out) and press a key\n");
 		Print("to retry, or ESC to abort:");
 
+#if defined __TURBOC__
 		// apply palette (in case screen was faded out):
 		_ES = FP_SEG(&palette);
 		_DX = FP_OFF(&palette);
 		_AX = 0x1002;
 		geninterrupt(0x10);
+#endif
 
 		scan = Get();
 
@@ -357,9 +361,11 @@ Sint16 ErrorHandler(void)
 	}
 	else
 	{
+#if defined __TURBOC__
 		// change to text mode (and clear screen):
 		_AX = 3;
 		geninterrupt(0x10);
+#endif
 
 #if VERSION <= VER_100
 		printf("Please reset your computer. Programs will not load correctly now.\n");

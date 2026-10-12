@@ -1098,11 +1098,13 @@ void TurnLightsOn(void)
 	lightson = true;
 	WaitVBL(1);
 
+#if defined __TURBOC__
 	// set palette:
 	_ES = FP_SEG(&colors[3]);
 	_DX = FP_OFF(&colors[3]);
 	_AX = 0x1002;
 	geninterrupt(0x10);
+#endif
 }
 
 
@@ -1119,11 +1121,13 @@ void TurnLightsOff(void)
 	lightson = false;
 	WaitVBL(1);
 
+#if defined __TURBOC__
 	// set palette:
 	_ES = FP_SEG(&colors[1]);
 	_DX = FP_OFF(&colors[1]);
 	_AX = 0x1002;
 	geninterrupt(0x10);
+#endif
 }
 
 
@@ -2730,11 +2734,13 @@ void BorderFlash(pobjtype *pob)
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 > 300)
 	{
+#if defined __TURBOC__
 		// set border color to cyan:
 		_AH = 0x10;
 		_AL = 1;
 		_BH = 3;
 		geninterrupt(0x10);
+#endif
 
 		// remove flasher object:
 		pob->type = POBJ_NOTHING;
@@ -2744,19 +2750,23 @@ void BorderFlash(pobjtype *pob)
 		// flip border color (brown and cyan):
 		if (((Uint16)timecount >> 6) & 1)
 		{
+#if defined __TURBOC__
 			// set border color to brown:
 			_AH = 0x10;
 			_AL = 1;
 			_BH = 14;
 			geninterrupt(0x10);
+#endif
 		}
 		else
 		{
+#if defined __TURBOC__
 			// set border color to cyan:
 			_AH = 0x10;
 			_AL = 1;
 			_BH = 3;
 			geninterrupt(0x10);
+#endif
 		}
 	}
 }

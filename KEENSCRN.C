@@ -2382,7 +2382,8 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outportb(SC_INDEX, SC_MAPMASK);
 		outportb(SC_INDEX+1, 15);
 		minY *= SCREENWIDTH*8;
-		
+
+#if defined __TURBOC__
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
@@ -2400,6 +2401,7 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		asm	pop	di;
 		asm	pop	si;
 		asm	popf;
+#endif
 		break;
 
 	case 1:	// move graphics up (scroll down)
@@ -2409,7 +2411,8 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outportb(SC_INDEX+1, 15);
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
-		
+
+#if defined __TURBOC__
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
@@ -2427,6 +2430,7 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		asm	pop	di;
 		asm	pop	si;
 		asm	popf;
+#endif
 		break;
 	}
 }

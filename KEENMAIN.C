@@ -73,9 +73,11 @@ exittype LevelDone;
 Sint16 numobj;
 objtype objlist[MAXOBJECTS];
 
+#if defined __TURBOC__
 // unused dummy variables:
 static ControlStruct ctrl, lastctrl;
 static Sint16 keensleft, SNDstarter;
+#endif
 
 /*
 =============================================================================
@@ -1237,8 +1239,10 @@ void HandleUserKeys(void)
 void Quit(char *error)
 {
 	// change to text mode (and clear the screen):
+#if defined __TURBOC__
 	_AX = 3;
 	geninterrupt(0x10);
+#endif
 
 	if (!*error)
 	{

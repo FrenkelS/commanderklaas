@@ -28,10 +28,12 @@
 
 #include <dos.h>
 #if defined __WATCOMC__
-void     _Cdecl harderr	(int _Cdecl (*handler)());
-unsigned char	_Cdecl inportb(int __portid);
-void	 _Cdecl outport	(int __portid, int __value);
-void	 _Cdecl outportb(int __portid, unsigned char __value);
+void     harderr	(int (*handler)());
+void     hardresume	(int __axret);
+unsigned char	inportb(int __portid);
+void	 outport	(int __portid, int __value);
+void	 outportb(int __portid, unsigned char __value);
+void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
 void geninterrupt(int i);
 #endif
 
@@ -43,7 +45,8 @@ void geninterrupt(int i);
 #if defined __TURBOC__
 #include <alloc.h>
 #elif defined __WATCOMC__
-void far  *_Cdecl farmalloc (unsigned long __nbytes);
+void farfree  (void far *__block);
+void far  *farmalloc (unsigned long __nbytes);
 #endif
 
 #include <io.h>
@@ -53,7 +56,7 @@ void far  *_Cdecl farmalloc (unsigned long __nbytes);
 
 #include <conio.h>
 #if defined __WATCOMC__
-void 	 _Cdecl gotoxy		(int __x, int __y);
+void 	 gotoxy		(int __x, int __y);
 #endif
 
 #ifndef __jm__
