@@ -1,11 +1,11 @@
 @echo off
-cycles max
+cycles 50000
 
 rem *** Mount the Turbo C++ 1.0 directory as drive X: ***
-mount x D:\DOS\TCPP100
+mount x C:\DOS\PROGTAAL\TCPP100
 
 rem *** Mount the Turbo Assembler directory as drive W: ***
-mount w D:\DOS\SOURCE\TASM200
+mount w C:\DOS\PROGTAAL\TASM200
 
 rem *** Make sure TC++ and TASM executables are in the PATH environment: ***
-set PATH=%PATH%;X:\BIN;W:\
+set PATH=X:\BIN;W:\;%PATH%
