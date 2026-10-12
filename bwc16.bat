@@ -9,6 +9,7 @@ set CFLAGS=-0 -os -bcl=dos -ms -q -wx -D_seg=
 @set GLOBOBJS=%GLOBOBJS% keenscrn.c
 @set GLOBOBJS=%GLOBOBJS% idasm.c
 @set GLOBOBJS=%GLOBOBJS% endscrn.c
+@set GLOBOBJS=%GLOBOBJS% watcom.c
 
 wcl %GLOBOBJS% %CFLAGS% -fe=rck1w.exe -fm=rck1w.map
 
