@@ -86,7 +86,6 @@ char extern ch,str[80];		// scratch variables
 typedef void _seg * memptr;
 
 void extern _seg *egasprites[5];	// spriteptr for each plane
-extern char far *maprle;
 extern unsigned lzw_maxcode, lzw_tablesize;
 
 /*
@@ -244,7 +243,6 @@ void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
 
 void RLEWExpand (unsigned far *source, unsigned far *dest);
-long RLEWCompress (unsigned far *source, long length, unsigned far *dest);
 
 void RLEExpand (char far *source,char far *dest);
 unsigned long RLECompress (char far *source, unsigned long Length, char far *dest);
@@ -444,14 +442,9 @@ int extern win_xl,win_yl,win_xh,win_yh;
 
 int Get (void);
 int Input(char *string,int max);
-unsigned InputInt(void);
 void Print (const char *str);
 void PrintC(char *string);
-void PrintHexB(unsigned char value);
-void PrintHex(unsigned value);
-void PrintBin(unsigned value);
 void PrintInt (int val);
-void PrintLong (long val);
 
 void DrawWindow (int xl, int yl, int xh, int yh);
 void EraseWindow (void);
@@ -460,7 +453,6 @@ void CenterWindow (int width, int height);
 void ExpWin (int width, int height);
 void ExpWinH (int width, int height);
 void ExpWinV (int width, int height);
-void DrawFrame(int x1,int y1,int x2,int y2,int type);
 
 
 /*

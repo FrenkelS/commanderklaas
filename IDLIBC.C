@@ -51,7 +51,6 @@ char key[8],keyB1,keyB2;
 
 void interrupt (*oldint9) ()=NULL;	// always present, but only used when OLDKEYBOARD is defined
 
-char	demobuffer[5002];
 char	*demoptr;
 enum demoenum indemo;
 
@@ -726,71 +725,6 @@ ControlStruct ControlPlayer (int player)
 }
 
 
-////////////////////////
-//
-// RecordDemo
-// Clears the demo buffer and starts capturing events
-//
-////////////////////////
-
-void RecordDemo (void)
-{
-  demobuffer[0]=level;
-  demoptr = &demobuffer[1];
-  indemo = recording;
-}
-
-
-////////////////////////
-//
-// LoadDemo / SaveDemo
-// Loads a demo from disk or
-// saves the accumulated demo command string to disk
-//
-////////////////////////
-
-void LoadDemo (int demonum)
-{
-  char st2[5];
-
-  strcpy (str,"DEMO");
-  itoa (demonum,st2,10);
-  strcat (str,st2);
-  strcat (str,".");
-  strcat (str,_extension);
-
-#if defined __TURBOC__
-  LoadFile (str,MK_FP(_DS,&demobuffer));
-#endif
-  level=demobuffer[0];
-  demoptr = &demobuffer[1];
-  indemo = demoplay;
-}
-
-void SaveDemo (int demonum)
-{
-  char st2[5];
-
-  strcpy (str,"DEMO");
-  itoa (demonum,st2,10);
-  strcat (str,st2);
-  strcat (str,".");
-  strcat (str,_extension);
-
-#if defined __TURBOC__
-  SaveFile (str,MK_FP(_DS,&demobuffer),(demoptr-&demobuffer[0]));
-#endif
-  indemo = notdemo;
-}
-
-
-////////////////////////
-//
-// StartDemo
-//
-////////////////////////
-
-
 #define DRAWCHAR(x,y,n) DrawChar(x,(y)*8,n)
 
 /*
@@ -1092,49 +1026,6 @@ void huge *tileptr;		// 16*16 tileset
 void huge *picptr;		// any size picture set
 //void huge *spriteptr;		// any size masked and hit rect sprites
 
-/*
-========================
-=
-= egasplitscreen
-=
-========================
-*/
-
-void EGASplitScreen (int linenum)
-{
-  WaitVBL (1);
-  if (videocard==VGAcard)
-    linenum*=2;
-  outportb (CRTC_INDEX,CRTC_LINECOMPARE);
-  outportb (CRTC_INDEX+1,linenum % 256);
-  outportb (CRTC_INDEX,CRTC_OVERFLOW);
-  outportb (CRTC_INDEX+1, 1+16*(linenum/256));
-  if (videocard==VGAcard)
-  {
-    outportb (CRTC_INDEX,CRTC_MAXSCANLINE);
-    outportb (CRTC_INDEX+1,inportb(CRTC_INDEX+1) & (255-64));
-  }
-}
-
-
-/*
-========================
-=
-= crtcstart
-=
-========================
-*/
-
-void CRTCstart (unsigned start)
-{
-  WaitVBL (1);
-  outportb (CRTC_INDEX,CRTC_STARTLOW);
-  outportb (CRTC_INDEX+1,start & 0xFF);
-  outportb (CRTC_INDEX,CRTC_STARTHIGH);
-  outportb (CRTC_INDEX+1,(start >> 8));
-}
-
-
 
 /*
 ============================================================================
@@ -1262,35 +1153,6 @@ void ExpWinV (int width, int height)
 }
 
 
-//////////////////////////////////////////////////
-//
-// Draw Frame 0/1 (for flashing)
-//
-//////////////////////////////////////////////////
-void DrawFrame(int x1,int y1,int x2,int y2,int type)
-{
- int loop;
-
- type=type*22+1;
-
- for (loop=x1+1;loop<x2;loop++)
-   {
-    DRAWCHAR(loop,y1,type+1);
-    DRAWCHAR(loop,y2,type+6);
-   }
- for (loop=y1+1;loop<y2;loop++)
-   {
-    DRAWCHAR(x1,loop,type+3);
-    DRAWCHAR(x2,loop,type+4);
-   }
-
- DRAWCHAR(x1,y1,type);
- DRAWCHAR(x2,y1,type+2);
- DRAWCHAR(x2,y2,type+7);
- DRAWCHAR(x1,y2,type+5);
-}
-
-
 /////////////////////////
 //
 // Get
@@ -1366,7 +1228,7 @@ void Print (const char *str)
 
 ///////////////////////////
 //
-// PrintInt / PrintLong
+// PrintInt
 // Converts the value to a string and Prints it
 //
 ///////////////////////////
@@ -1374,12 +1236,6 @@ void Print (const char *str)
 void PrintInt (int val)
 {
   itoa(val,str,10);
-  Print (str);
-}
-
-void PrintLong (long val)
-{
-  ltoa(val,str,10);
   Print (str);
 }
 
@@ -1403,58 +1259,6 @@ long Verify(char *filename)
 
 ////////////////////////////////////////////////////////////////////
 //
-// Print hex byte
-//
-////////////////////////////////////////////////////////////////////
-void PrintHexB(unsigned char value)
-{
- int loop;
- char hexstr[16]="0123456789ABCDEF",str[2]="";
-
- for (loop=0;loop<2;loop++)
-   {
-    str[0]=hexstr[(value>>(1-loop)*4)&15];
-    Print(str);
-   }
-}
-
-
-
-
-////////////////////////////////////////////////////////////////////
-//
-// Print hex
-//
-////////////////////////////////////////////////////////////////////
-void PrintHex(unsigned value)
-{
- Print("$");
- PrintHexB(value>>8);
- PrintHexB(value&0xff);
-}
-
-
-
-
-////////////////////////////////////////////////////////////////////
-//
-// Print bin
-//
-////////////////////////////////////////////////////////////////////
-void PrintBin(unsigned value)
-{
- int loop;
-
- Print("%");
- for (loop=0;loop<16;loop++)
-    if ((value>>15-loop)&1) Print("1"); else Print("0");
-}
-
-
-
-
-////////////////////////////////////////////////////////////////////
-//
 // center Print
 //
 ////////////////////////////////////////////////////////////////////
@@ -1462,55 +1266,6 @@ void PrintC(char *string)
 {
  sx=1+screencenterx-(strlen(string)/2);
  Print(string);
-}
-
-
-
-
-////////////////////////////////////////////////////////////////////
-//
-// Input unsigned
-//
-////////////////////////////////////////////////////////////////////
-unsigned InputInt(void)
-{
- char string[18]="",digit,hexstr[16]="0123456789ABCDEF";
- unsigned value,loop,loop1;
-
- Input(string,17);
- if (string[0]=='$')
-   {
-    int digits;
-
-    digits=strlen(string)-2;
-    if (digits<0) return 0;
-
-    for (value=0,loop1=0;loop1<=digits;loop1++)
-      {
-       digit=toupper(string[loop1+1]);
-       for (loop=0;loop<16;loop++)
-       if (digit==hexstr[loop])
-	    {
-	     value|=(loop<<(digits-loop1)*4);
-	     break;
-	    }
-      }
-   }
- else if (string[0]=='%')
-   {
-    int digits;
-
-    digits=strlen(string)-2;
-    if (digits<0) return 0;
-
-    for (value=0,loop1=0;loop1<=digits;loop1++)
-      {
-       if (string[loop1+1]<'0' || string[loop1+1]>'1') return 0;
-       value|=(string[loop1+1]-'0')<<(digits-loop1);
-      }
-   }
- else value=atoi(string);
- return value;
 }
 
 
@@ -1557,12 +1312,9 @@ int Input(char *string,int max)
 ===========================================================================
 */
 
-long score/*,highscore*/;
 int level/*,bestlevel*/;
 
 char *_extension = "PCR";
-
-char far *maprle;
 
 //LevelDef far *levelheader;
 //unsigned far *mapplane[4];		// points into map
@@ -2338,62 +2090,6 @@ shift3step2:
 /*
 ======================
 =
-= RLEWcompress
-=
-======================
-*/
-
-long RLEWCompress (unsigned far *source, long length, unsigned far *dest)
-{
-  long complength;
-  unsigned value,count,i;
-  unsigned far *start,far *end;
-
-  start = dest;
-  dest += 2;	// leave space for length value
-
-  end = source + (length+1)/2;
-
-//
-// compress it
-//
-  do
-  {
-    count = 1;
-    value = *source++;
-    while (*source == value && source<end)
-    {
-      count++;
-      source++;
-    }
-    if (count>3 || value == RLETAG)
-    {
-    //
-    // send a tag / count / value string
-    //
-      *dest++ = RLETAG;
-      *dest++ = count;
-      *dest++ = value;
-    }
-    else
-    {
-    //
-    // send word without compressing
-    //
-      for (i=1;i<=count;i++)
-        *dest++ = value;
-	}
-
-  } while (source<end);
-
-  complength = 2*(dest-start);
-  *(long far *)start = length;
-  return complength;
-}
-
-/*
-======================
-=
 = RLEWexpand
 =
 ======================
@@ -2435,15 +2131,6 @@ void RLEWExpand (unsigned far *source, unsigned far *dest)
 
 }
 
-
-// dummy variables:
-char _unk_idlib_2[10];
-#ifdef USE_LZW
-char _unk_idlib_3[4];
-char _unk_idlib_4[2];
-#endif
-char _unk_idlib_5[16];
-char _unk_idlib_6[50];
 
 #ifndef USE_LZW
 char lzw_stack[2];
