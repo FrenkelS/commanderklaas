@@ -112,6 +112,20 @@ void RF_Clear(void)
 }
 
 
+//====================
+//
+// RF_ForceRefresh
+// Forces refresh to redraw all tiles (both pages)
+//
+//====================
+
+void RF_ForceRefresh(void)
+{
+	memset(oldtiles,  0xff, sizeof(oldtiles));
+	memset(oldtiles2, 0xff, sizeof(oldtiles2));
+}
+
+
 /*
 =====================
 =

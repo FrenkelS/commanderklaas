@@ -14,19 +14,6 @@ char huge *SoundData;
 
 //====================
 //
-// RF_ForceRefresh
-// Forces refresh to redraw all tiles (both pages)
-//
-//====================
-
-void RF_ForceRefresh(void)
-{
-	Quit("Implement me: RF_ForceRefresh");
-}
-
-
-//====================
-//
 // VidRefresh
 //
 //====================

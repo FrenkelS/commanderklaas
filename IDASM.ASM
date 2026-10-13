@@ -265,30 +265,6 @@ endif
 ENDM
 
 
-;====================
-;
-; RF_ForceRefresh
-; Forces refresh to redraw all tiles (both pages)
-;
-;====================
-
-PROC	RF_ForceRefresh
-	USES	DI
-	PUBLIC	RF_ForceRefresh
-
-	mov	cx, PORTTILECOUNT
-	mov	ax, ds
-	mov	es, ax
-	mov	di, offset oldtiles
-	mov	ax, -1
-	rep stosw
-	mov	cx, PORTTILECOUNT
-	mov	di, offset oldtiles2
-	rep stosw
-	ret
-ENDP
-
-
 ifdef USELOOPS
 
 ;=======================================================================
