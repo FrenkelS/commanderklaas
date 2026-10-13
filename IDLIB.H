@@ -86,8 +86,6 @@ char extern ch,str[80];		// scratch variables
 #undef outport
 #undef outportb
 
-typedef void _seg * memptr;
-
 void extern _seg *egasprites[5];	// spriteptr for each plane
 extern unsigned lzw_maxcode, lzw_tablesize;
 
@@ -124,7 +122,6 @@ extern	long	timecount;
 
 extern	unsigned int8hook;	// address of function to call every tic
 
-extern	memptr	soundseg;
 extern	unsigned sndptr;
 
 void StartupSound (void);

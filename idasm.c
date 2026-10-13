@@ -154,7 +154,7 @@ int NoBiosKey(int parm)
 // StartupSound
 //
 // Sets up the new INT 8 ISR and various internal pointers.
-// Assumes that the calling program has pointer soundseg to something
+// Assumes that the calling program has pointer SoundData to something
 // meaningful...
 //
 //========

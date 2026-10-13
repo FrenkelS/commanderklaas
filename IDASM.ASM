@@ -1470,10 +1470,6 @@ CODESEG
 ;
 ; StartupKbd
 ;
-; Sets up the new INT 8 ISR and various internal pointers.
-; Assumes that the calling program has pointer soundseg to something
-; meaningful...
-;
 ;========
 
 PROC	StartupKbd
@@ -1761,9 +1757,7 @@ dontplay	dw	0	;set to 1 to avoid all interrupt and timer stuff
 
 int8hook	dw	0	;gets called every tic if not null
 
-soundseg	dw	?
-
-PUBLIC soundmode,dontplay,timecount,inttime,int8hook,soundseg,sndptr
+PUBLIC soundmode,dontplay,timecount,inttime,int8hook,sndptr
 PUBLIC SndPriority,SoundData
 
         CODESEG
@@ -1774,7 +1768,7 @@ PUBLIC SndPriority,SoundData
 ; StartupSound
 ;
 ; Sets up the new INT 8 ISR and various internal pointers.
-; Assumes that the calling program has pointer soundseg to something
+; Assumes that the calling program has pointer SoundData to something
 ; meaningful...
 ;
 ;========
