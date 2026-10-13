@@ -75,24 +75,6 @@ void DrawTile(int x, int y, int tilenum)
 
 //============
 //
-// DrawPic (int xcoord, int ycoord, int picnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawPic(int x, int y, int picnum)
-{
-	UNUSED(x);
-	UNUSED(y);
-	UNUSED(picnum);
-
-	Quit("Implement me: DrawPic");
-}
-
-
-//============
-//
 // DrawSprite (int xcoord, int ycoord, int spritenum)
 //
 // xcoord in bytes, ycoord in pixels

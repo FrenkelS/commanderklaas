@@ -585,7 +585,7 @@ endif
 	push	[WORD piclist + draw_num + bp]
 	push	[WORD piclist + draw_y + bp]
 	push	[WORD piclist + draw_x + bp]
-	call	DrawPic
+	call	DrawPic_ASM
 	add	sp, 6
 	pop	cx
 	add	bp, drawsize
@@ -1004,9 +1004,8 @@ ENDP
 ;
 ;============
 
-PROC	DrawPic xcoord:WORD, ycoord:WORD, picnum:WORD
+PROC	DrawPic_ASM xcoord:WORD, ycoord:WORD, picnum:WORD
 USES	SI,DI
-PUBLIC	DrawPic
 
 
 	mov	si,[picnum]
