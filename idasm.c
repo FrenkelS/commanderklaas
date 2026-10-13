@@ -99,7 +99,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 void StartupKbd(void)
 {
-	Quit("Implement me: StartupKbd");
+	// TODO Implement StartupKbd
 }
 
 
@@ -111,7 +111,7 @@ void StartupKbd(void)
 
 void ShutdownKbd(void)
 {
-	Quit("Implement me: ShutdownKbd");
+	// TODO Implement ShutdownKbd
 }
 
 
@@ -143,7 +143,7 @@ int NoBiosKey(int parm)
 
 void StartupSound(void)
 {
-	Quit("Implement me: StartupSound");
+	// TODO Implement StartupSound
 }
 
 
@@ -155,7 +155,7 @@ void StartupSound(void)
 
 void ShutdownSound(void)
 {
-	Quit("Implement me: ShutdownSound");
+	// TODO Implement ShutdownSound
 }
 
 
