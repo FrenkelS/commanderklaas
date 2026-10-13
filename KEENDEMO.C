@@ -2027,7 +2027,6 @@ void MenuLoop(void)
 =====================
 */
 
-#pragma argsused
 boolean MainMenuLoop(Sint16 screen)
 {
 	Sint16 i, anim;
@@ -2037,6 +2036,8 @@ boolean MainMenuLoop(Sint16 screen)
 	ControlStruct ctrl;
 
 #if VERSION >= VER_100
+	UNUSED(screen);
+
 	do
 	{
 		if (originx != X_TITLE)

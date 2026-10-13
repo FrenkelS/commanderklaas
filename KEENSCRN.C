@@ -1795,7 +1795,6 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 =====================
 */
 
-#pragma argsused
 boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
 {
 #if (EPISODE == 1) //---------------------------------------------------------

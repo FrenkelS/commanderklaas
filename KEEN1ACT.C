@@ -1085,9 +1085,11 @@ static void TankFire(void)
 =====================
 */
 
-#pragma argsused
 static void TankContact(objtype *ob, objtype *hit)
 {
+	UNUSED(ob);
+	UNUSED(hit);
+
 	// do nothing
 }
 

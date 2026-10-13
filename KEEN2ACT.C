@@ -1134,9 +1134,11 @@ void GuardStand(void)
 =====================
 */
 
-#pragma argsused
 void GuardContact(objtype *ob, objtype *hit)
 {
+	UNUSED(ob);
+	UNUSED(hit);
+
 	// do nothing
 }
 

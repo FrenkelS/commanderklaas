@@ -77,6 +77,8 @@ char extern ch,str[80];		// scratch variables
 // The MK_FP macro breaks when seg is a long int or a far pointer, here's a workaround:
 #define MY_FP(seg, ofs) MK_FP((unsigned)(seg), (ofs))
 
+#define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
+
 #undef inport
 #undef inportb
 #undef outport

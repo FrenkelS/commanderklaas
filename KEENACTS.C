@@ -177,9 +177,11 @@ void BadThink(void)
 =====================
 */
 
-#pragma argsused
 void BadContact(objtype *ob, objtype *hit)
 {
+	UNUSED(ob);
+	UNUSED(hit);
+
 	Quit("Bad contact pointer!");
 }
 
