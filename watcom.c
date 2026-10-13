@@ -4,18 +4,6 @@
 #include "idlib.h"
 
 
-void disable(void)
-{
-	Quit("Implement me: disable");
-}
-
-
-void enable(void)
-{
-	Quit("Implement me: enable");
-}
-
-
 void harderr(int (*handler)())
 {
 	UNUSED(handler);

@@ -589,7 +589,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 
  outp(0x201,inp(0x201));	/* start the signal pulse */
 
- disable();
+ _disable();
 
  do
  {
@@ -600,7 +600,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
    *ycount+=a2;
  } while ((a1+a2!=0) && (*xcount<500) && (*ycount<500));
 
- enable();
+ _enable();
 }
 
 

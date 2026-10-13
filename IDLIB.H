@@ -27,15 +27,19 @@
 #include <stdarg.h>
 
 #include <dos.h>
-#if defined __TURBOC__
+#if defined __TURBOC__ && __TURBOC__ < 0x0297
+#define _disable disable
+#define _enable  enable
+
 #define outpw outport
-#elif defined __WATCOMC__
-void     disable	(void);
-void     enable	(void);
+#endif
+
+#if defined __WATCOMC__
 void     harderr	(int (*handler)());
 void     hardresume	(int __axret);
 void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
 #endif
+
 
 #include <mem.h>
 #include <sys\stat.h>
