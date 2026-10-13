@@ -852,23 +852,23 @@ void _fmemcpy(void far *dst, const void far *src, size_t size)
 
 #define BUFFERSIZE 512
 
-static void _ffread(unsigned int seg, long size, FILE* fp)
+static void _ffread(void huge* ptr, long size, FILE* fp)
 {
+	char huge* dest = ptr;
 	char buffer[BUFFERSIZE];
 
 	while (size >= BUFFERSIZE)
 	{
 		fread(buffer, BUFFERSIZE, 1, fp);
-		_fmemcpy(MK_FP(seg, 0), &buffer[0], BUFFERSIZE);
-
-		seg  += BUFFERSIZE / 16;
+		_fmemcpy(dest, &buffer[0], BUFFERSIZE);
+		dest += BUFFERSIZE;
 		size -= BUFFERSIZE;
 	}
 
 	if (size > 0)
 	{
 		fread(buffer, size, 1, fp);
-		_fmemcpy(MK_FP(seg, 0), &buffer[0], size);
+		_fmemcpy(dest, &buffer[0], size);
 	}
 }
 
@@ -880,20 +880,13 @@ void LoadFile(char *filename,char huge *buffer)
 	struct stat fileinfo;
 	FILE *fp;
 
-	if (FP_OFF(buffer) != 0)
-	{
-		char errormessage[80];
-		sprintf(errormessage, "Implement me: LoadFile(%s)", filename);
-		Quit(errormessage);
-	}
-
 	handle = open(filename, O_BINARY);
 	fstat(handle, &fileinfo);
 	length = fileinfo.st_size;
 	close(handle);
 
 	fp = fopen(filename, "rb");
-	_ffread(FP_SEG(buffer), length, fp);
+	_ffread(buffer, length, fp);
 	fclose(fp);
 }
 
