@@ -1,4 +1,4 @@
-set CFLAGS=-0 -os -bcl=dos -ms -q -wx -D_seg=
+set CFLAGS=-0 -os -bcl=dos -ms -q -wx
 
 @set GLOBOBJS=
 @set GLOBOBJS=%GLOBOBJS% tinfck1.c

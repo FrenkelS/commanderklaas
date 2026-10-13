@@ -2413,6 +2413,7 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		maxY += SCREENWIDTH*8 - 1;
 
 #if defined __WATCOMC__
+	Quit("Implement me: ScrollTextWindow");
 #else
 		asm	pushf;
 		asm	push	si;

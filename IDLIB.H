@@ -86,7 +86,7 @@ char extern ch,str[80];		// scratch variables
 #undef outport
 #undef outportb
 
-void extern _seg *egasprites[5];	// spriteptr for each plane
+extern unsigned int egasprites[5];	// spriteptr for each plane
 extern unsigned lzw_maxcode, lzw_tablesize;
 
 /*

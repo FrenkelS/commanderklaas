@@ -1689,7 +1689,7 @@ int numchars,numtiles,numpics,numsprites;
 void huge *charptr;
 void huge *tileptr;
 void huge *picptr;
-void _seg *egasprites[5];	// spriteptr for each plane
+unsigned int egasprites[5];	// spriteptr for each plane
 
 #if VERSION >= VER_134
 long latchsize;
@@ -1731,7 +1731,7 @@ void LoadGraphics(void)
 	}
 	for (i = 0; i < 5; i++)
 	{
-		egasprites[i] = (void _seg *)paralloc(spriteplanesize);
+		egasprites[i] = FP_SEG(paralloc(spriteplanesize));
 	}
 
 	strcpy(filename, "EGALATCH.");
@@ -1822,7 +1822,7 @@ void LoadGraphics(void)
 		for (plane = 0; plane < 5; plane++)
 		{
 			planesrc[plane] = MY_FP(FP_SEG(spriteSourceOffset)+FP_SEG(spritebuffer)+(grhead->spritesize*plane)/16, FP_OFF(spriteSourceOffset));
-			planedst[plane] = MY_FP(FP_SEG(spriteDestOffset)+FP_SEG(egasprites[plane]), FP_OFF(spriteDestOffset));
+			planedst[plane] = MY_FP(FP_SEG(spriteDestOffset)+egasprites[plane], FP_OFF(spriteDestOffset));
 
 			movedata(FP_SEG(planesrc[plane]), FP_OFF(planesrc[plane]), FP_SEG(planedst[plane]), FP_OFF(planedst[plane]), size);
 		}
@@ -1835,7 +1835,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[1].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+FP_SEG(egasprites[p]), FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
 
 			dstoff = FP_OFF(planedst[p]);
 			dstseg = FP_SEG(planedst[p]);
@@ -1921,7 +1921,7 @@ shift1step2:
 		(spritetable+i*4)[2].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+FP_SEG(egasprites[p]), FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
 
 			dstoff = FP_OFF(planedst[p]);
 			dstseg = FP_SEG(planedst[p]);
@@ -1932,6 +1932,7 @@ shift1step2:
 			extrabits = (p == 4) * 0xFF;
 
 #if defined __WATCOMC__
+	Quit("Implement me: LoadGraphics");
 #else
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
@@ -2000,7 +2001,7 @@ shift2step2:
 		(spritetable+i*4)[3].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+FP_SEG(egasprites[p]), FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
 
 			dstoff = FP_OFF(planedst[p]);
 			dstseg = FP_SEG(planedst[p]);
@@ -2011,6 +2012,7 @@ shift2step2:
 			extrabits = (p == 4) * 0xFF;
 
 #if defined __WATCOMC__
+	Quit("Implement me: LoadGraphics");
 #else
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
