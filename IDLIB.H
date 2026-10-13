@@ -82,7 +82,6 @@ char extern ch,str[80];		// scratch variables
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
 
 extern unsigned int egasprites[5];	// spriteptr for each plane
-extern unsigned lzw_maxcode, lzw_tablesize;
 
 /*
 ============================================================================

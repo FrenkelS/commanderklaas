@@ -1417,14 +1417,14 @@ void SaveCtrls (void)
 
 #define LZW_STACKSIZE 4002
 
-unsigned long lzw_bitbuffer;
-int lzw_codelen, lzw_maxcodelen, lzw_bitsavail, lzw_extrabits;
-unsigned lzw_maxcode, lzw_tablesize;
-char huge *lzw_dest;
-char huge *lzw_compbuf;
-unsigned char lzw_stack[LZW_STACKSIZE];
-unsigned huge *lzw_codes;
-unsigned char huge *lzw_values;
+static unsigned long lzw_bitbuffer;
+static int lzw_codelen, lzw_maxcodelen, lzw_bitsavail;
+static unsigned lzw_maxcode, lzw_tablesize;
+static char huge *lzw_dest;
+static char huge *lzw_compbuf;
+static unsigned char lzw_stack[LZW_STACKSIZE];
+static unsigned huge *lzw_codes;
+static unsigned char huge *lzw_values;
 
 static unsigned LZW_ReadCode(void);
 static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code);
@@ -1445,21 +1445,22 @@ static void huge * bloadinLZW(char *filename)
 	read(handle, &lzw_maxcodelen, sizeof(lzw_maxcodelen));
 	close(handle);	// BUG? why close and then re-open the file?
 
-	dest = lzw_dest = paralloc(length);	// this quits if allocation failed
+	lzw_dest = paralloc(length);	// this quits if allocation failed
+	dest = lzw_dest;	// this quits if allocation failed
 
 	handle = open(filename, O_BINARY);	// BUG? result isn't checked!
 	complength = filelength(handle);
 	close(handle);
 
-	buffer = lzw_compbuf = farmalloc(complength);
+	lzw_compbuf = farmalloc(complength);
 #if VERSION > VER_100
 	if (lzw_compbuf == NULL)
 		Quit("Out of memory!  Try unloading your TSRs!");
 #endif
+	buffer = lzw_compbuf;
 
 	LoadFile(filename, lzw_compbuf);
 
-	lzw_extrabits = lzw_maxcodelen - 8;
 	switch (lzw_maxcodelen)
 	{
 	case 14:
