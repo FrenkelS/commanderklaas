@@ -424,7 +424,7 @@ extern objtype objlist[MAXOBJECTS];
 extern Sint16 pobjcount;
 extern pobjtype pobjlist[MAXPOBJECTS];
 
-extern Sint16 switchxtile, switchytile, sparksgone;
+extern Sint16 switchxtile, switchytile;
 extern boolean buttontouched;
 extern boolean lightson;
 extern Sint16 lastdir;

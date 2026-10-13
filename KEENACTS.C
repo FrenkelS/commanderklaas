@@ -46,9 +46,6 @@ objtype obon;
 Sint16 ankhtime;
 #endif
 
-#if (VERSION >= VER_120)
-Sint16 sparksgone;
-#endif
 boolean buttontouched;
 
 /*
@@ -717,6 +714,7 @@ Sint16 ClipMoveObon(void)
 =====================
 */
 
+#if EPISODE == 2 || EPISODE == 3
 void RideObj(objtype *ob, objtype *plat)
 {
 	Sint16 yinto;
@@ -816,6 +814,7 @@ void RideObj(objtype *ob, objtype *plat)
 	*ob = obon;
 	ScrollScreen();
 }
+#endif
 
 
 /*
@@ -826,7 +825,7 @@ void RideObj(objtype *ob, objtype *plat)
 =====================
 */
 
-#if VERSION >= VER_100
+#if VERSION >= VER_100 && EPISODE == 3
 void PushObj(objtype *ob, objtype *solid)
 {
 	obon = *ob;

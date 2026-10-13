@@ -1833,6 +1833,8 @@ void SparkThink(void)
 =====================
 */
 
+static Sint16 sparksgone;
+
 void SparkContact(objtype *ob, objtype *hit)
 {
 	Sint16 i;
