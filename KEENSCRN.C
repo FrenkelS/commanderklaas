@@ -680,7 +680,7 @@ void DrawTextWindow(void)
 =====================
 */
 
-#if (VERSION >= VER_120)
+#if (VERSION >= VER_120) && (EPISODE == 2 || EPISODE == 3)
 void DrawTextScreen(char huge *textPtr, Sint16 minY, Sint16 maxY)
 {
 	Sint16 lines, height;
