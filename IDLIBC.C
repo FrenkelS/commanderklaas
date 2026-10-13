@@ -795,7 +795,7 @@ void huge *paralloc (long size)
 		seg=FP_SEG(temp);
 		seg++;
 		ofs=0;
-		temp=MK_FP (seg,ofs);
+		temp=MY_FP (seg,ofs);
 	}
 	return (void huge *) temp;
 }

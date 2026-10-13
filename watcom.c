@@ -32,18 +32,18 @@ void pokeb(unsigned ___segment, unsigned __offset, char __value)
 
 void farfree(void far *__block)
 {
-	UNUSED(__block);
-
-	Quit("Implement me: farfree");
+	_dos_freemem(FP_SEG(__block));
 }
 
 
 void far *farmalloc(unsigned long __nbytes)
 {
-	UNUSED(__nbytes);
+	unsigned int seg;
 
-	Quit("Implement me: farmalloc");
-
-	return NULL;
+	int r = _dos_allocmem((__nbytes + 15) / 16, &seg);
+	if (r == 0)
+		return MY_FP(seg, 0);
+	else
+		return NULL;
 }
 #endif

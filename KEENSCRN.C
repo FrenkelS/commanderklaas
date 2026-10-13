@@ -454,7 +454,7 @@ void SaveMenu(void)
 	gamestate.worldoriginy = worldCamY;
 	gamestate.worldx = worldkeenx;
 	gamestate.worldy = worldkeeny;
-	SaveFile(filename, MK_FP(FP_SEG(&gamestate), FP_OFF(&gamestate)), sizeof(gamestate));
+	SaveFile(filename, MY_FP(FP_SEG(&gamestate), FP_OFF(&gamestate)), sizeof(gamestate));
 
 #if VERSION >= VER_100
 	ExpWin(29, 3);
