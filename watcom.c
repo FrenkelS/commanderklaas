@@ -86,13 +86,4 @@ void far *farmalloc(unsigned long __nbytes)
 
 	return NULL;
 }
-
-
-void gotoxy(int __x, int __y)
-{
-	UNUSED(__x);
-	UNUSED(__y);
-
-	Quit("Implement me: gotoxy");
-}
 #endif

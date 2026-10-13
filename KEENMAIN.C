@@ -1234,7 +1234,13 @@ void Quit(char *error)
 	{
 		clrscr();
 		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
-		gotoxy(1, 20);
+
+		regs.h.ah = 2;
+		regs.h.bh = 0;
+		regs.h.dl = 1;
+		regs.h.dh = 20;
+		int86(0x10, &regs, &regs);
+
 		exit(0);
 	}
 	// BUG: version 1.34 doesn't actually exit to DOS here when an error message
@@ -1250,7 +1256,13 @@ void Quit(char *error)
 	{
 		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
 	}
-	gotoxy(1, 23);
+
+	regs.h.ah = 2;
+	regs.h.bh = 0;
+	regs.h.dl = 1;
+	regs.h.dh = 23;
+	int86(0x10, &regs, &regs);
+
 	exit(0);
 #endif
 }
@@ -1278,16 +1290,30 @@ void main(MAINARGS)
 #if VERSION == VER_132
 	{
 		extern char far introscn[];
-		
+
+		union REGS regs;
+
+
 		movedata(FP_SEG(introscn), FP_OFF(introscn)+7, 0xB800, 0, 4000);
-		gotoxy(1, 21);
+
+		regs.h.ah = 2;
+		regs.h.bh = 0;
+		regs.h.dl = 1;
+		regs.h.dh = 21;
+		int86(0x10, &regs, &regs);
+
 		puts("Press a key:");
 		if (bioskey(1))	// if a key was pressed
 		{
 			bioskey(0);	// remove key from input buffer
 		}
 		bioskey(0);	// wait for next keypress
-		gotoxy(1, 21);
+
+		regs.h.ah = 2;
+		regs.h.bh = 0;
+		regs.h.dl = 1;
+		regs.h.dh = 21;
+		int86(0x10, &regs, &regs);
 	}
 #endif
 

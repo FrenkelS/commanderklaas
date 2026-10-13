@@ -56,9 +56,6 @@ void far  *farmalloc (unsigned long __nbytes);
 #include <stdio.h>
 
 #include <conio.h>
-#if defined __WATCOMC__
-void 	 gotoxy		(int __x, int __y);
-#endif
 
 #ifndef __jm__
 typedef enum {false,true} boolean;
