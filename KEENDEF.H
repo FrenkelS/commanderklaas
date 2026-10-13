@@ -482,8 +482,6 @@ boolean RF_PlaceTile(Sint32 x, Sint32 y, Sint16 tilenum);
 
 void ReadLevel(Sint16 number);
 void AskQuit(void);
-Sint16 JoyButtonDown(void);
-void WriteHuge(Sint16 handle, void huge *buff, Sint32 size);
 void DrawPicFile(char *filename);
 void SaveScreenshot(void);
 boolean DoFkeys(void);

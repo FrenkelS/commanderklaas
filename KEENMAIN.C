@@ -499,6 +499,7 @@ void AskQuit(void)
 =====================
 */
 
+#if EPISODE == 3 || (VER_100 <= VERSION && VERSION <= VER_120)
 Sint16 JoyButton(void)
 {
 	Uint16 portval;
@@ -514,42 +515,7 @@ Sint16 JoyButton(void)
 	}
 	return 0;
 }
-
-
-/*
-=====================
-=
-= WriteHuge	(buggy, never used!)
-=
-=====================
-*/
-
-void WriteHuge(Sint16 handle, void huge *buff, Sint32 size)
-{
-	Sint16 i, n;
-	Uint8 huge *ptr;
-	Uint8 tempbuff[16];
-
-	ptr = buff;
-
-	// BUG: this NEVER writes the last 16 bytes! (n should start at 0)
-	for (n = 1; size / 16 >= n; n++)
-	{
-		for (i = 0; i < 16; i++)
-		{
-			tempbuff[i] = *ptr;
-			ptr++;
-		}
-		if (size / 16 == n)
-		{
-			write(handle, tempbuff, size % 16);
-		}
-		else
-		{
-			write(handle, tempbuff, 16);
-		}
-	}
-}
+#endif
 
 
 /*
@@ -625,6 +591,7 @@ void DrawPicFile(char *filename)
 =====================
 */
 
+#if VER_100 <= VERSION && VERSION <= VER_120
 void SaveScreenshot(void)
 {
 	Sint16 y;
@@ -663,6 +630,7 @@ void SaveScreenshot(void)
 	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
 #undef BUFFER
 }
+#endif
 
 #endif	// if VERSION >= VER_100
 
