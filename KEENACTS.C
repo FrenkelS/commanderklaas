@@ -1094,16 +1094,17 @@ void ScrollScreen(void)
 
 void TurnLightsOn(void)
 {
+	union REGS regs;
+	struct SREGS sregs;
+
 	lightson = true;
 	WaitVBL(1);
 
-#if defined __TURBOC__
 	// set palette:
-	_ES = FP_SEG(&colors[3]);
-	_DX = FP_OFF(&colors[3]);
-	_AX = 0x1002;
-	geninterrupt(0x10);
-#endif
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 }
 
 
@@ -1117,16 +1118,17 @@ void TurnLightsOn(void)
 
 void TurnLightsOff(void)
 {
+	union REGS regs;
+	struct SREGS sregs;
+
 	lightson = false;
 	WaitVBL(1);
 
-#if defined __TURBOC__
 	// set palette:
-	_ES = FP_SEG(&colors[1]);
-	_DX = FP_OFF(&colors[1]);
-	_AX = 0x1002;
-	geninterrupt(0x10);
-#endif
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 }
 
 
@@ -2730,16 +2732,16 @@ void EnemyShotContact(objtype *ob, objtype *hit)
 
 void BorderFlash(pobjtype *pob)
 {
+	union REGS regs;
+
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 > 300)
 	{
-#if defined __TURBOC__
 		// set border color to cyan:
-		_AH = 0x10;
-		_AL = 1;
-		_BH = 3;
-		geninterrupt(0x10);
-#endif
+		regs.h.ah = 0x10;
+		regs.h.al = 1;
+		regs.h.bh = 3;
+		int86(0x10, &regs, &regs);
 
 		// remove flasher object:
 		pob->type = POBJ_NOTHING;
@@ -2749,23 +2751,19 @@ void BorderFlash(pobjtype *pob)
 		// flip border color (brown and cyan):
 		if (((Uint16)timecount >> 6) & 1)
 		{
-#if defined __TURBOC__
 			// set border color to brown:
-			_AH = 0x10;
-			_AL = 1;
-			_BH = 14;
-			geninterrupt(0x10);
-#endif
+			regs.h.ah = 0x10;
+			regs.h.al = 1;
+			regs.h.bh = 14;
+			int86(0x10, &regs, &regs);
 		}
 		else
 		{
-#if defined __TURBOC__
 			// set border color to cyan:
-			_AH = 0x10;
-			_AL = 1;
-			_BH = 3;
-			geninterrupt(0x10);
-#endif
+			regs.h.ah = 0x10;
+			regs.h.al = 1;
+			regs.h.bh = 3;
+			int86(0x10, &regs, &regs);
 		}
 	}
 }

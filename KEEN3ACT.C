@@ -2534,27 +2534,30 @@ void BossLevelIntro(void)
 
 void PhotoFlash(void)
 {
-	Uint8 pal[17] =	// Note: making this 'static' would be more efficient
+	static Uint8 pal[17] =
 	{
 		0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
 		0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3
 	};
 
+	union REGS regs;
+	struct SREGS sregs;
+
 	// apply bright palette:
-	_ES = FP_SEG(pal);
-	_DX = FP_OFF(pal);
-	_AX = 0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(pal);
+	regs.x.dx = FP_OFF(pal);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 
 	PlaySound(CLICKSND);
 	WaitEndSound();
 	WaitVBL(2);
 
 	// apply normal palette:
-	_ES = FP_SEG(colors[3]);
-	_DX = FP_OFF(colors[3]);
-	_AX = 0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(colors[3]);
+	regs.x.dx = FP_OFF(colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 }
 
 

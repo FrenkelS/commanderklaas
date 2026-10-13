@@ -289,6 +289,8 @@ Sint16 ErrorHandler(void)
 	Sint16 scan, videomode;
 	Sint32 orgx, orgy;
 	Uint8 palette[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3};
+	union REGS regs;
+	struct SREGS sregs;
 
 	orgx = originx;
 	orgy = originy;
@@ -312,13 +314,11 @@ Sint16 ErrorHandler(void)
 		Print("back in (if it's out) and press a key\n");
 		Print("to retry, or ESC to abort:");
 
-#if defined __TURBOC__
 		// apply palette (in case screen was faded out):
-		_ES = FP_SEG(&palette);
-		_DX = FP_OFF(&palette);
-		_AX = 0x1002;
-		geninterrupt(0x10);
-#endif
+		sregs.es  = FP_SEG(&palette);
+		regs.x.dx = FP_OFF(&palette);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
 
 		scan = Get();
 
@@ -361,11 +361,9 @@ Sint16 ErrorHandler(void)
 	}
 	else
 	{
-#if defined __TURBOC__
 		// change to text mode (and clear screen):
-		_AX = 3;
-		geninterrupt(0x10);
-#endif
+		regs.x.ax = 3;
+		int86(0x10, &regs, &regs);
 
 #if VERSION <= VER_100
 		printf("Please reset your computer. Programs will not load correctly now.\n");

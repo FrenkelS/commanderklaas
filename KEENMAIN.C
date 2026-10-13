@@ -1210,11 +1210,11 @@ void HandleUserKeys(void)
 
 void Quit(char *error)
 {
+	union REGS regs;
+
 	// change to text mode (and clear the screen):
-#if defined __TURBOC__
-	_AX = 3;
-	geninterrupt(0x10);
-#endif
+	regs.x.ax = 3;
+	int86(0x10, &regs, &regs);
 
 	if (!*error)
 	{

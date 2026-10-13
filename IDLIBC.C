@@ -509,16 +509,14 @@ ControlStruct ControlMouse ()
      xmove = 0,
      ymove = 0;
  ControlStruct action;
+ union REGS regs;
 
-#if defined __WATCOMC__
- return action;
-#else
- _AX = 3;
- geninterrupt (0x33);		/* mouse status */
- newx = _CX;
- newy = _DX;
- action.button1 = _BX & 1;
- action.button2 = (_BX & 2) >> 1;
+ regs.x.ax = 3;
+ int86(0x33, &regs, &regs);		/* mouse status */
+ newx = regs.x.cx;
+ newy = regs.x.dx;
+ action.button1 =  regs.x.bx & 1;
+ action.button2 = (regs.x.bx & 2) >> 1;
 
  if ((newx-320)/2>MouseSensitivity)
  {
@@ -541,10 +539,10 @@ ControlStruct ControlMouse ()
    newy = newy + MouseSensitivity;
  }
 
-  _AX = 4;
-  _CX=newx;
-  _DX=newy;
-  geninterrupt (0x33);		/* set mouse status */
+  regs.x.ax = 4;
+  regs.x.cx = newx;
+  regs.x.dx = newy;
+  int86(0x33, &regs, &regs);		/* set mouse status */
 
  switch (ymove*3+xmove)
  {
@@ -560,7 +558,6 @@ ControlStruct ControlMouse ()
  }
 
  return (action);
-#endif
 }
 
 /*
@@ -1615,30 +1612,24 @@ unsigned LZW_ReadCode(void)
 
 void FadeIn(void)
 {
-#if defined __TURBOC__
+	union REGS regs;
+	struct SREGS sregs;
+
 	WaitVBL(1);
-	_ES=FP_SEG(&colors[0]);
-	_DX=FP_OFF(&colors[0]);
-	_AX=0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(&colors[0]);
+	regs.x.dx = FP_OFF(&colors[0]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 	WaitVBL(8);
-	_ES=FP_SEG(&colors[1]);
-	_DX=FP_OFF(&colors[1]);
-	_AX=0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 	WaitVBL(8);
-	/*
-	_ES=FP_SEG(&colors[2]);
-	_DX=FP_OFF(&colors[2]);
-	_AX=0x1002;
-	geninterrupt(0x10);
-	WaitVBL(8);
-	*/
-	_ES=FP_SEG(&colors[3]);
-	_DX=FP_OFF(&colors[3]);
-	_AX=0x1002;
-	geninterrupt(0x10);
-#endif
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 }
 
 ////////////////////////////////////////////////////////////////////
@@ -1648,28 +1639,29 @@ void FadeIn(void)
 ////////////////////////////////////////////////////////////////////
 void FadeOut(void)
 {
-#if defined __TURBOC__
+	union REGS regs;
+	struct SREGS sregs;
+
 	WaitVBL(1);
-	_ES=FP_SEG(&colors[3]);
-	_DX=FP_OFF(&colors[3]);
-	_AX=0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 	WaitVBL(8);
-	_ES=FP_SEG(&colors[2]);
-	_DX=FP_OFF(&colors[2]);
-	_AX=0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(&colors[2]);
+	regs.x.dx = FP_OFF(&colors[2]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 	WaitVBL(8);
-	_ES=FP_SEG(&colors[1]);
-	_DX=FP_OFF(&colors[1]);
-	_AX=0x1002;
-	geninterrupt(0x10);
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 	WaitVBL(8);
-	_ES=FP_SEG(&colors[0]);
-	_DX=FP_OFF(&colors[0]);
-	_AX=0x1002;
-	geninterrupt(0x10);
-#endif
+	sregs.es  = FP_SEG(&colors[0]);
+	regs.x.dx = FP_OFF(&colors[0]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 }
 
 ////////////////////////////////////////////////////////////////////
@@ -1711,6 +1703,7 @@ void LoadGraphics(void)
 	char filename[13] = "?GAPICS.";
 	char far *planesrc[5];
 	char far *planedst[5];
+	union REGS regs;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
@@ -1744,11 +1737,9 @@ void LoadGraphics(void)
 		latchbuffer = bloadin(filename);
 	latchbufferstart = lastparalloc;
 
-#if defined __TURBOC__
 	// start graphics mode:
-	_AX = 0xD;
-	geninterrupt(0x10);
-#endif
+	regs.x.ax = 0xD;
+	int86(0x10, &regs, &regs);
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
@@ -1789,13 +1780,11 @@ void LoadGraphics(void)
 	// latch buffer is no longer needed:
 	farfree(latchbufferstart);
 
-#if defined __TURBOC__
 	// set border color to (dark) cyan:
-	_AH = 0x10;
-	_AL = 1;
-	_BH = 3;
-	geninterrupt(0x10);
-#endif
+	regs.h.ah = 0x10;
+	regs.h.al = 1;
+	regs.h.bh = 3;
+	int86(0x10, &regs, &regs);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15, 76, ONEMOMENPIC);

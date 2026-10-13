@@ -34,7 +34,6 @@ unsigned char	inportb(int __portid);
 void	 outport	(int __portid, int __value);
 void	 outportb(int __portid, unsigned char __value);
 void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
-void geninterrupt(int i);
 #endif
 
 #include <mem.h>
