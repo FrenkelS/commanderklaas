@@ -1024,8 +1024,6 @@ void huge *bloadin (char *filename)
 ** Graphic routines
 */
 
-cardtype videocard;
-
 void huge *charptr;		// 8*8 tileset
 void huge *tileptr;		// 16*16 tileset
 void huge *picptr;		// any size picture set

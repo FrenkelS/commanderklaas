@@ -349,9 +349,8 @@ void EGAplane(int plane)
 
 cardtype VideoID(void)
 {
-	Quit("Implement me: VideoID");
-
-	return 0;
+	// TODO Implement VideoID
+	return VGAcard;
 }
 
 

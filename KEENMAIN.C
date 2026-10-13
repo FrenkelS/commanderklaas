@@ -1286,7 +1286,8 @@ void main(MAINARGS)
 {
 	Sint16 i;
 	Sint16 joyX, joyY;
-	
+	cardtype videocard;
+
 #if VERSION == VER_132
 	{
 		extern char far introscn[];

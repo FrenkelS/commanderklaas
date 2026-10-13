@@ -324,9 +324,6 @@ typedef enum {text,CGAgr,EGAgr,VGAgr} grtype;
 typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
 	      HGCcard=0x80,HGCPcard,HICcard} cardtype;
 
-cardtype extern videocard;
-
-
 void WaitVBL (int num);			// waits for no sync, then sync
 
 void EGAplane (int plane);		// read / write from plane 0-4
