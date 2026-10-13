@@ -589,9 +589,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 
  outportb (0x201,inportb (0x201));	/* start the signal pulse */
 
-#if defined __TURBOC__
- asm cli;
-#endif
+ disable();
 
  do
  {
@@ -602,9 +600,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
    *ycount+=a2;
  } while ((a1+a2!=0) && (*xcount<500) && (*ycount<500));
 
-#if defined __TURBOC__
- asm sti;
-#endif
+ enable();
 }
 
 
@@ -1849,7 +1845,9 @@ void LoadGraphics(void)
 			height = spritetable[i*4].height;
 			extrabits = (p == 4) * 0xFF;
 
-#if defined __TURBOC__
+#if defined __WATCOMC__
+	Quit("Implement me: LoadGraphics");
+#else
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;
@@ -1933,7 +1931,8 @@ shift1step2:
 			height = (spritetable+i*4)[2].height;
 			extrabits = (p == 4) * 0xFF;
 
-#if defined __TURBOC__
+#if defined __WATCOMC__
+#else
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;
@@ -2011,7 +2010,8 @@ shift2step2:
 			height = (spritetable+i*4)[3].height;
 			extrabits = (p == 4) * 0xFF;
 
-#if defined __TURBOC__
+#if defined __WATCOMC__
+#else
 			// create a copy of the image shifted 2 pixels to the right:
 			asm {
 				push	si;

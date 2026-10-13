@@ -28,6 +28,8 @@
 
 #include <dos.h>
 #if defined __WATCOMC__
+void     disable	(void);
+void     enable	(void);
 void     harderr	(int (*handler)());
 void     hardresume	(int __axret);
 unsigned char	inportb(int __portid);

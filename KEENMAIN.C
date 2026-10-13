@@ -77,11 +77,6 @@ exittype LevelDone;
 Sint16 numobj;
 objtype objlist[MAXOBJECTS];
 
-#if defined __TURBOC__
-// unused dummy variables:
-static ControlStruct ctrl, lastctrl;
-static Sint16 keensleft, SNDstarter;
-#endif
 
 /*
 =============================================================================

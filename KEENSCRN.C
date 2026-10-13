@@ -2381,7 +2381,9 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outportb(SC_INDEX+1, 15);
 		minY *= SCREENWIDTH*8;
 
-#if defined __TURBOC__
+#if defined __WATCOMC__
+	Quit("Implement me: ScrollTextWindow");
+#else
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
@@ -2410,7 +2412,8 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-#if defined __TURBOC__
+#if defined __WATCOMC__
+#else
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
