@@ -842,88 +842,59 @@ void huge *paralloc (long size)
 ==============================================
 */
 
+#if defined __TURBOC__ && __TURBOC__ < 0x0297
+void _fmemcpy(void far *dst, const void far *src, size_t size)
+{
+	movedata(FP_SEG(src), FP_OFF(src), FP_SEG(dst), FP_OFF(dst), size);
+}
+#endif
+
+
+#define BUFFERSIZE 512
+
+static void _ffread(unsigned int seg, long size, FILE* fp)
+{
+	char buffer[BUFFERSIZE];
+
+	while (size >= BUFFERSIZE)
+	{
+		fread(buffer, BUFFERSIZE, 1, fp);
+		_fmemcpy(MK_FP(seg, 0), &buffer[0], BUFFERSIZE);
+
+		seg  += BUFFERSIZE / 16;
+		size -= BUFFERSIZE;
+	}
+
+	if (size > 0)
+	{
+		fread(buffer, size, 1, fp);
+		_fmemcpy(MK_FP(seg, 0), &buffer[0], size);
+	}
+}
+
+
 void LoadFile(char *filename,char huge *buffer)
 {
-#if defined __WATCOMC__
-	UNUSED(filename);
-	UNUSED(buffer);
+	int handle;
+	long length;
+	struct stat fileinfo;
+	FILE *fp;
 
-	Quit("Implement me: LoadFile");
-#else
- unsigned int handle,flength1=0,flength2=0,buf1,buf2,foff1,foff2;
+	if (FP_OFF(buffer) != 0)
+	{
+		char errormessage[80];
+		sprintf(errormessage, "Implement me: LoadFile(%s)", filename);
+		Quit(errormessage);
+	}
 
- buf1=FP_OFF(buffer);
- buf2=FP_SEG(buffer);
+	handle = open(filename, O_BINARY);
+	fstat(handle, &fileinfo);
+	length = fileinfo.st_size;
+	close(handle);
 
-asm		mov	WORD PTR foff1,0  	// file offset = 0 (start)
-asm		mov	WORD PTR foff2,0
-
-asm		mov	dx,filename
-asm		mov	ax,3d00h		// OPEN w/handle (read only)
-asm		int	21h
-asm		jc	out
-
-asm		mov	handle,ax
-asm		mov	bx,ax
-asm		xor	cx,cx
-asm		xor	dx,dx
-asm		mov	ax,4202h
-asm		int	21h			// SEEK (find file length)
-asm		jc	out
-
-asm		mov	flength1,ax
-asm		mov	flength2,dx
-
-asm		mov	cx,flength2
-asm		inc	cx			// <- at least once!
-
-L_1:
-
-asm		push	cx
-
-asm		mov	cx,foff2
-asm		mov	dx,foff1
-asm		mov	ax,4200h
-asm		int	21h			// SEEK from start
-
-asm		push	ds
-asm		mov	bx,handle
-asm		mov	cx,-1
-asm		mov	dx,buf1
-asm		mov	ax,buf2
-asm		mov	ds,ax
-asm		mov	ah,3fh			// READ w/handle
-asm		int	21h
-asm		pop	ds
-
-asm		pop	cx
-asm		jc	out
-asm		cmp	ax,-1
-asm		jne	out
-
-asm		push	cx			// need to read the last byte
-asm		push	ds			// into the segment! IMPORTANT!
-asm		mov	bx,handle
-asm		mov	cx,1
-asm		mov	dx,buf1
-asm		add	dx,-1
-asm		mov	ax,buf2
-asm		mov	ds,ax
-asm		mov	ah,3fh
-asm		int	21h
-asm		pop	ds
-asm		pop	cx
-
-asm		add	buf2,1000h
-asm		inc	WORD PTR foff2
-asm		loop	L_1
-
-out:
-
-asm		mov	bx,handle		// CLOSE w/handle
-asm		mov	ah,3eh
-asm		int	21h
-#endif
+	fp = fopen(filename, "rb");
+	_ffread(FP_SEG(buffer), length, fp);
+	fclose(fp);
 }
 
 //===========================================================================
