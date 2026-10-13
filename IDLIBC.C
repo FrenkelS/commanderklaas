@@ -766,27 +766,56 @@ void ClearKeys (void)
 ===========================================
 */
 
-static void far *lastparalloc;	// global variable of the EXACT (not paralign)
-				// last block, so it can be freed right
+static void far *lastparalloc;	// global variable of the last block, so it can be freed right
+
+
+#if defined __TURBOC__ && __TURBOC__ < 0x0297
+static int _dos_allocmem(unsigned int size, unsigned int* seg)
+{
+	int r = allocmem(size, seg);
+	if (r == -1)
+		return 0;
+	else
+		return r;
+}
+
+
+#define _dos_freemem freemem
+#endif
+
+
+static void far *Z_Malloc(long size)
+{
+	unsigned int seg;
+	int r = _dos_allocmem((size + 15) / 16, &seg);
+	if (r == 0)
+		return MY_FP(seg, 0);
+	else
+		return NULL;
+}
+
+
+static void Z_Free(void far *ptr)
+{
+	_dos_freemem(FP_SEG(ptr));
+}
 
 
 #if VERSION <= VER_100
 void freelastparalloc(void)
 {
-	farfree(lastparalloc);
+	Z_Free(lastparalloc);
 }
 #endif
 
 
 void huge *paralloc (long size)
 {
-	void huge *temp;
-	word seg,ofs;
+	unsigned int seg;
 
 /* allocate a block with extra space */
-	temp = farmalloc (size+15);
-	lastparalloc = (void far*)temp;
-	if (temp == NULL)
+	int r = _dos_allocmem((size + 15) / 16, &seg);
+	if (r != 0)
 	//
 	// not enough memory!
 	//
@@ -798,15 +827,8 @@ void huge *paralloc (long size)
 #endif
 	}
 
-	ofs=FP_OFF(temp);
-	if (ofs!=0)			/* set offset to 0 and bump segment */
-	{
-		seg=FP_SEG(temp);
-		seg++;
-		ofs=0;
-		temp=MY_FP (seg,ofs);
-	}
-	return (void huge *) temp;
+	lastparalloc = MY_FP(seg, 0);
+	return lastparalloc;
 }
 
 //==========================================================================
@@ -1457,7 +1479,7 @@ static void huge * bloadinLZW(char *filename)
 	complength = filelength(handle);
 	close(handle);
 
-	lzw_compbuf = farmalloc(complength);
+	lzw_compbuf = Z_Malloc(complength);
 #if VERSION > VER_100
 	if (lzw_compbuf == NULL)
 		Quit("Out of memory!  Try unloading your TSRs!");
@@ -1480,12 +1502,12 @@ static void huge * bloadinLZW(char *filename)
 	}
 	lzw_codelen = 9;
 	lzw_maxcode = (1 << lzw_codelen)-1;
-	lzw_codes = farmalloc(lzw_tablesize*sizeof(unsigned));
+	lzw_codes = Z_Malloc(lzw_tablesize*sizeof(unsigned));
 #if VERSION > VER_100
 	if (lzw_codes == NULL)
 		Quit("Out of memory!  Try unloading your TSRs!");
 #endif
-	lzw_values = farmalloc(lzw_tablesize);
+	lzw_values = Z_Malloc(lzw_tablesize);
 #if VERSION > VER_100
 	if (lzw_values == NULL)
 		Quit("Out of memory!  Try unloading your TSRs!");
@@ -1495,9 +1517,9 @@ static void huge * bloadinLZW(char *filename)
 
 	LZW_Decompress();
 
-	farfree((void far *)lzw_codes);
-	farfree((void far *)lzw_values);
-	farfree((void far *)buffer);
+	Z_Free((void far *)lzw_codes);
+	Z_Free((void far *)lzw_values);
+	Z_Free((void far *)buffer);
 
 	return dest;
 }
@@ -1790,7 +1812,7 @@ void LoadGraphics(void)
 	pictable = MY_FP(FP_SEG(grhead) + grhead->picinfoStart/16, FP_OFF(grhead));
 
 	// latch buffer is no longer needed:
-	farfree(latchbufferstart);
+	Z_Free(latchbufferstart);
 
 	// set border color to (dark) cyan:
 	regs.h.ah = 0x10;
@@ -2079,7 +2101,7 @@ shift3step2:
 		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
 	}
 
-	farfree(spritebufferstart);
+	Z_Free(spritebufferstart);
 }
 
 

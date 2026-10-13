@@ -45,14 +45,6 @@ void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
 #include <sys\stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
-
-#if defined __TURBOC__
-#include <alloc.h>
-#elif defined __WATCOMC__
-void farfree  (void far *__block);
-void far  *farmalloc (unsigned long __nbytes);
-#endif
-
 #include <io.h>
 #include <string.h>
 #include <ctype.h>
