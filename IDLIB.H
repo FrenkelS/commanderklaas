@@ -37,7 +37,6 @@
 #if defined __WATCOMC__
 void     harderr	(int (*handler)());
 void     hardresume	(int __axret);
-void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
 #endif
 
 

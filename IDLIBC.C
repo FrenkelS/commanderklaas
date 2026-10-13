@@ -1733,6 +1733,7 @@ void LoadGraphics(void)
 	char far *planesrc[5];
 	char far *planedst[5];
 	union REGS regs;
+	volatile char far *ptr;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
@@ -1772,10 +1773,11 @@ void LoadGraphics(void)
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
+	ptr = MY_FP(screenseg, 0x2000);
 	for (i = 0; i < 4; i++)
 	{
 		EGAplane(i);
-		pokeb(screenseg, 0x2000, 0);
+		*ptr = 0;
 	}
 #endif
 
