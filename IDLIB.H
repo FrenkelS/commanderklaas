@@ -181,12 +181,8 @@ void ReadJoystick (int joynum,int *xcount,int *ycount);
 
 int JoyButton (void);
 void CalibrateJoy (int joynum);
-void Printscan (int sc);
 void CalibrateKeys (void);
 
-ControlStruct ControlKBD (void);
-ControlStruct ControlMouse (void);
-ControlStruct ControlJoystick (int joynum);
 ControlStruct ControlPlayer (int player);
 
 #ifdef OLDKEYBOARD
@@ -234,7 +230,6 @@ void huge *paralloc (long size);
 long unsigned int LoadFile(char *filename,char huge *buffer);
 void SaveFile(char *filename,char huge *buffer, long size);
 void huge *bloadin (char *filename);
-void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
 
 void RLEWExpand (unsigned far *source, unsigned far *dest);
@@ -443,8 +438,6 @@ void EraseWindow (void);
 void CharBar (int xl,int yl, int xh, int yh, int ch);
 void CenterWindow (int width, int height);
 void ExpWin (int width, int height);
-void ExpWinH (int width, int height);
-void ExpWinV (int width, int height);
 
 
 /*

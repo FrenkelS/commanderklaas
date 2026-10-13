@@ -60,9 +60,9 @@ enum demoenum indemo;
 //
 ////////////////////
 
-void CalibrateJoy (int joynum);
-void Printscan (int sc);
-void calibratekeys (void);
+static ControlStruct ControlJoystick(int joynum);
+static void ExpWinH(int width, int height);
+static void ExpWinV(int width, int height);
 
 //=========================================================================
 
@@ -175,7 +175,7 @@ done:
 // print a representation of the scan code key
 //
 ////////////////////////////
-void printscan (int sc)
+static void printscan (int sc)
 {
  char static chartable[128] =
  {'?','?','1','2','3','4','5','6','7','8','9','0','-','+','?','?',
@@ -439,7 +439,7 @@ void ShutdownKbd ()
 ===========================
 */
 
-ControlStruct ControlKBD ()
+static ControlStruct ControlKBD ()
 {
  int xmove=0,
      ymove=0;
@@ -503,7 +503,7 @@ ControlStruct ControlKBD ()
 ============================
 */
 
-ControlStruct ControlMouse ()
+static ControlStruct ControlMouse ()
 {
  int newx,newy,		/* mickeys the mouse has moved */
      xmove = 0,
@@ -612,7 +612,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 =============================
 */
 
-ControlStruct ControlJoystick (int joynum)
+static ControlStruct ControlJoystick (int joynum)
 {
  int joyx = 0,joyy = 0,		/* resistance in joystick */
      xmove = 0,
@@ -1137,7 +1137,7 @@ void ExpWin (int width, int height)
   CenterWindow (width,height);
 }
 
-void ExpWinH (int width, int height)
+static void ExpWinH (int width, int height)
 {
   if (width > 2)
     ExpWinH (width-2,height);
@@ -1426,11 +1426,11 @@ unsigned char lzw_stack[LZW_STACKSIZE];
 unsigned huge *lzw_codes;
 unsigned char huge *lzw_values;
 
-unsigned LZW_ReadCode(void);
-unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code);
-void LZW_Decompress(void);
+static unsigned LZW_ReadCode(void);
+static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code);
+static void LZW_Decompress(void);
 
-void huge * bloadinLZW(char *filename)
+static void huge * bloadinLZW(char *filename)
 {
 	int handle;
 	long length, complength;
@@ -1500,7 +1500,7 @@ void huge * bloadinLZW(char *filename)
 #define STOPCODE	0x101
 #define STARTCODE	0x102
 
-void LZW_Decompress(void)
+static void LZW_Decompress(void)
 {
 	unsigned char *ptr;
 	unsigned code, nextcode, prevcode, prevval;
@@ -1557,7 +1557,7 @@ void LZW_Decompress(void)
 	}
 }
 
-unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code)
+static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code)
 {
 	int count = 0;
 
@@ -1577,7 +1577,7 @@ unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code)
 	return stackptr;
 }
 
-unsigned LZW_ReadCode(void)
+static unsigned LZW_ReadCode(void)
 {
 	unsigned code;
 	int val;
