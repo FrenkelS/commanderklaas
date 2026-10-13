@@ -820,15 +820,13 @@ void huge *paralloc (long size)
 ==============================================
 */
 
-unsigned long LoadFile(char *filename,char huge *buffer)
+void LoadFile(char *filename,char huge *buffer)
 {
 #if defined __WATCOMC__
 	UNUSED(filename);
 	UNUSED(buffer);
 
 	Quit("Implement me: LoadFile");
-
-	return 0;
 #else
  unsigned int handle,flength1=0,flength2=0,buf1,buf2,foff1,foff2;
 
@@ -903,8 +901,6 @@ out:
 asm		mov	bx,handle		// CLOSE w/handle
 asm		mov	ah,3eh
 asm		int	21h
-
-return (flength2*0x10000+flength1);
 #endif
 }
 

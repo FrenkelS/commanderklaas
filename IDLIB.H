@@ -226,7 +226,7 @@ int NoBiosKey(int parm);                                        /* ASM */
 void freelastparalloc(void);
 
 void huge *paralloc (long size);
-long unsigned int LoadFile(char *filename,char huge *buffer);
+void LoadFile(char *filename,char huge *buffer);
 void SaveFile(char *filename,char huge *buffer, long size);
 void huge *bloadin (char *filename);
 long Verify(char *filename);
