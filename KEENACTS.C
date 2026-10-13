@@ -973,7 +973,7 @@ void PlayerCheckMapBorders(void)
 	// coordinates. This code does not add xmove/ymove to the
 	// coordinates, leading to jerky movement at the map edges.
 
-#if 1
+#if 0
 	// the original code:
 	if (originxmin+8 > obon.x)
 	{

@@ -970,7 +970,7 @@ void ScanWorldMap(void)
 			}
 #endif
 
-#if 1
+#if 0
 #if VERSION <= VER_100
 			if (infoval && entrances[infoval-1].x == 0)	// BUG: infoval must be <= NUMLEVELS to avoid memory corruption!
 #else

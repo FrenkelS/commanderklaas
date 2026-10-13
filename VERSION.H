@@ -148,6 +148,4 @@
 #define OLDKEYBOARD
 #endif
 
-#include "BSSCHEAT.H"
-
 #endif	// __VERSION_H__

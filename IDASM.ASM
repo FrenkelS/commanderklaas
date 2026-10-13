@@ -24,8 +24,6 @@
 IDEAL
 MODEL	SMALL,C
 
-INCLUDE "BSSCHEAT.EQU"
-
 ;============================================================================
 ;
 ;                 Gamer's Edge Library, ASM section
