@@ -766,8 +766,17 @@ void ClearKeys (void)
 ===========================================
 */
 
-void far *lastparalloc;	// global variable of the EXACT (not paralign)
+static void far *lastparalloc;	// global variable of the EXACT (not paralign)
 				// last block, so it can be freed right
+
+
+#if VERSION <= VER_100
+void freelastparalloc(void)
+{
+	farfree(lastparalloc);
+}
+#endif
+
 
 void huge *paralloc (long size)
 {

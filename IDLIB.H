@@ -223,7 +223,7 @@ int NoBiosKey(int parm);                                        /* ASM */
 ===========================================================================
 */
 
-void extern far *lastparalloc;
+void freelastparalloc(void);
 
 void huge *paralloc (long size);
 long unsigned int LoadFile(char *filename,char huge *buffer);

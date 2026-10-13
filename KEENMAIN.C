@@ -577,7 +577,7 @@ void DrawPicFile(char *filename)
 	RF_ForceRefresh();
 	
 #if VERSION <= VER_100
-	farfree(lastparalloc);
+	freelastparalloc();
 #endif
 }
 
