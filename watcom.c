@@ -6,16 +6,12 @@
 
 void harderr(int (*handler)())
 {
-	UNUSED(handler);
-
-	Quit("Implement me: harderr");
+	_harderr((void far*)handler);
 }
 
 
 void hardresume(int __axret)
 {
-	UNUSED(__axret);
-
-	Quit("Implement me: hardresume");
+	_hardresume(__axret);
 }
 #endif
