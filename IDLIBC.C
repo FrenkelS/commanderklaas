@@ -1790,7 +1790,7 @@ void LoadGraphics(void)
 	int i, plane, p;
 	boolean compression;
 	unsigned size, srcseg, srcoff, dstseg, dstoff, width, height;
-	char extrabits;
+	unsigned char extrabits;
 	grheadtype far *grhead;
 	void huge *spritebuffer;
 	void huge *latchbuffer;
@@ -1802,6 +1802,12 @@ void LoadGraphics(void)
 	char far *planedst[5];
 	union REGS regs;
 	volatile char far *ptr;
+	unsigned char far *src;
+	unsigned char far *dst;
+	unsigned char al;
+	int cx;
+	unsigned char carry = 0;
+	unsigned char newcarry;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
@@ -1928,78 +1934,54 @@ void LoadGraphics(void)
 		{
 			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
 
-			dstoff = FP_OFF(planedst[p]);
-			dstseg = FP_SEG(planedst[p]);
-			srcoff = FP_OFF(planesrc[p]);
-			srcseg = FP_SEG(planesrc[p]);
 			width  = spritetable[i*4].width;
 			height = spritetable[i*4].height;
 			extrabits = (p == 4) * 0xFF;
 
-#if defined __WATCOMC__
-	Quit("Implement me: LoadGraphics");
-#else
 			// create a copy of the image shifted 2 pixels to the right:
-			asm {
-				push	si;
-				push	di;
-				push	ds;
-				mov	di, dstoff;
-				mov	si, srcoff;
-				mov	bx, width;
-				mov	dx, height;
-				mov	ax, dstseg;
-				mov	es, ax;
-				mov	ax, srcseg;
-				mov	ds, ax;
-				cld;
-			}
-shift1loop:
-			asm {
+			src = planesrc[p];
+			dst = planedst[p];
+
+			while (height--)
+			{
 				// copy the pixel data:
-				mov	cx, bx;
-				rep movsb;
-				mov	al, extrabits;
-				stosb;
+				cx = width;
+				while (cx--)
+				{
+					*dst++ = *src++;
+				}
+				*dst++ = extrabits;
 
 				// shift pixel data one bit/pixel to the right:
-				sub	di, bx;
-				dec	di;
-				mov	cx, bx;
-				inc	cx;
-				mov	al, extrabits;
-				rcr	al, 1;
-			}
-shift1step1:
-			asm{
-				mov	al, es:[di];
-				rcr	al, 1;
-				mov	es:[di], al;
-				inc	di;
-				loop	shift1step1;
+				dst -= (width + 1);
+				al = (extrabits >> 1) | (carry << 7);
+				carry = extrabits & 1;
+
+				cx = width + 1;
+				while (cx--)
+				{
+					al = *dst;
+					newcarry = al & 1;
+					al = (al >> 1) | (carry << 7);
+					carry = newcarry;
+					*dst++ = al;
+				}
 
 				// shift pixel data another pixel to the right:
-				sub	di, bx;
-				dec	di;
-				mov	cx, bx;
-				inc	cx;
-				mov	al, extrabits;
-				rcr	al, 1;
+				dst -= (width + 1);
+				al = (extrabits >> 1) | (carry << 7);
+				carry = extrabits & 1;
+
+				cx = width + 1;
+				while (cx--)
+				{
+					al = *dst;
+					newcarry = al & 1;
+					al = (al >> 1) | (carry << 7);
+					carry = newcarry;
+					*dst++ = al;
+				}
 			}
-shift1step2:
-			asm{
-				mov	al, es:[di];
-				rcr	al, 1;
-				mov	es:[di], al;
-				inc	di;
-				loop	shift1step2;
-				dec	dx;
-				jnz	shift1loop;
-				pop	ds;
-				pop	di;
-				pop	si;
-			}
-#endif
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
