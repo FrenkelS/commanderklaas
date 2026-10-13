@@ -1238,7 +1238,7 @@ void Quit(char *error)
 	if (!*error)
 	{
 		clrscr();
-		movedata(FP_SEG(endscreen), FP_OFF(endscreen)+7, 0xB800, 0, 4000);
+		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
 		gotoxy(1, 20);
 		exit(0);
 	}
@@ -1253,7 +1253,7 @@ void Quit(char *error)
 	if (!*error)
 #endif
 	{
-		movedata(FP_SEG(endscreen), FP_OFF(endscreen)+7, 0xB800, 0, 4000);
+		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
 	}
 	gotoxy(1, 23);
 	exit(0);

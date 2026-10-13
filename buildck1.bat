@@ -1,5 +1,7 @@
-@rem del *.obj
-@rem del rck1.exe
+cd rck1
+del *.obj
+del rck1.exe
+cd ..
 
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c tinfck1.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keenmain.c
@@ -24,5 +26,3 @@ rename idasm.obj ia.obj
 rename endscrn.obj es.obj
 tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ia.obj es.obj, rck1,, X:\LIB\cs.lib
 cd ..
-
-@rem del *.obj
