@@ -40,7 +40,7 @@ char	ch,str[80];	// scratch space
 inputtype playermode[3];
 
 #ifdef OLDKEYBOARD
-boolean		keydown[128];
+volatile boolean		keydown[128];
 #endif
 
 int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]/*, buttonflip*/;

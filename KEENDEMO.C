@@ -297,13 +297,10 @@ Sint16 ErrorHandler(void)
 	TILE_ALIGN(originx);
 	TILE_ALIGN(originy);
 
-#if defined __TURBOC__
 	// get video mode:
-	asm	mov	ah, 0Fh;
-	asm	int	10h;
-	asm	xor	ah, ah;
-	asm	mov	videomode, ax;
-#endif
+	regs.h.ah = 0x0F;
+	int86(0x10, &regs, &regs);
+	videomode = regs.h.al;
 
 	if (videomode == 0xD)	// 320x200 (16 colors) graphics mode
 	{
@@ -414,8 +411,11 @@ void WorldMap(void)
 	objtype *ob;
 	Sint16 i;
 	Sint16 exitcode;
+#if EPISODE == 2
 	Sint16 saved;
+#elif EPISODE == 3
 	Sint16 y;
+#endif
 	ControlStruct ctrl;
 
 	exitcode = ex_nothing;
@@ -571,7 +571,7 @@ void WorldMap(void)
 
 			do
 			{
-				Sint16 anim;	// never properly initialized but that doesn't matter; only used in Keen 3
+				Sint16 anim = 0;	// only used in Keen 3
 
 				RF_Clear();
 #if (EPISODE == 3)

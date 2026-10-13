@@ -2125,7 +2125,6 @@ void Ack(void)
 	// animate cursor and wait for a key or button press:
 	do
 	{
-		ControlStruct temp;	// never used, just here to trick the compiler
 		Sint16 i;
 		
 		DrawChar(sx, sy*8, anim+9);

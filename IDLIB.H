@@ -197,14 +197,14 @@ ControlStruct ControlPlayer (int player);
 
 #ifdef OLDKEYBOARD
 #define NoBiosKey bioskey
-boolean		extern	keydown[128];
+extern volatile boolean	keydown[128];
 void extern interrupt (*oldint9) ();
 
 void SetupKBD ();
 void interrupt Int9ISR ();
 void ShutdownKbd ();
 #else
-char		extern	keydown[128];
+extern volatile char	keydown[128];
 extern int	NBKscan,NBKascii,lastkey;
 extern boolean passtobios;
 // NOTES:

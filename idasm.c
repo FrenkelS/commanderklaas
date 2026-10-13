@@ -6,7 +6,7 @@ long timecount;
 unsigned int screenseg;
 int NBKscan, NBKascii;
 soundtype soundmode;
-char keydown[128];
+volatile char keydown[128];
 boolean passtobios;
 unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 char huge *SoundData;
