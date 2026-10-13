@@ -1662,6 +1662,37 @@ void FadeOut(void)
 	int86x(0x10, &regs, &regs, &sregs);
 }
 
+
+//====================
+//
+// EGAplane
+// Sets read/write mode 0 and selects the given plane (0-3)
+// for reading and writing
+//
+//====================
+
+// EGA registers
+#define SCindex		0x3C4
+#define SCmapmask	2
+#define GCindex		0x3CE
+#define GCmode 		5
+
+static void EGAplane(int plane)
+{
+	_disable();
+
+	outpw(GCindex, GCmode); // set read / write mode 0
+
+	outp(GCindex, 4); // read map select
+	outp(GCindex + 1, plane); // read from this plane number
+
+	outp(SCindex, SCmapmask);
+	outp(SCindex + 1, 1 << plane); // write to this plane only
+
+	_enable();
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics

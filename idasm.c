@@ -310,22 +310,6 @@ void WaitVBL(int num)
 }
 
 
-//====================
-//
-// EGAplane
-// Sets read/write mode 0 and selects the given plane (0-3)
-// for reading and writing
-//
-//====================
-
-void EGAplane(int plane)
-{
-	UNUSED(plane);
-
-	Quit("Implement me: EGAplane");
-}
-
-
 //=========================================================
 //
 // Name:	VideoID

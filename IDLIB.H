@@ -312,7 +312,6 @@ typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
 
 void WaitVBL (int num);			// waits for no sync, then sync
 
-void EGAplane (int plane);		// read / write from plane 0-4
 void EGAlatch (void);			// write mode 1, all planes enabled
 
 cardtype VideoID (void);		// returns the display adapter installed

@@ -2437,39 +2437,6 @@ endif
 
 ;====================
 ;
-; EGAplane
-; Sets read/write mode 0 and selects the given plane (0-3)
-; for reading and writing
-;
-;====================
-
-PROC	EGAplane plane:WORD
-	PUBLIC	EGAplane
-
-	cli
-	mov	dx,GCindex
-	mov	ax,GCmode
-	out	dx,ax		;set read / write mode 0
-
-	mov	dx,GCindex
-	mov	al,4		;read map select
-	mov	ah,[BYTE plane] ;read from this plane number
-	out	dx,ax
-	mov	dx,SCindex
-	mov	al,SCmapmask
-	mov	ah,1
-	mov	cl,[BYTE plane]	;write to this plane only
-	shl	ah,cl
-	out	dx,ax
-	sti
-	ret
-
-ENDP
-
-;=======================================================================
-
-;====================
-;
 ; EGAlatch
 ; Sets write mode 1 with all planes selected
 ;
