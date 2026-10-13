@@ -75,7 +75,7 @@
 
 #elif VERSION == VER_131 //----------------------------------------------------
 
-#define VERSIONNAME "1.31 1/23/90"	// should have been 91, not 90
+#define VERSIONNAME "1.31 1/23/91"
 
 #elif VERSION == VER_132 //----------------------------------------------------
 
