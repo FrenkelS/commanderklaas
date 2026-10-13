@@ -65,7 +65,7 @@ boolean buttontouched;
 =====================
 */
 
-void DoorThink(pobjtype *pob)
+static void DoorThink(pobjtype *pob)
 {
 	Sint16 y;
 
@@ -95,7 +95,7 @@ void DoorThink(pobjtype *pob)
 =====================
 */
 
-void OpenDoor(Sint16 x, Sint16 y)
+static void OpenDoor(Sint16 x, Sint16 y)
 {
 	pobjtype *pob;
 	Sint16 ty;

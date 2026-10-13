@@ -494,47 +494,7 @@ void Quit(char *error);
 =============================================================================
 */
 
-void LoadLevel(Sint16 number);
-
-#if (EPISODE == 1)
-
-void SpawnTank(Sint16 x, Sint16 y);
-void SpawnButler(Sint16 x, Sint16 y);
-void SpawnVorticon(Sint16 x, Sint16 y);
-void SpawnGarg(Sint16 x, Sint16 y);
-void SpawnYorp(Sint16 x, Sint16 y);
-void SpawnChain(Sint16 x, Sint16 y);
-void SpawnCannon(Sint16 x, Sint16 y, Sint16 num);
-void YorpWalk(void);
-void YorpStand(void);
-void YorpStunned(void);
-void YorpContact(objtype *ob, objtype *hit);
-void GargWalk(void);
-void GargStand(void);
-void GargContact(objtype *ob, objtype *hit);
-void VorticonWalk(void);
-void VorticonJump(void);
-void VorticonStand(void);
-void VorticonContact(objtype *ob, objtype *hit);
-void ButlerWalk(void);
-void ButlerStand(void);
-void ButlerContact(objtype *ob, objtype *hit);
-void TankMove(void);
-void TankFall(void);
-void TankStand(void);
-void TankFire(void);
-void TankContact(objtype *ob, objtype *hit);
-void CannonThink(pobjtype *pob);
-void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction);
-void IcechunkThink(void);
-void IceballThink(void);
-void IceballContact(objtype *ob, objtype *hit);
-void ChainContact(objtype *ob, objtype *hit);
-void BlockFall(pobjtype *pob);
-void ShowMessage(void);
-void KeenFrozen(void);
-
-#elif (EPISODE == 2)
+#if (EPISODE == 2)
 
 void SpawnGrunt(Sint16 x, Sint16 y);
 void SpawnYouth(Sint16 x, Sint16 y);
@@ -646,8 +606,6 @@ void UpdateMessie(objtype *keen);
 
 #endif
 
-void DoorThink(pobjtype *pob);
-void OpenDoor(Sint16 x, Sint16 y);
 void RemoveThink(void);
 void BadThink(void);
 void BadContact(objtype *ob, objtype *hit);

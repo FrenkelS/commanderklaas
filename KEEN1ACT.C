@@ -19,6 +19,43 @@
 #include "KEENDEF.H"
 
 
+static void SpawnTank(Sint16 x, Sint16 y);
+static void SpawnButler(Sint16 x, Sint16 y);
+static void SpawnVorticon(Sint16 x, Sint16 y);
+static void SpawnGarg(Sint16 x, Sint16 y);
+static void SpawnYorp(Sint16 x, Sint16 y);
+static void SpawnChain(Sint16 x, Sint16 y);
+static void SpawnCannon(Sint16 x, Sint16 y, Sint16 num);
+static void YorpWalk(void);
+static void YorpStand(void);
+static void YorpStunned(void);
+static void YorpContact(objtype *ob, objtype *hit);
+static void GargWalk(void);
+static void GargStand(void);
+static void GargContact(objtype *ob, objtype *hit);
+static void VorticonWalk(void);
+static void VorticonJump(void);
+static void VorticonStand(void);
+static void VorticonContact(objtype *ob, objtype *hit);
+static void ButlerWalk(void);
+static void ButlerStand(void);
+static void ButlerContact(objtype *ob, objtype *hit);
+static void TankMove(void);
+static void TankFall(void);
+static void TankStand(void);
+static void TankFire(void);
+static void TankContact(objtype *ob, objtype *hit);
+static void CannonThink(pobjtype *pob);
+static void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction);
+static void IcechunkThink(void);
+static void IceballThink(void);
+static void IceballContact(objtype *ob, objtype *hit);
+static void ChainContact(objtype *ob, objtype *hit);
+static void BlockFall(pobjtype *pob);
+static void ShowMessage(void);
+static void KeenFrozen(void);
+
+
 /*
 =====================
 =
@@ -27,7 +64,7 @@
 =====================
 */
 
-void LoadLevel(Sint16 number)
+static void LoadLevel(Sint16 number)
 {
 	Sint16 x, y, infoval;
 
@@ -107,7 +144,7 @@ void LoadLevel(Sint16 number)
 =====================
 */
 
-void SpawnTank(Sint16 x, Sint16 y)
+static void SpawnTank(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -142,7 +179,7 @@ void SpawnTank(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnButler(Sint16 x, Sint16 y)
+static void SpawnButler(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -173,7 +210,7 @@ void SpawnButler(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnVorticon(Sint16 x, Sint16 y)
+static void SpawnVorticon(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -212,7 +249,7 @@ void SpawnVorticon(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnGarg(Sint16 x, Sint16 y)
+static void SpawnGarg(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -234,7 +271,7 @@ void SpawnGarg(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnYorp(Sint16 x, Sint16 y)
+static void SpawnYorp(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -268,7 +305,7 @@ void SpawnYorp(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnChain(Sint16 x, Sint16 y)
+static void SpawnChain(Sint16 x, Sint16 y)
 {
 	objtype *ob;
 	
@@ -290,7 +327,7 @@ void SpawnChain(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnCannon(Sint16 x, Sint16 y, Sint16 num)
+static void SpawnCannon(Sint16 x, Sint16 y, Sint16 num)
 {
 	pobjtype *pob;
 
@@ -319,7 +356,7 @@ void SpawnCannon(Sint16 x, Sint16 y, Sint16 num)
 =====================
 */
 
-void YorpWalk(void)
+static void YorpWalk(void)
 {
 	Sint16 block;
 
@@ -368,7 +405,7 @@ void YorpWalk(void)
 =====================
 */
 
-void YorpStand(void)
+static void YorpStand(void)
 {
 	obon.xspeed = 0;
 	obon.shapenum = (((Uint16)timecount >> 5) & 3) + YORPSTAND1SPR;
@@ -400,7 +437,7 @@ void YorpStand(void)
 =====================
 */
 
-void YorpStunned(void)
+static void YorpStunned(void)
 {
 	obon.shapenum = (((Uint16)timecount >> 4) & 1) + YORPSTUN1SPR;
 	obon.temp1 = obon.temp1 + tics;
@@ -423,7 +460,7 @@ void YorpStunned(void)
 =====================
 */
 
-void YorpContact(objtype *ob, objtype *hit)
+static void YorpContact(objtype *ob, objtype *hit)
 {
 	if (hit->obclass == shotobj || hit->obclass == enemyshotobj)
 	{
@@ -455,7 +492,7 @@ void YorpContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void GargWalk(void)
+static void GargWalk(void)
 {
 	Sint16 block;
 
@@ -509,7 +546,7 @@ void GargWalk(void)
 =====================
 */
 
-void GargStand(void)
+static void GargStand(void)
 {
 	obon.xspeed = 0;
 	obon.shapenum = (((Uint16)timecount >> 5) & 3) + GARGSTAND1SPR;
@@ -547,7 +584,7 @@ void GargStand(void)
 =====================
 */
 
-void GargContact(objtype *ob, objtype *hit)
+static void GargContact(objtype *ob, objtype *hit)
 {
 	if (hit->obclass == shotobj || hit->obclass == enemyshotobj)
 	{
@@ -578,7 +615,7 @@ void GargContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void VorticonWalk(void)
+static void VorticonWalk(void)
 {
 	Sint16 block;
 
@@ -640,7 +677,7 @@ void VorticonWalk(void)
 =====================
 */
 
-void VorticonJump(void)
+static void VorticonJump(void)
 {
 	Sint16 block;
 
@@ -679,7 +716,7 @@ void VorticonJump(void)
 =====================
 */
 
-void VorticonStand(void)
+static void VorticonStand(void)
 {
 	obon.xspeed = 0;
 	obon.shapenum = (((Uint16)timecount >> 5) & 3) + VORTSTAND1SPR;
@@ -707,7 +744,7 @@ void VorticonStand(void)
 =====================
 */
 
-void VorticonContact(objtype *ob, objtype *hit)
+static void VorticonContact(objtype *ob, objtype *hit)
 {
 	pobjtype *pob;
 
@@ -747,7 +784,7 @@ void VorticonContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void ButlerWalk(void)
+static void ButlerWalk(void)
 {
 	Sint16 block;
 
@@ -795,7 +832,7 @@ void ButlerWalk(void)
 =====================
 */
 
-void ButlerStand(void)
+static void ButlerStand(void)
 {
 #if VERSION < VER_100
 	Sint16 block;
@@ -825,7 +862,7 @@ void ButlerStand(void)
 =====================
 */
 
-void ButlerContact(objtype *ob, objtype *hit)
+static void ButlerContact(objtype *ob, objtype *hit)
 {
 	if (hit->obclass == shotobj)
 	{
@@ -850,7 +887,7 @@ void ButlerContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void TankMove(void)
+static void TankMove(void)
 {
 	Sint16 block;
 
@@ -942,7 +979,7 @@ void TankMove(void)
 */
 
 #if VERSION >= VER_100
-void TankFall(void)
+static void TankFall(void)
 {
 	Sint16 block;
 
@@ -964,7 +1001,7 @@ void TankFall(void)
 =====================
 */
 
-void TankStand(void)
+static void TankStand(void)
 {
 #if VERSION < VER_100
 	Sint16 block;
@@ -1001,7 +1038,7 @@ void TankStand(void)
 =====================
 */
 
-void TankFire(void)
+static void TankFire(void)
 {
 	Sint16 speed;
 
@@ -1049,7 +1086,7 @@ void TankFire(void)
 */
 
 #pragma argsused
-void TankContact(objtype *ob, objtype *hit)
+static void TankContact(objtype *ob, objtype *hit)
 {
 	// do nothing
 }
@@ -1071,7 +1108,7 @@ void TankContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void CannonThink(pobjtype *pob)
+static void CannonThink(pobjtype *pob)
 {
 	Sint16 x, y;
 
@@ -1098,7 +1135,7 @@ void CannonThink(pobjtype *pob)
 =====================
 */
 
-void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction)
+static void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction)
 {
 	objtype *ob;
 
@@ -1145,7 +1182,7 @@ void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction)
 =====================
 */
 
-void IcechunkThink(void)
+static void IcechunkThink(void)
 {
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 > 60)
@@ -1170,7 +1207,7 @@ void IcechunkThink(void)
 =====================
 */
 
-void IceballThink(void)
+static void IceballThink(void)
 {
 	Sint16 block;
 	objtype *ob;
@@ -1233,7 +1270,7 @@ void IceballThink(void)
 =====================
 */
 
-void IceballContact(objtype *ob, objtype *hit)
+static void IceballContact(objtype *ob, objtype *hit)
 {
 	if (hit->obclass == keenobj)
 	{
@@ -1260,7 +1297,7 @@ void IceballContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void ChainContact(objtype *ob, objtype *hit)
+static void ChainContact(objtype *ob, objtype *hit)
 {
 	pobjtype *pob;
 
@@ -1318,7 +1355,7 @@ void ChainContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void BlockFall(pobjtype *pob)
+static void BlockFall(pobjtype *pob)
 {
 	Sint16 x;
 
@@ -1372,7 +1409,7 @@ void BlockFall(pobjtype *pob)
 =====================
 */
 
-void ShowMessage(void)
+static void ShowMessage(void)
 {
 	Sint32 oldtime;
 
@@ -1489,7 +1526,7 @@ void ShowMessage(void)
 =====================
 */
 
-void KeenFrozen(void)
+static void KeenFrozen(void)
 {
 	obon.shapenum = (((Uint16)timecount >> 5) & 1) + KEENSICLE1SPR;
 	obon.temp1 = obon.temp1 - tics;

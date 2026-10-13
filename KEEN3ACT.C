@@ -27,7 +27,7 @@
 =====================
 */
 
-void LoadLevel(Sint16 number)
+static void LoadLevel(Sint16 number)
 {
 	Sint16 x, y, infoval;
 
