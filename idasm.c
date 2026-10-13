@@ -215,20 +215,6 @@ void WaitEndSound(void)
 }
 
 
-//========
-//
-// WaitVBL (int number)
-//
-//========
-
-void WaitVBL(int num)
-{
-	UNUSED(num);
-
-	Quit("Implement me: WaitVBL");
-}
-
-
 //=========================================================
 //
 // Name:	VideoID
