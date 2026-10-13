@@ -177,7 +177,7 @@ void DrawAboutId(void)
 	
 #else
 	
-	char lines[11][40] =	// Note: making this 'static' would be more efficient!
+	static char lines[11][40] =
 	{
 		"We are a group of Software Artists\n",
 #if VERSION < VER_134
