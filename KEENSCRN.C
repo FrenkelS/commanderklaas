@@ -16,9 +16,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#ifndef __BORLANDC__
-#pragma inline	// ScrollTextWindow uses inline assembly
-#endif
 #include "KEENDEF.H"
 
 /*
