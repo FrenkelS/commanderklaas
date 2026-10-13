@@ -1,4 +1,8 @@
+#if defined __WATCOMC__
+
+
 #include "idlib.h"
+
 
 void outport(int __portid, int __value)
 {
@@ -79,3 +83,4 @@ void hardresume(int __axret)
 
 	Quit("Implement me: hardresume");
 }
+#endif

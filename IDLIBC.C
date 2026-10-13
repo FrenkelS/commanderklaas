@@ -47,7 +47,7 @@ int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]/*, buttonflip*/;
 
 int MouseSensitivity;
 
-char key[8],keyB1,keyB2;
+unsigned char key[8],keyB1,keyB2;
 
 void interrupt (*oldint9) ()=NULL;	// always present, but only used when OLDKEYBOARD is defined
 
@@ -742,8 +742,8 @@ ControlStruct ControlPlayer (int player)
 
 void ClearKeys (void)
 {
-  int i;
 #ifdef OLDKEYBOARD
+  int i;
   while (bioskey (1))
     bioskey(0);
 
@@ -755,7 +755,7 @@ void ClearKeys (void)
 #else
   NBKscan=NBKascii=0;
 #endif
-  memset (keydown,0,sizeof(keydown));
+  memset ((void*)keydown,0,sizeof(keydown));
 #endif
 }
 
@@ -779,7 +779,8 @@ void huge *paralloc (long size)
 	word seg,ofs;
 
 /* allocate a block with extra space */
-	lastparalloc = (void far*)temp = farmalloc (size+15);
+	temp = farmalloc (size+15);
+	lastparalloc = (void far*)temp;
 	if (temp == NULL)
 	//
 	// not enough memory!
@@ -816,14 +817,19 @@ void huge *paralloc (long size)
 
 unsigned long LoadFile(char *filename,char huge *buffer)
 {
+#if defined __WATCOMC__
+	UNUSED(filename);
+	UNUSED(buffer);
+
+	Quit("Implement me: LoadFile");
+
+	return 0;
+#else
  unsigned int handle,flength1=0,flength2=0,buf1,buf2,foff1,foff2;
 
  buf1=FP_OFF(buffer);
  buf2=FP_SEG(buffer);
 
-#if defined __WATCOMC__
-	return 0;
-#else
 asm		mov	WORD PTR foff1,0  	// file offset = 0 (start)
 asm		mov	WORD PTR foff2,0
 
@@ -910,12 +916,18 @@ return (flength2*0x10000+flength1);
 
 void SaveFile(char *filename,char huge *buffer, long size)
 {
+#if defined __WATCOMC__
+	UNUSED(filename);
+	UNUSED(buffer);
+	UNUSED(size);
+
+	Quit("Implement me: SaveFile");
+#else
  unsigned int handle,buf1,buf2,foff1,foff2;
 
  buf1=FP_OFF(buffer);
  buf2=FP_SEG(buffer);
 
-#if defined __TURBOC__
 asm		mov	WORD PTR foff1,0  		// file offset = 0 (start)
 asm		mov	WORD PTR foff2,0
 
@@ -2087,7 +2099,7 @@ void RLEWExpand (unsigned far *source, unsigned far *dest)
 {
   long length;
   unsigned value,count,i;
-  unsigned far *start,far *end;
+  unsigned far *end;
 
   length = *(long far *)source;
   end = dest + (length)/2;

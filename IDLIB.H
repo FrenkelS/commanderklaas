@@ -180,7 +180,7 @@ int		extern	JoyXlow[3],
 			JoyYlow [3],
 			JoyYhigh [3];	// 1&2 are used, 0 is just space
 
-char		extern	key[8], keyB1, keyB2;	// scan codes for key control
+extern unsigned char		key[8], keyB1, keyB2;	// scan codes for key control
 
 
 void ReadJoystick (int joynum,int *xcount,int *ycount);
