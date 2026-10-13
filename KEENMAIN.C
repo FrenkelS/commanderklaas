@@ -26,15 +26,17 @@
 =============================================================================
 */
 
-Sint16 coverlist[600], *coverlistptr;
+static Sint16 coverlist[600], *coverlistptr;
 Sint16 oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 Uint16 far *mapplane[4];		// points into map
 Sint16 mapbwide,mapwwide,mapwidthextra,mapheight;
 
-drawtype spritelist[500], *spritelistptr;
+drawtype spritelist[500];
+static drawtype *spritelistptr;
 drawtype piclist[10], *piclistptr;
-drawtype tilelist[100], *tilelistptr;
+drawtype tilelist[100];
+static drawtype *tilelistptr;
 Uint16 spritesshown, picsshown, tilesshown;
 
 Uint16 tics;
@@ -52,14 +54,16 @@ Sint16 cyclespeed;
 boolean SNDstarted,KBDstarted;	// whether int handlers were started
 boolean resetgame;
 #if VERSION >= VER_100
-boolean joystickok;
+static boolean joystickok;
 boolean cheatmode;
 #endif
 
-LevelDef far *levelheader;	// also used as 'bigbuffer' for loading and saving images
+static LevelDef far *levelheader;	// also used as 'bigbuffer' for loading and saving images
 #if VERSION <= VER_100
 void far *picbuf;
 #endif
+
+#define bigbuffer ((Uint8 far *)levelheader)
 
 #if VERSION <= VER_120
 Sint16 levelnum;	// for /LEVEL parameter (loaded from TEDLEVEL.CK?)
@@ -458,7 +462,7 @@ void ReadLevel(Sint16 number)
 =====================
 */
 
-void AskQuit(void)
+static void AskQuit(void)
 {
 	ClearKeys();
 	if (level == TITLEMAP)
@@ -804,7 +808,7 @@ void GivePoints(Sint16 toadd)
 =====================
 */
 
-void DoCheat(void)
+static void DoCheat(void)
 {
 	Sint32 oldtime;
 	Sint16 i;

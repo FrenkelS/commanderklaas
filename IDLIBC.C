@@ -1316,7 +1316,6 @@ int level/*,bestlevel*/;
 
 char *_extension = "PCR";
 
-//LevelDef far *levelheader;
 //unsigned far *mapplane[4];		// points into map
 //int	mapbwide,mapwwide,mapwidthextra,mapheight;
 

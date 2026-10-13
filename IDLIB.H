@@ -477,7 +477,6 @@ typedef struct { int width;
 
 char	extern	*_extension;
 
-LevelDef extern	far *levelheader;
 unsigned extern	far *mapplane[4];		// points into map
 int	extern	mapbwide,mapwwide,mapwidthextra,mapheight;
 

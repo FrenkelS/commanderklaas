@@ -405,10 +405,7 @@ extern Sint16 ox, oy;	// tile origin
 extern Sint32 originx, originy;	// origin in global units
 //extern Uint16 EGApage;
 extern Uint16 tilesshown;
-extern drawtype *tilelistptr;
 
-#define bigbuffer ((Uint8 far *)levelheader)
-extern LevelDef far *levelheader;
 extern gametype gamestate;
 
 extern boolean cheatmode;
@@ -481,12 +478,10 @@ boolean RF_PlaceSprite(Sint32 x, Sint32 y, Sint16 shapenum);
 boolean RF_PlaceTile(Sint32 x, Sint32 y, Sint16 tilenum);
 
 void ReadLevel(Sint16 number);
-void AskQuit(void);
 void DrawPicFile(char *filename);
 void SaveScreenshot(void);
 boolean DoFkeys(void);
 void GivePoints(Sint16 toadd);
-void DoCheat(void);
 void ShowStatusScreen(void);
 void HandleUserKeys(void);
 void Quit(char *error);
