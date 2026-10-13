@@ -381,7 +381,7 @@ void SetupKBD ()
 
 void interrupt Int9ISR ()
 {
- int key = inportb (0x60);		/* get the key pressed */
+ int key = inp(0x60);		/* get the key pressed */
 
  if (key>127)
    keydown [key-128] = false;		/* break scan code */
@@ -587,13 +587,13 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
  *xcount = 0;
  *ycount = 0;
 
- outportb (0x201,inportb (0x201));	/* start the signal pulse */
+ outportb (0x201,inp(0x201));	/* start the signal pulse */
 
  disable();
 
  do
  {
-   portval = inportb (0x201);
+   portval = inp(0x201);
    a1 = (portval & xbit) != 0;
    a2 = (portval & ybit) != 0;
    *xcount+=a1;
@@ -649,7 +649,7 @@ ControlStruct ControlJoystick (int joynum)
    case  4: action.dir = southeast; break;
  }
 
- buttons = inportb (0x201);	/* Get all four button status */
+ buttons = inp(0x201);	/* Get all four button status */
  if (joynum == 1)
  {
    action.button1 = ((buttons & 0x10) == 0);

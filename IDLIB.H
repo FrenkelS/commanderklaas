@@ -32,7 +32,6 @@ void     disable	(void);
 void     enable	(void);
 void     harderr	(int (*handler)());
 void     hardresume	(int __axret);
-unsigned char	inportb(int __portid);
 void	 outport	(int __portid, int __value);
 void	 outportb(int __portid, unsigned char __value);
 void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
@@ -78,8 +77,6 @@ char extern ch,str[80];		// scratch variables
 
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
 
-#undef inport
-#undef inportb
 #undef outport
 #undef outportb
 

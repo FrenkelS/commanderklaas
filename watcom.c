@@ -32,16 +32,6 @@ void hardresume(int __axret)
 }
 
 
-unsigned char inportb(int __portid)
-{
-	UNUSED(__portid);
-
-	Quit("Implement me: inportb");
-
-	return 0;
-}
-
-
 void outport(int __portid, int __value)
 {
 	UNUSED(__portid);

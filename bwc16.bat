@@ -11,7 +11,7 @@ set CFLAGS=-0 -os -bcl=dos -ms -q -wx
 @set GLOBOBJS=%GLOBOBJS% endscrn.c
 @set GLOBOBJS=%GLOBOBJS% watcom.c
 
-wcl %GLOBOBJS% %CFLAGS% -fe=rck1w.exe -fm=rck1w.map
+wcl %GLOBOBJS% %CFLAGS% -fe=rck1/rck1w.exe -fm=rck1/rck1w.map
 
 del *.err
 del *.obj
