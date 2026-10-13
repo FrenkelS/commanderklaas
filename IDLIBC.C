@@ -409,7 +409,7 @@ asm {
    pop	bx
    pop	ax
  }
- outport (0x20,0x20);			/* tell the int manager we got it */
+ outp(0x20,0x20);			/* tell the int manager we got it */
 }
 
 
@@ -587,7 +587,7 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
  *xcount = 0;
  *ycount = 0;
 
- outportb (0x201,inp(0x201));	/* start the signal pulse */
+ outp(0x201,inp(0x201));	/* start the signal pulse */
 
  disable();
 
@@ -1759,11 +1759,11 @@ void LoadGraphics(void)
 #endif
 
 	// set virtual screen width:
-	outportb(CRTC_INDEX, CRTC_OFFSET);
-	outportb(CRTC_INDEX+1, SCREENWIDTH/2);
+	outp(CRTC_INDEX, CRTC_OFFSET);
+	outp(CRTC_INDEX+1, SCREENWIDTH/2);
 
 	// set read/write mode 0:
-	outport(GC_INDEX, GC_MODE);
+	outpw(GC_INDEX, GC_MODE);
 	
 #if VERSION >= VER_134
 	latchsize = grhead->latchsize;
@@ -1776,7 +1776,7 @@ void LoadGraphics(void)
 	for (i = 0; i < 4; i++)
 	{
 		bufseg = FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
-		outport(SC_INDEX, SC_MAPMASK | ((1 << i) << 8));	// write to EGA plane i
+		outpw(SC_INDEX, SC_MAPMASK | ((1 << i) << 8));	// write to EGA plane i
 		movedata(bufseg, 0, 0xA700, 0, LATCHSIZE);
 	}
 
@@ -1796,7 +1796,7 @@ void LoadGraphics(void)
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15, 76, ONEMOMENPIC);
-	outport(GC_INDEX, GC_MODE);
+	outpw(GC_INDEX, GC_MODE);
 
 	strcpy(filename, "EGASPRIT.");
 	strcat(filename, _extension);

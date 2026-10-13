@@ -2375,10 +2375,10 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 	switch (dir)
 	{
 	case 0:	// move graphics down (scroll up)
-		outportb(GC_INDEX, GC_MODE);
-		outportb(GC_INDEX+1, 1);
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 15);
+		outp(GC_INDEX, GC_MODE);
+		outp(GC_INDEX+1, 1);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 15);
 		minY *= SCREENWIDTH*8;
 
 #if defined __WATCOMC__
@@ -2405,10 +2405,10 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		break;
 
 	case 1:	// move graphics up (scroll down)
-		outportb(GC_INDEX, GC_MODE);
-		outportb(GC_INDEX+1, 1);
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 15);
+		outp(GC_INDEX, GC_MODE);
+		outp(GC_INDEX+1, 1);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 15);
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 

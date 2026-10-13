@@ -32,24 +32,6 @@ void hardresume(int __axret)
 }
 
 
-void outport(int __portid, int __value)
-{
-	UNUSED(__portid);
-	UNUSED(__value);
-
-	Quit("Implement me: outport");
-}
-
-
-void outportb(int __portid, unsigned char __value)
-{
-	UNUSED(__portid);
-	UNUSED(__value);
-
-	Quit("Implement me: outportb");
-}
-
-
 void pokeb(unsigned ___segment, unsigned __offset, char __value)
 {
 	UNUSED(___segment);

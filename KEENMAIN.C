@@ -554,26 +554,26 @@ void DrawPicFile(char *filename)
 	RF_Clear();
 	RF_Refresh();
 
-	outport(GC_INDEX, GC_MODE);	// read mode 0
+	outpw(GC_INDEX, GC_MODE);	// read mode 0
 	for (y=0; y<200; y++)
 	{
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 1);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 1);
 		movedata(segBlue, picoff, screenseg, screenoff, 40);
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 2);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 2);
 		movedata(segGreen, picoff, screenseg, screenoff, 40);
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 4);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 4);
 		movedata(segRed, picoff, screenseg, screenoff, 40);
-		outportb(SC_INDEX, SC_MAPMASK);
-		outportb(SC_INDEX+1, 8);
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX+1, 8);
 		movedata(segIntensity, picoff, screenseg, screenoff, 40);
 		picoff += 40;
 		screenoff += SCREENWIDTH;
 	}
-	outportb(SC_INDEX, SC_MAPMASK);
-	outportb(SC_INDEX+1, 0xF);
+	outp(SC_INDEX, SC_MAPMASK);
+	outp(SC_INDEX+1, 0xF);
 	RF_ForceRefresh();
 	
 #if VERSION <= VER_100
@@ -601,27 +601,27 @@ void SaveScreenshot(void)
 #define BUFFER bigbuffer
 #endif
 
-	outport(GC_INDEX, GC_MODE);	// read mode 0
-	outportb(GC_INDEX, GC_READMAP);
-	outportb(GC_INDEX+1, 0);
+	outpw(GC_INDEX, GC_MODE);	// read mode 0
+	outp(GC_INDEX, GC_READMAP);
+	outp(GC_INDEX+1, 0);
 	for (y=0; y<200; y++)
 	{
 		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40, 40);
 	}
-	outportb(GC_INDEX, GC_READMAP);
-	outportb(GC_INDEX+1, 1);
+	outp(GC_INDEX, GC_READMAP);
+	outp(GC_INDEX+1, 1);
 	for (y=0; y<200; y++)
 	{
 		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x2000, 40);
 	}
-	outportb(GC_INDEX, GC_READMAP);
-	outportb(GC_INDEX+1, 2);
+	outp(GC_INDEX, GC_READMAP);
+	outp(GC_INDEX+1, 2);
 	for (y=0; y<200; y++)
 	{
 		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x4000, 40);
 	}
-	outportb(GC_INDEX, GC_READMAP);
-	outportb(GC_INDEX+1, 3);
+	outp(GC_INDEX, GC_READMAP);
+	outp(GC_INDEX+1, 3);
 	for (y=0; y<200; y++)
 	{
 		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x6000, 40);

@@ -27,13 +27,13 @@
 #include <stdarg.h>
 
 #include <dos.h>
-#if defined __WATCOMC__
+#if defined __TURBOC__
+#define outpw outport
+#elif defined __WATCOMC__
 void     disable	(void);
 void     enable	(void);
 void     harderr	(int (*handler)());
 void     hardresume	(int __axret);
-void	 outport	(int __portid, int __value);
-void	 outportb(int __portid, unsigned char __value);
 void	 pokeb	(unsigned ___segment, unsigned __offset, char __value);
 #endif
 
@@ -76,9 +76,6 @@ char extern ch,str[80];		// scratch variables
 #define MY_FP(seg, ofs) MK_FP((unsigned)(seg), (ofs))
 
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
-
-#undef outport
-#undef outportb
 
 extern unsigned int egasprites[5];	// spriteptr for each plane
 extern unsigned lzw_maxcode, lzw_tablesize;
