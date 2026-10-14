@@ -2,7 +2,10 @@
 
 #define MAXTILES 700
 
+static void far *oldint8;
 static long timecount;
+static int intcount; // counter for extraints, call OldInt8 at 0
+
 unsigned int screenseg;
 int NBKscan, NBKascii;
 soundtype soundmode;
@@ -10,25 +13,6 @@ volatile char keydown[128];
 boolean passtobios;
 unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 char huge *SoundData;
-
-
-// TODO implement timer
-long getTimecount(void)
-{
-	return timecount++;
-}
-
-
-unsigned int getTimecountAsUint16(void)
-{
-	return getTimecount();
-}
-
-
-void setTimecount(long tc)
-{
-	timecount = tc;
-}
 
 
 //====================
@@ -137,6 +121,42 @@ int NoBiosKey(int parm)
 }
 
 
+long getTimecount(void)
+{
+	return timecount;
+}
+
+
+unsigned int getTimecountAsUint16(void)
+{
+	return getTimecount();
+}
+
+
+void setTimecount(long tc)
+{
+	timecount = tc;
+}
+
+
+static void interrupt UpdateSPKR(void)
+{
+	timecount++;
+
+	// see if it is time for a BIOS int 8...
+	intcount--;
+	if (intcount == 0)
+	{
+		intcount = 8; // reset interrupt counter
+		_chain_intr(oldint8); // call the old BIOS timer routine
+	}
+	else
+	{
+		outp(0x20, 0x20); // we got the interrupt here
+	}
+}
+
+
 //========
 //
 // StartupSound
@@ -149,7 +169,17 @@ int NoBiosKey(int parm)
 
 void StartupSound(void)
 {
-	// TODO Implement StartupSound
+	oldint8 = _dos_getvect(8);
+	intcount = 8;
+	_dos_setvect(8, UpdateSPKR);
+
+	_disable();
+
+	outp(0x43, 0x36); // tell the timer chip we are going to change the speed of timer 0
+	outp(0x40, 0x00);
+	outp(0x40, 0x20);
+
+	_enable();
 }
 
 
@@ -161,7 +191,15 @@ void StartupSound(void)
 
 void ShutdownSound(void)
 {
-	// TODO Implement ShutdownSound
+	_disable();
+
+	outp(0x43, 0x36); // tell the timer chip we are going to change the speed of timer 0
+	outp(0x40, 0x00); // system expects 0000 for rate
+	outp(0x40, 0x00);
+
+	_enable();
+
+	_dos_setvect(8, oldint8);
 }
 
 
