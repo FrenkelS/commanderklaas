@@ -1,3 +1,8 @@
+cd rck1
+del rck1w.exe
+del rck1w.map
+cd ..
+
 set CFLAGS=-0 -os -bcl=dos -ms -q -wx
 
 @set GLOBOBJS=

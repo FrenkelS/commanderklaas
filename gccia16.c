@@ -18,14 +18,6 @@ void hardresume(int __axret)
 }
 
 
-long filelength(int __handle)
-{
-	UNUSED(__handle);
-	Quit("Implement me: filelength");
-	return 0;
-}
-
-
 void movedata(unsigned int __srcseg, unsigned int __srcoff, unsigned int __dstseg, unsigned int __dstoff, size_t __n)
 {
 	UNUSED(__srcseg);

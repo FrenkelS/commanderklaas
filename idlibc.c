@@ -998,10 +998,12 @@ void huge *bloadin (char *filename)
  int handle;
  long length;
  char huge *location;
+ struct stat fileinfo;
 
  if ( (handle = open (filename,O_BINARY)) != -1 )
    {
-    length = filelength (handle);
+    fstat(handle, &fileinfo);
+    length = fileinfo.st_size;
     location = paralloc (length);
     close (handle);
     LoadFile (filename,location);
@@ -1254,9 +1256,11 @@ long Verify(char *filename)
 {
  int handle;
  long size;
+ struct stat fileinfo;
 
  if ((handle=open(filename,O_BINARY))==-1) return 0;
- size=filelength(handle);
+ fstat(handle, &fileinfo);
+ size = fileinfo.st_size;
  close(handle);
  return size;
 }
@@ -1438,6 +1442,7 @@ static void huge * bloadinLZW(char *filename)
 	long length, complength;
 	char huge *dest;
 	char huge *buffer;
+	struct stat fileinfo;
 
 	length = 0;
 	complength = 0;
@@ -1451,7 +1456,8 @@ static void huge * bloadinLZW(char *filename)
 	dest = lzw_dest;	// this quits if allocation failed
 
 	handle = open(filename, O_BINARY);	// BUG? result isn't checked!
-	complength = filelength(handle);
+	fstat(handle, &fileinfo);
+	complength = fileinfo.st_size;
 	close(handle);
 
 	lzw_compbuf = Z_Malloc(complength);

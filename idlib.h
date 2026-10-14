@@ -60,11 +60,7 @@ void hardresume (int __axret);
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
-
 #include <io.h>
-#if defined __IA16_SYS_MSDOS
-long filelength(int __handle);
-#endif
 
 #include <string.h>
 #if defined __IA16_SYS_MSDOS

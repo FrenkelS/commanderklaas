@@ -395,6 +395,7 @@ void ReadLevel(Sint16 number)
 #endif
 	char numbuf[4];
 	char filename[12];
+	struct stat fileinfo;
 
 	level = number;
 	if (number < 10)
@@ -416,7 +417,8 @@ void ReadLevel(Sint16 number)
 	RLEWExpand(picbuf, (Uint16 far*)bigbuffer);
 #else
 	handle = open(filename, O_BINARY);
-	size = filelength(handle);
+	fstat(handle, &fileinfo);
+	size = fileinfo.st_size;
 	close(handle);
 
 #if BIGBUFFERSIZE > 0x10000
