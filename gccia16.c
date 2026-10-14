@@ -20,11 +20,6 @@ void hardresume(int __axret)
 
 void movedata(unsigned int __srcseg, unsigned int __srcoff, unsigned int __dstseg, unsigned int __dstoff, size_t __n)
 {
-	UNUSED(__srcseg);
-	UNUSED(__srcoff);
-	UNUSED(__dstseg);
-	UNUSED(__dstoff);
-	UNUSED(__n);
-	Quit("Implement me: movedata");
+	_fmemcpy(MY_FP(__dstseg, __dstoff), MY_FP(__srcseg, __srcoff), __n);
 }
 #endif
