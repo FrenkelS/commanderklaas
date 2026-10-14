@@ -2348,3 +2348,37 @@ int RndT(void)
 	rndindex = (rndindex + 1) & 0xff;
 	return rndtable[rndindex];
 }
+
+
+//====================
+//
+// VidInitDraw
+//
+//====================
+
+extern unsigned long originx, originy;
+
+unsigned int drawseg;
+int screenpan;
+unsigned int screenstart;
+
+void VidInitDraw(void)
+{
+	screenstart = 4;
+	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
+		screenstart++;
+
+	screenpan = (originx >> 8) & 7;
+
+	EGApage ^= 1;
+	if (EGApage == 0)
+		drawseg = 0xA000;
+	else
+	{
+		drawseg = 0xA300;
+		screenstart += 0x3000;
+	}
+
+	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenseg = 0xA000 + (screenstart >> 4);
+}

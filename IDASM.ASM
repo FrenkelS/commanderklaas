@@ -112,13 +112,12 @@ PICPTROFS	equ	4
 
 DATASEG
 
-drawseg		dw	0
+EXTRN drawseg:WORD
 screenseg	dw	0
 screenofs	dw	0
-screenpan	dw	0
-screenstart	dw	0
-		dw	0	; unknown/unused
-		
+EXTRN screenpan:WORD
+EXTRN screenstart:WORD
+
 ifndef USELOOPS
 animtable	dw	0
 endif
@@ -448,6 +447,8 @@ endif	; ifdef USELOOPS ... else ...
 CODESEG
 ;============================================================================
 
+EXTRN VidInitDraw:NEAR
+
 ;====================
 ;
 ; VidRefresh
@@ -660,51 +661,6 @@ endif
 	mov	ax, [screenpan]
 	out	dx, al
 
-	ret
-ENDP
-
-;====================
-;
-; VidInitDraw
-;
-;====================
-
-PROC	VidInitDraw
-	PUBLIC	VidInitDraw
-
-	mov	[screenstart], 4
-	mov	ax, [WORD originx]
-	test	ax, 800h	; scrolled more than 8 pixels to the right?
-	jz	@@l1
-	inc	[screenstart]
-@@l1:
-	mov	ax, [WORD originx+1]
-	and	ax, 7
-	mov	[screenpan], ax
-
-	xor	[EGApage], 1
-	test	[EGApage], 1
-	jnz	@@page1
-	mov	cx, 0A000h
-	jmp	@@l2
-@@page1:
-	mov	cx, 0A300h
-	add	[screenstart], 3000h
-@@l2:
-	mov	[drawseg], cx
-	mov	ax, [WORD originy+1]
-	and	ax, 15
-	mov	bl, SCREENWIDTH
-	mul	bl
-	add	ax, SCREENWIDTH*32
-	add	[screenstart], ax
-	mov	ax, [screenstart]
-	shr	ax, 1
-	shr	ax, 1
-	shr	ax, 1
-	shr	ax, 1
-	add	ax, 0A000h
-	mov	[screenseg], ax
 	ret
 ENDP
 
