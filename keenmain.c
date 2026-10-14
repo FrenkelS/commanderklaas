@@ -137,8 +137,8 @@ void RF_ForceRefresh(void)
 void RF_Refresh(void)
 {
 	register Sint16 *ptr;
-	void VidRefresh(void);
 
+	VidInitDraw();
 	VidRefresh();
 	ptr = coverlist;
 	if (EGApage)

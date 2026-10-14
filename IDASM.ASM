@@ -447,8 +447,6 @@ endif	; ifdef USELOOPS ... else ...
 CODESEG
 ;============================================================================
 
-EXTRN VidInitDraw:NEAR
-
 ;====================
 ;
 ; VidRefresh
@@ -459,7 +457,6 @@ PROC	VidRefresh
 	USES	SI, DI
 	PUBLIC	VidRefresh
 
-	call	VidInitDraw
 	mov	ax, GC_MODE + 1*256
 	mov	dx, GC_INDEX
 	out	dx, ax
