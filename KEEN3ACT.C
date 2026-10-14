@@ -633,7 +633,7 @@ void GruntWalk(void)
 	{
 		obon.shapenum = GRUNTLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics*2 && lightson)
 	{
@@ -729,7 +729,7 @@ void GruntJump(void)
 void GruntStand(void)
 {
 	obon.xspeed = 0;
-	obon.shapenum = (((Uint16)timecount >> 5) & 3) + GRUNTSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 3) + GRUNTSTAND1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 >= 80)
 	{
@@ -800,7 +800,7 @@ void YouthWalk(void)
 	{
 		obon.shapenum = YOUTHLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics*3)
 	{
@@ -916,7 +916,7 @@ void WomanWalk(void)
 	{
 		obon.shapenum = WOMANL1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 1);
 
 	oldy = obon.y;
 	if (RndT() < tics)
@@ -1072,7 +1072,7 @@ void WomanShotThink(void)
 {
 	Sint16 block;
 
-	obon.shapenum = obon.temp1 + (((Uint16)timecount >> 3) & 1);
+	obon.shapenum = obon.temp1 + ((getTimecountAsUint16() >> 3) & 1);
 
 	block = MoveObon();
 
@@ -1180,7 +1180,7 @@ void MeepWalk(void)
 	{
 		obon.shapenum = MEEPL1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 1);
 
 	if (RndT() < tics)
 	{
@@ -1301,7 +1301,7 @@ void MeepContact(objtype *ob, objtype *hit)
 
 void MeepWaveThink(void)
 {
-	obon.shapenum = obon.temp1 + (((Uint16)timecount >> 3) & 1);
+	obon.shapenum = obon.temp1 + ((getTimecountAsUint16() >> 3) & 1);
 	obon.xmove = obon.xspeed * tics;	// move without clipping
 }
 
@@ -1336,7 +1336,7 @@ void NinjaStand(void)
 		obon.xspeed = -250;
 		obon.shapenum = NINJAL1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 5) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 5) & 1);
 
 	ydiff = objlist[0].y - obon.y;
 	if (ydiff > 5*TILEGLOBAL || ydiff < -5*TILEGLOBAL)
@@ -1440,7 +1440,7 @@ void FoobWalk(void)
 	{
 		obon.shapenum = FOOBL1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 5) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 5) & 1);
 
 	tx = GLOBAL_TO_TILE(obon.x);
 	ty = GLOBAL_TO_TILE(obon.y);
@@ -1488,7 +1488,7 @@ void FoobRun(void)
 	{
 		obon.shapenum = FOOBL1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 3) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 3) & 1);
 
 	DoGravity();
 	block = MoveObon();
@@ -1514,7 +1514,7 @@ void FoobRun(void)
 
 void FoobYell(void)
 {
-	obon.shapenum = (((Uint16)timecount/10) & 1) + FOOBYELL1SPR;
+	obon.shapenum = ((getTimecountAsUint16()/10) & 1) + FOOBYELL1SPR;
 
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 > 24)
@@ -1575,7 +1575,7 @@ void JackThink(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 3) & 3) + JACK1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 3) & 3) + JACK1SPR;
 
 	block = MoveObon();
 
@@ -1651,7 +1651,7 @@ void PlatformThink(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + PLATFORM1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + PLATFORM1SPR;
 
 	block = MoveObon();
 
@@ -1821,7 +1821,7 @@ void TurretSThink(pobjtype *pob)
 
 void SparkThink(void)
 {
-	obon.shapenum = (((Uint16)timecount >> 3) & 3) + SPARK1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 3) & 3) + SPARK1SPR;
 }
 
 
@@ -1883,7 +1883,7 @@ void SparkContact(objtype *ob, objtype *hit)
 
 void HeartThink(void)
 {
-	obon.shapenum = (((Uint16)timecount / 24) & 1) + HEART1SPR;
+	obon.shapenum = ((getTimecountAsUint16() / 24) & 1) + HEART1SPR;
 }
 
 
@@ -2250,7 +2250,7 @@ void FootIdle(pobjtype *pob)
 
 void KeenFrozen(void)
 {
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + KEENSICLE1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + KEENSICLE1SPR;
 
 	obon.temp1 = obon.temp1 - tics;
 	if (obon.temp1 < 0)

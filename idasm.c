@@ -2,7 +2,7 @@
 
 #define MAXTILES 700
 
-long timecount;
+static long timecount;
 unsigned int screenseg;
 int NBKscan, NBKascii;
 soundtype soundmode;
@@ -10,6 +10,25 @@ volatile char keydown[128];
 boolean passtobios;
 unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 char huge *SoundData;
+
+
+// TODO implement timer
+long getTimecount(void)
+{
+	return timecount++;
+}
+
+
+unsigned int getTimecountAsUint16(void)
+{
+	return getTimecount();
+}
+
+
+void setTimecount(long tc)
+{
+	timecount = tc;
+}
 
 
 //====================

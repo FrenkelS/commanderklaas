@@ -1405,7 +1405,7 @@ void KeenWalk(void)
 			obon.shapenum = KEENWALKR1SPR;
 			if (floor < 3)
 			{
-				obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+				obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 			}
 			lastdir = obon.xspeed;
 		}
@@ -1414,15 +1414,15 @@ void KeenWalk(void)
 			obon.shapenum = KEENWALKL1SPR;
 			if (floor < 3)
 			{
-				obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+				obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 			}
 			lastdir = obon.xspeed;
 		}
 	}
 
-	if (obon.xspeed && (((Uint16)timecount >> 4) & 1) && floor < 3)
+	if (obon.xspeed && ((getTimecountAsUint16() >> 4) & 1) && floor < 3)
 	{
-		if (((Uint16)timecount >> 5) & 1)
+		if ((getTimecountAsUint16() >> 5) & 1)
 		{
 			PlaySound(KEENWLK2SND);
 		}
@@ -1438,7 +1438,7 @@ void KeenWalk(void)
 
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if (((Uint16)timecount >> 4) & 1)
+		if ((getTimecountAsUint16() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1659,7 +1659,7 @@ void KeenJump(void)
 
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if (((Uint16)timecount >> 4) & 1)
+		if ((getTimecountAsUint16() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1828,7 +1828,7 @@ void KeenPogoAir(void)
 	block = MoveObon();
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if (((Uint16)timecount >> 4) & 1)
+		if ((getTimecountAsUint16() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1942,7 +1942,7 @@ void KeenExit(void)
 	tx = obon.temp1;
 	ty = obon.temp2;
 	obon.xmove = tics*60;
-	obon.shapenum = (((Uint16)timecount >> 4) & 3) + KEENWALKR1SPR;	// KEENWALKR1 to KEENWALKR4
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 3) + KEENWALKR1SPR;	// KEENWALKR1 to KEENWALKR4
 	lastdir = obon.xspeed;
 
 #if (EPISODE != 3)
@@ -1982,7 +1982,7 @@ void KeenDead(void)
 		obon.xspeed = RndT() - 128;
 		obon.yspeed = -400;
 	}
-	obon.shapenum = (((Uint16)timecount >> 4) & 1) + KEENISDEAD1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + KEENISDEAD1SPR;
 
 	// no-clipping movement:
 	obon.xmove = obon.xspeed*tics;
@@ -2751,7 +2751,7 @@ void BorderFlash(pobjtype *pob)
 	else
 	{
 		// flip border color (brown and cyan):
-		if (((Uint16)timecount >> 6) & 1)
+		if ((getTimecountAsUint16() >> 6) & 1)
 		{
 			// set border color to brown:
 			regs.h.ah = 0x10;
@@ -2865,7 +2865,8 @@ exittype LevelLoop(Sint16 currentlevel)
 #endif
 	lastdir = 1;	// Keen starts off facing right (ignore the sprite number above!)
 
-	timecount = lasttimecount = tics = 0;
+	lasttimecount = tics = 0;
+	setTimecount(0);
 #if VERSION < VER_100
 	LevelDone = 0;
 #elif VERSION == VER_100
@@ -3065,11 +3066,11 @@ exittype LevelLoop(Sint16 currentlevel)
 		{
 			if (ankhtime > 250)
 			{
-				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, (((Uint16)timecount >> 4) & 1) + GODHALOSPR);
+				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16() >> 4) & 1) + GODHALOSPR);
 			}
-			else if (((Uint16)timecount >> 4) & 1)
+			else if ((getTimecountAsUint16() >> 4) & 1)
 			{
-				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, (((Uint16)timecount >> 5) & 1) + GODHALOSPR);
+				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16() >> 5) & 1) + GODHALOSPR);
 			}
 			if ((ankhtime -= tics) < 0)
 			{
@@ -3126,7 +3127,7 @@ exittype LevelLoop(Sint16 currentlevel)
 		HandleUserKeys();
 		if (DoFkeys())
 		{
-			lasttimecount = timecount;
+			lasttimecount = getTimecount();
 		}
 
 		if (resetgame)

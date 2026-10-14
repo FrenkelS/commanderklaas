@@ -100,15 +100,9 @@ typedef struct {char id[4];
 soundtype extern soundmode;
 char extern huge *SoundData;
 
-extern	unsigned timerspeed;
-extern	int	dontplay;
-extern	unsigned inttime;
-extern	long	timecount;
-
-extern	unsigned int8hook;	// address of function to call every tic
-
-extern	unsigned sndptr;
-
+long getTimecount(void);
+unsigned int getTimecountAsUint16(void);
+void setTimecount(long tc);
 void StartupSound (void);
 void ShutdownSound (void);
 void PlaySound (int sound);

@@ -231,7 +231,6 @@ EXTRN mapplane:DWORD
 EXTRN mapbwide:WORD
 EXTRN mapwidthextra:WORD
 EXTRN EGApage:WORD
-;EXTRN timecount:DWORD
 EXTRN cyclespeed:WORD
 
 EXTRN charptr:DWORD
@@ -1710,8 +1709,7 @@ snd_priority	equ	2
 snd_samples	equ	3
 snd_name	equ	4
 
-LABEL	inttime WORD
-timecount	dd	0,0	;fast timer tics since startup
+timecount	dd	0	;fast timer tics since startup
 
 SPKactive dw    0                   ;set non zero when started
 
@@ -1730,12 +1728,41 @@ pauseintcount	db	?
 
 dontplay	dw	0	;set to 1 to avoid all interrupt and timer stuff
 
-int8hook	dw	0	;gets called every tic if not null
-
-PUBLIC soundmode,dontplay,timecount,inttime,int8hook,sndptr
-PUBLIC SndPriority,SoundData
+PUBLIC soundmode
+PUBLIC SoundData
 
         CODESEG
+
+
+PROC getTimecount
+	PUBLIC getTimecount
+
+	mov ax, [WORD timecount]
+	mov dx, [WORD timecount + 2]
+	ret
+
+ENDP
+
+
+PROC getTimecountAsUint16
+	PUBLIC getTimecountAsUint16
+
+	mov ax, [WORD timecount]
+	ret
+
+ENDP
+
+
+PROC setTimecount tc:DWORD
+	PUBLIC setTimecount
+
+	mov ax, [WORD tc]
+	mov [WORD timecount], ax
+	mov ax, [WORD tc + 2]
+	mov [WORD timecount + 2], ax
+	ret
+
+ENDP
 
 
 ;========

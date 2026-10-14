@@ -100,7 +100,7 @@ void RF_Clear(void)
 
 	do
 	{
-		tics = timecount-lasttimecount;
+		tics = getTimecount() - lasttimecount;
 	} while (tics < MINTICS);
 
 	if (tics > MAXTICS)
@@ -108,7 +108,7 @@ void RF_Clear(void)
 		tics = MAXTICS;
 	}
 
-	lasttimecount = timecount;
+	lasttimecount = getTimecount();
 }
 
 
@@ -681,7 +681,7 @@ boolean DoFkeys(void)
 		return false;
 	}
 
-	oldtime = timecount;
+	oldtime = getTimecount();
 #if VERSION <= VER_120
 	switch (key)
 #elif VERSION == VER_130
@@ -767,7 +767,7 @@ boolean DoFkeys(void)
 #if VERSION < VER_100
 	RF_ForceRefresh();
 #endif
-	timecount = oldtime;
+	setTimecount(oldtime);
 
 	if (i)
 	{
@@ -822,7 +822,7 @@ static void DoCheat(void)
 	Sint32 oldtime;
 	Sint16 i;
 
-	oldtime = timecount;
+	oldtime = getTimecount();
 	ClearKeys();
 
 	ExpWin(26, 4);
@@ -854,7 +854,7 @@ static void DoCheat(void)
 	RF_Refresh();
 	RF_Refresh();
 
-	timecount = oldtime;
+	setTimecount(oldtime);
 	ClearKeys();
 }
 
@@ -873,7 +873,7 @@ void ShowStatusScreen(void)
 	Sint16 x;
 	Sint32 oldtime;
 
-	oldtime = timecount;
+	oldtime = getTimecount();
 	ClearKeys();
 
 	// Note: The window background is white, but the text is drawn
@@ -1159,7 +1159,7 @@ void ShowStatusScreen(void)
 	RF_Refresh();
 	RF_Refresh();
 	ClearKeys();
-	timecount = oldtime;
+	setTimecount(oldtime);
 }
 
 
@@ -1504,7 +1504,8 @@ void main(MAINARGS)
 #endif
 	screencenterx = SCREENWIDTH/2-1;
 	cyclespeed = 7;	// this value is never actually used (see MenuLoop and WorldMap)
-	timecount = lasttimecount = 0;
+	lasttimecount = 0;
+	setTimecount(0);
 
 	DemoLoop();
 }

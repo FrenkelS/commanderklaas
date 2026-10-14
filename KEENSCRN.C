@@ -1662,7 +1662,7 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 	move = false;
 	if (ob->xmove | ob->ymove)	// yes, that's a bitwise OR in the original code!
 	{
-		anim = (((Uint16)timecount >> 4) & 3);
+		anim = ((getTimecountAsUint16() >> 4) & 3);
 		move++;
 	}
 	else
@@ -1694,7 +1694,7 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 	ob->x += ob->xmove;
 	ob->y += ob->ymove;
 
-	if (move && !(((Uint16)timecount >> 3) & 3))
+	if (move && !((getTimecountAsUint16() >> 3) & 3))
 	{
 		if (blocked)
 		{

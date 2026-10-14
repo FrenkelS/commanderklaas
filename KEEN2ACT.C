@@ -310,7 +310,7 @@ void GruntWalk(void)
 	{
 		obon.shapenum = GRUNTLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics*2 && lightson)
 	{
@@ -409,7 +409,7 @@ void GruntJump(void)
 void GruntStand(void)
 {
 	obon.xspeed = 0;
-	obon.shapenum = (((Uint16)timecount >> 5) & 3) + GRUNTSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 3) + GRUNTSTAND1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 >= 80)
 	{
@@ -481,7 +481,7 @@ void YouthWalk(void)
 	{
 		obon.shapenum = YOUTHLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics*3)
 	{
@@ -595,7 +595,7 @@ void EliteWalk(void)
 	{
 		obon.shapenum = ELITELEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics*2 && lightson)
 	{
@@ -774,7 +774,7 @@ void ScrubWalkLeft(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + SCRUBL1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBL1SPR;
 	obon.xspeed = -80;
 	obon.yspeed = 80;
 	if (obon.temp1 == 0)
@@ -823,7 +823,7 @@ void ScrubWalkDown(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + SCRUBD1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBD1SPR;
 	obon.xspeed = 80;
 	obon.yspeed = 80;
 	if (obon.temp1 == 0)
@@ -872,7 +872,7 @@ void ScrubWalkRight(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + SCRUBR1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBR1SPR;
 	obon.xspeed = 80;
 	obon.yspeed = -80;
 	if (obon.temp1 == 0)
@@ -921,7 +921,7 @@ void ScrubWalkUp(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + SCRUBU1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBU1SPR;
 	obon.xspeed = -80;
 	obon.yspeed = -80;
 	if (obon.temp1 == 0)
@@ -970,7 +970,7 @@ void ScrubFall(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + SCRUBL1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBL1SPR;
 	obon.xspeed = 0;
 
 	DoGravity();
@@ -1034,7 +1034,7 @@ void GuardMove(void)
 	{
 		obon.shapenum = GUARDRIGHT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics)
 	{
@@ -1080,7 +1080,7 @@ void GuardShoot(void)
 	{
 		obon.shapenum = GUARDRIGHT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 < 50)
@@ -1122,7 +1122,7 @@ void GuardStand(void)
 		obon.think = GuardMove;
 		obon.xspeed = obon.temp2;
 	}
-	obon.shapenum = (((Uint16)timecount >> 4) & 1) + GUARDSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + GUARDSTAND1SPR;
 }
 
 
@@ -1163,7 +1163,7 @@ void PlatformMove(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + PLATFORM1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + PLATFORM1SPR;
 
 	block = MoveObon();
 
@@ -1221,7 +1221,7 @@ void SparkThink(void)
 {
 	Sint16 block;
 
-	obon.shapenum = (((Uint16)timecount >> 3) & 3) + SPARK1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 3) & 3) + SPARK1SPR;
 
 	block = MoveObon();
 
@@ -1434,7 +1434,7 @@ void TantalusExplode(pobjtype *pob)
 
 void KeenFrozen(void)
 {
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + KEENSICLE1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + KEENSICLE1SPR;
 	obon.temp1 = obon.temp1 - tics;
 	if (obon.temp1 < 0)
 	{
@@ -1487,7 +1487,7 @@ void ShowMessage(void)
 {
 	Sint32 oldtime;
 
-	oldtime = timecount;
+	oldtime = getTimecount();
 	CenterWindow(22, 13);
 
 	switch (level)
@@ -1525,7 +1525,7 @@ void ShowMessage(void)
 
 	RF_ForceRefresh();
 	ClearKeys();
-	timecount = oldtime;
+	setTimecount(oldtime);
 }
 
 /*

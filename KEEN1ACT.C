@@ -382,7 +382,7 @@ static void YorpWalk(void)
 	{
 		obon.shapenum = YORPLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 1);
 
 	DoGravity();
 	block = MoveObon();
@@ -408,7 +408,7 @@ static void YorpWalk(void)
 static void YorpStand(void)
 {
 	obon.xspeed = 0;
-	obon.shapenum = (((Uint16)timecount >> 5) & 3) + YORPSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 3) + YORPSTAND1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 >= 200)	// Yorps stand still for about 1.4 seconds
 	{
@@ -439,7 +439,7 @@ static void YorpStand(void)
 
 static void YorpStunned(void)
 {
-	obon.shapenum = (((Uint16)timecount >> 4) & 1) + YORPSTUN1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + YORPSTUN1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 >= 800)	// Yorps are stunned for about 5.5 seconds
 	{
@@ -512,7 +512,7 @@ static void GargWalk(void)
 	{
 		obon.shapenum = GARGLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 1);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 1);
 
 	DoGravity();
 	block = MoveObon();
@@ -549,7 +549,7 @@ static void GargWalk(void)
 static void GargStand(void)
 {
 	obon.xspeed = 0;
-	obon.shapenum = (((Uint16)timecount >> 5) & 3) + GARGSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 3) + GARGSTAND1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	DoGravity();
 	MoveObon();
@@ -627,7 +627,7 @@ static void VorticonWalk(void)
 	{
 		obon.shapenum = VORTLEFT1SPR;
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 4) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
 
 	if (RndT() < tics << 1)
 	{
@@ -719,7 +719,7 @@ static void VorticonJump(void)
 static void VorticonStand(void)
 {
 	obon.xspeed = 0;
-	obon.shapenum = (((Uint16)timecount >> 5) & 3) + VORTSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 3) + VORTSTAND1SPR;
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 >= 80)
 	{
@@ -797,7 +797,7 @@ static void ButlerWalk(void)
 	{
 		obon.shapenum = CANRIGHT1SPR;	// actually left-facing sprites!
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 5) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 5) & 3);
 
 	DoGravity();
 	block = MoveObon();
@@ -844,7 +844,7 @@ static void ButlerStand(void)
 		obon.think = ButlerWalk;
 		obon.xspeed = obon.temp2;
 	}
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + CANSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + CANSTAND1SPR;
 	DoGravity();
 #if VERSION < VER_100
 	block = MoveObon();
@@ -900,7 +900,7 @@ static void TankMove(void)
 	{
 		obon.shapenum = TANKRIGHT1SPR;	// actually left-facing sprites!
 	}
-	obon.shapenum = obon.shapenum + (((Uint16)timecount >> 3) & 3);
+	obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 3) & 3);
 
 	if (RndT() < tics)
 	{
@@ -1012,14 +1012,14 @@ static void TankStand(void)
 		obon.think = TankMove;
 		obon.xspeed = obon.temp2;
 	}
-	obon.shapenum = (((Uint16)timecount >> 4) & 1) + TANKSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + TANKSTAND1SPR;
 	DoGravity();
 	block = MoveObon();
 	
 #else
 	
 	obon.temp1 = obon.temp1 + tics;
-	obon.shapenum = (((Uint16)timecount >> 4) & 1) + TANKSTAND1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + TANKSTAND1SPR;
 	if (obon.temp1 > 50)
 	{
 		obon.think = TankMove;
@@ -1114,9 +1114,9 @@ static void CannonThink(pobjtype *pob)
 {
 	Sint16 x, y;
 
-	if ((Uint16)timecount >> 7 != pob->temp2)
+	if (getTimecountAsUint16() >> 7 != pob->temp2)
 	{
-		pob->temp2 = (Uint16)timecount >> 7;
+		pob->temp2 = getTimecountAsUint16() >> 7;
 		x = pob->x;
 		y = pob->y;
 
@@ -1361,12 +1361,12 @@ static void BlockFall(pobjtype *pob)
 {
 	Sint16 x;
 
-	if ((Uint16)timecount/32 == pob->temp2)
+	if (getTimecountAsUint16()/32 == pob->temp2)
 	{
 		return;
 	}
 	
-	pob->temp2 = (Uint16)timecount/32;
+	pob->temp2 = getTimecountAsUint16()/32;
 
 	// left side:
 	x = pob->x - 4;
@@ -1415,7 +1415,7 @@ static void ShowMessage(void)
 {
 	Sint32 oldtime;
 
-	oldtime = timecount;
+	oldtime = getTimecount();
 #if VERSION < VER_100
 	CenterWindow(20, 10);
 #else
@@ -1508,7 +1508,7 @@ static void ShowMessage(void)
 
 	RF_ForceRefresh();
 	ClearKeys();
-	timecount = oldtime;
+	setTimecount(oldtime);
 }
 
 /*
@@ -1530,7 +1530,7 @@ static void ShowMessage(void)
 
 static void KeenFrozen(void)
 {
-	obon.shapenum = (((Uint16)timecount >> 5) & 1) + KEENSICLE1SPR;
+	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + KEENSICLE1SPR;
 	obon.temp1 = obon.temp1 - tics;
 	if (obon.temp1 < 0)
 	{
