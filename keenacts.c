@@ -1351,6 +1351,11 @@ void KeenWalk(void)
 				ctrl.dir = nodir;
 			}
 			break;
+
+		case north:
+		case south:
+		case nodir:
+			break;
 		}
 	}
 
@@ -1551,6 +1556,11 @@ void KeenStartJump(void)
 			obon.temp3 = -120;
 		}
 		break;
+
+	case north:
+	case south:
+	case nodir:
+		break;
 	}
 	obon.xspeed = 0;
 
@@ -1617,6 +1627,11 @@ void KeenJump(void)
 		{
 			ctrl.dir = nodir;
 		}
+		break;
+
+	case north:
+	case south:
+	case nodir:
 		break;
 	}
 
@@ -1794,6 +1809,11 @@ void KeenPogoAir(void)
 		{
 			ctrl.dir = nodir;
 		}
+		break;
+
+	case north:
+	case south:
+	case nodir:
 		break;
 	}
 
@@ -2417,6 +2437,9 @@ void KeenContact(objtype *ob, objtype *hit)
 		break;
 
 #endif
+
+	default:
+		break;
 	}
 }
 
@@ -2845,7 +2868,9 @@ void BridgeRemove(pobjtype *pob)
 
 exittype LevelLoop(Sint16 currentlevel)
 {
+#if EPISODE == 3
 	boolean showbossintro;
+#endif
 	Sint16 tx, ty, i, i2;
 	objtype *ob, *ob2;
 	pobjtype *pob;
@@ -2860,7 +2885,7 @@ exittype LevelLoop(Sint16 currentlevel)
 	numobj = 1;
 	pobjcount = 0;
 
-#if (VERSION >= VER_120)
+#if (VERSION >= VER_120) && EPISODE == 3
 	showbossintro = true;	// only used in Keen 3
 #endif
 	lastdir = 1;	// Keen starts off facing right (ignore the sprite number above!)

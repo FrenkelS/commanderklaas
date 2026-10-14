@@ -23,7 +23,6 @@
  */
 
 #include "idlib.h"
-#pragma hdrstop
 
 /*
 =============================================================================
@@ -95,7 +94,7 @@ void WaitVBL(int num)
 
 void CalibrateJoy (int joynum)
 {
-	int joy,zero,x,y;
+	int x,y;
 	int stage,dx,dy,xl,yl,xh,yh;
 	ControlStruct ctr;
 
@@ -105,14 +104,8 @@ void CalibrateJoy (int joynum)
 	ExpWin (28,9);
 #endif
 
-	joy = 0;
-	zero = 0;	//variable is not used anywhere else
 	ReadJoystick(1, &x, &y);
-	if (x < 500)
-		joy = 1;
 	ReadJoystick(2, &x, &y);
-	if (x < 500)
-		joy = 2;
 
 #if VERSION < VER_100
 	Print(" Joystick Configuration\n\r");
@@ -194,7 +187,7 @@ done:
 ////////////////////////////
 static void printscan (int sc)
 {
- char static chartable[128] =
+ static char chartable[128] =
  {'?','?','1','2','3','4','5','6','7','8','9','0','-','+','?','?',
   'Q','W','E','R','T','Y','U','I','O','P','[',']','|','?','A','S',
   'D','F','G','H','J','K','L',';','"','?','?','?','Z','X','C','V',
@@ -704,6 +697,7 @@ ControlStruct ControlPlayer (int player)
      case mouse    : ret = ControlMouse (); break;
      case joystick1: ret = ControlJoystick(1); break;
      case joystick2: ret = ControlJoystick(2); break;
+     case demo: break;
    }
 
    //
@@ -1816,8 +1810,8 @@ void LoadGraphics(void)
 	void far *latchbufferstart;
 	unsigned bufseg;
 	char filename[13] = "?GAPICS.";
-	char far *planesrc[5];
-	char far *planedst[5];
+	unsigned char far *planesrc[5];
+	unsigned char far *planedst[5];
 	union REGS regs;
 	volatile char far *ptr;
 	unsigned char far *src;

@@ -2305,6 +2305,10 @@ void DrawMainMenu(void)
 	case joystick1:
 	case joystick2:
 		Print("joystick");
+		break;
+
+	case demo:
+		break;
 	}
 	sx = oldx + 1;
 	sy = oldy;

@@ -1656,6 +1656,9 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 		ob->xmove = -4*PIXGLOBAL;
 		ob->shapenum = MAPKEENL1SPR;
 		break;
+
+	case nodir:
+		break;
 	}
 	//BUG? MapKeen speed doesn't adapt to frame rate
 
@@ -2366,6 +2369,12 @@ Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint
 // always fills the entire width of the displayed screen area.
 void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 {
+#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
+	UNUSED(minY);
+	UNUSED(maxY);
+	UNUSED(dir);
+	Quit("Implement me: ScrollTextWindow");
+#else
 	Uint16 blocksize;
 
 	blocksize = ((maxY-minY)*8) * SCREENWIDTH;
@@ -2378,9 +2387,6 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outp(SC_INDEX+1, 15);
 		minY *= SCREENWIDTH*8;
 
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-	Quit("Implement me: ScrollTextWindow");
-#else
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
@@ -2398,7 +2404,6 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		asm	pop	di;
 		asm	pop	si;
 		asm	popf;
-#endif
 		break;
 
 	case 1:	// move graphics up (scroll down)
@@ -2409,9 +2414,6 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-	Quit("Implement me: ScrollTextWindow");
-#else
 		asm	pushf;
 		asm	push	si;
 		asm	push	di;
@@ -2429,9 +2431,9 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		asm	pop	di;
 		asm	pop	si;
 		asm	popf;
-#endif
 		break;
 	}
+#endif
 }
 
 

@@ -1296,7 +1296,7 @@ void Quit(char *error)
 #define MAINARGS Sint16 argc, char **argv
 #endif
 
-void main(MAINARGS)
+int main(MAINARGS)
 {
 	Sint16 i;
 	Sint16 joyX, joyY;
@@ -1508,4 +1508,6 @@ void main(MAINARGS)
 	setTimecount(0);
 
 	DemoLoop();
+
+	return 0;
 }

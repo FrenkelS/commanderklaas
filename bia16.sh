@@ -1,6 +1,5 @@
 #CFLAGS="-march=i8088 -mcmodel=small -li86 -mnewlib-nano-stdio -Os -fomit-frame-pointer -mregparmcall -flto -fwhole-program -Wall -Wextra"
-#CFLAGS="-march=i8088 -mcmodel=small -li86 -mnewlib-nano-stdio -Os -fomit-frame-pointer -mregparmcall                       -Wall -Wextra"
-CFLAGS="-march=i8088 -mcmodel=small -li86 -mnewlib-nano-stdio -Os -fomit-frame-pointer -mregparmcall"
+CFLAGS="-march=i8088 -mcmodel=small -li86 -mnewlib-nano-stdio -Os -fomit-frame-pointer -mregparmcall                       -Wall -Wextra"
 
 GLOBOBJS=""
 GLOBOBJS+=" tinfck1.c"
