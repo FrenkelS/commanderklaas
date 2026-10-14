@@ -7,14 +7,14 @@
 void harderr(int (*handler)())
 {
 	UNUSED(handler);
-	Quit("Implement me: harderr");
+	// TODO Implement harderr
 }
 
 
 void hardresume(int __axret)
 {
 	UNUSED(__axret);
-	Quit("Implement me: hardresume");
+	// TODO Implement hardresume
 }
 
 
