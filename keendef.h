@@ -399,7 +399,6 @@ extern Sint32 monxmax, monymax, originxmin, originymin;
 extern Sint32 playerxmax, playerymax, originxmax, originymax;
 extern Sint16 ox, oy;	// tile origin
 extern Sint32 originx, originy;	// origin in global units
-//extern Uint16 EGApage;
 extern Uint16 tilesshown;
 
 extern gametype gamestate;

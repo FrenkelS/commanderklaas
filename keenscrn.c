@@ -2378,7 +2378,7 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outp(SC_INDEX+1, 15);
 		minY *= SCREENWIDTH*8;
 
-#if defined __WATCOMC__
+#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
 	Quit("Implement me: ScrollTextWindow");
 #else
 		asm	pushf;
@@ -2409,7 +2409,7 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-#if defined __WATCOMC__
+#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
 	Quit("Implement me: ScrollTextWindow");
 #else
 		asm	pushf;

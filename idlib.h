@@ -35,17 +35,42 @@
 #endif
 
 #if defined __WATCOMC__
-void     harderr	(int (*handler)());
-void     hardresume	(int __axret);
+void harderr(int (*handler)());
+void hardresume (int __axret);
+#endif
+
+#if defined __IA16_SYS_MSDOS
+void harderr(int (*handler)());
+void hardresume (int __axret);
+
+#define _chain_intr(func) func()
 #endif
 
 
-#include <mem.h>
-#include <sys\stat.h>
+#if defined __IA16_SYS_MSDOS
+#define far  __far
+#define huge __far
+
+#define interrupt __interrupt
+
+#define O_BINARY 0
+#endif
+
+
+#include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
+
 #include <io.h>
+#if defined __IA16_SYS_MSDOS
+long filelength(int __handle);
+#endif
+
 #include <string.h>
+#if defined __IA16_SYS_MSDOS
+void movedata(unsigned int __srcseg, unsigned int __srcoff, unsigned int __dstseg, unsigned int __dstoff, size_t __n);
+#endif
+
 #include <ctype.h>
 #include <stdio.h>
 
@@ -61,7 +86,7 @@ typedef unsigned int word;
 #define FALSE	0
 
 
-char extern ch,str[80];		// scratch variables
+extern char ch,str[80];		// scratch variables
 
 #define SIGN(x) ((x)>0?1:-1)
 #define ABS(x) ((int)(x)>0?(x):-(x))
@@ -97,8 +122,8 @@ typedef struct {char id[4];
 		unsigned freqdata[];} SPKRtable;
 
 
-soundtype extern soundmode;
-char extern huge *SoundData;
+extern soundtype soundmode;
+extern char huge *SoundData;
 
 long getTimecount(void);
 unsigned int getTimecountAsUint16(void);
@@ -150,10 +175,10 @@ typedef struct {dirtype dir;
 typedef enum {keyboard,mouse,joystick1,joystick2,demo} inputtype;
 
 enum demoenum {notdemo,demoplay,recording};
-enum demoenum extern indemo;
+extern enum demoenum indemo;
 
-inputtype	extern	playermode[3];
-int		extern	JoyXlow[3],
+extern inputtype playermode[3];
+extern int JoyXlow[3],
 			JoyXhigh[3],
 			JoyYlow [3],
 			JoyYhigh [3];	// 1&2 are used, 0 is just space
@@ -172,7 +197,7 @@ ControlStruct ControlPlayer (int player);
 #ifdef OLDKEYBOARD
 #define NoBiosKey bioskey
 extern volatile boolean	keydown[128];
-void extern interrupt (*oldint9) ();
+extern void interrupt far (*oldint9)(void);
 
 void SetupKBD ();
 void interrupt Int9ISR ();
@@ -320,7 +345,7 @@ void FadeIn (void);
 #define NUMPICS 64
 #define NUMSPRITES 10
 
-unsigned extern EGADATASTART;
+extern unsigned EGADATASTART;
 
 typedef struct
 {
@@ -364,14 +389,15 @@ typedef struct
 } pictype;
 
 
-int extern numchars,numtiles,numpics,numsprites;
+extern int numchars,numtiles,numpics,numsprites;
 
-spritetype extern image, huge *spritetable;	// grfile headers
-pictype extern huge *pictable;
+extern spritetype image;
+extern spritetype huge *spritetable;	// grfile headers
+extern pictype huge *pictable;
 
-void extern huge *charptr;		// 8*8 tileset
-void extern huge *tileptr;		// 16*16 tileset
-void extern huge *picptr;		// any size picture set
+extern void huge *charptr;		// 8*8 tileset
+extern void huge *tileptr;		// 16*16 tileset
+extern void huge *picptr;		// any size picture set
 
 extern unsigned screenseg;		// normally 0xa000
 extern unsigned screenofs;		// adjustment for panning and buffers
@@ -395,7 +421,7 @@ extern void (*uservect)(void);
 void RF_ForceRefresh(void);
 void VidRefresh(void);
 
-int		extern	MouseSensitivity;
+extern int MouseSensitivity;
 
 /*
 ============================================================================
@@ -405,8 +431,8 @@ int		extern	MouseSensitivity;
 ============================================================================
 */
 
-int extern sx,sy,leftedge, screencenterx ,screencentery, segoffset;
-int extern win_xl,win_yl,win_xh,win_yh;
+extern int sx,sy,leftedge, screencenterx ,screencentery, segoffset;
+extern int win_xl,win_yl,win_xh,win_yh;
 
 int Get (void);
 int Input(char *string,int max);
@@ -429,7 +455,7 @@ void ExpWin (int width, int height);
 ============================================================================
 */
 
-int extern level;
+extern int level;
 
 typedef struct { int width;
 		 int height;
@@ -441,10 +467,10 @@ typedef struct { int width;
 		 unsigned planesize;
 	       } LevelDef;
 
-char	extern	*_extension;
+extern char *_extension;
 
-unsigned extern	far *mapplane[4];		// points into map
-int	extern	mapbwide,mapwwide,mapwidthextra,mapheight;
+extern unsigned far *mapplane[4];		// points into map
+extern int mapbwide,mapwwide,mapwidthextra,mapheight;
 
 
 //

@@ -49,7 +49,7 @@ int MouseSensitivity;
 
 unsigned char key[8],keyB1,keyB2;
 
-void interrupt (*oldint9) ()=NULL;	// always present, but only used when OLDKEYBOARD is defined
+void interrupt far (*oldint9)(void) = NULL;	// always present, but only used when OLDKEYBOARD is defined
 
 char	*demoptr;
 enum demoenum indemo;
@@ -920,7 +920,7 @@ void LoadFile(char *filename,char huge *buffer)
 
 void SaveFile(char *filename,char huge *buffer, long size)
 {
-#if defined __WATCOMC__
+#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
 	UNUSED(filename);
 	UNUSED(buffer);
 	UNUSED(size);
@@ -1787,7 +1787,8 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 char far *spriteSourceOffset;
 char far *spriteDestOffset;
 
-spritetype image, huge *spritetable;
+spritetype image;
+spritetype huge *spritetable;
 pictype huge *pictable;
 
 int numchars,numtiles,numpics,numsprites;

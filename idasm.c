@@ -2,7 +2,7 @@
 
 #define MAXTILES 700
 
-static void far *oldint8;
+static void interrupt far (*oldint8)(void);
 static long timecount;
 static int intcount; // counter for extraints, call OldInt8 at 0
 
@@ -139,7 +139,7 @@ void setTimecount(long tc)
 }
 
 
-static void interrupt UpdateSPKR(void)
+static void interrupt far UpdateSPKR(void)
 {
 	timecount++;
 
