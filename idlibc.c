@@ -1505,6 +1505,15 @@ static void huge * bloadinLZW(char *filename)
 	return dest;
 }
 
+
+static char huge *increaseHugePointer(char huge *ptr)
+{
+	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	linearAddress++;
+	return MY_FP(linearAddress >> 4, linearAddress & 15);
+}
+
+
 #define RESETCODE	0x100
 #define STOPCODE	0x101
 #define STARTCODE	0x102
@@ -1525,7 +1534,8 @@ static void LZW_Decompress(void)
 		{
 			fresh = false;
 			prevval = prevcode = code;
-			*lzw_dest++ = prevcode;
+			*lzw_dest = prevcode;
+			lzw_dest = increaseHugePointer(lzw_dest);
 		}
 		else if (code == RESETCODE)
 		{
@@ -1547,7 +1557,10 @@ static void LZW_Decompress(void)
 			}
 			prevval = *ptr;
 			while (ptr >= lzw_stack)
-				*lzw_dest++ = *ptr--;
+			{
+				*lzw_dest = *ptr--;
+				lzw_dest = increaseHugePointer(lzw_dest);
+			}
 
 			if (nextcode <= lzw_maxcode)
 			{
