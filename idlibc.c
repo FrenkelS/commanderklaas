@@ -1732,7 +1732,7 @@ static void EGAplane(int plane)
 //
 ////////////////////
 
-static const unsigned int EGAylookup[264] =
+const unsigned int EGAylookup[264] =
 {
 	   0,  48,  96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624,
 	 672, 720, 768, 816, 864, 912, 960,1008,1056,1104,1152,1200,1248,1296,

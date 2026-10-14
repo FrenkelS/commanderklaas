@@ -702,8 +702,6 @@ PUBLIC	DrawChar
 	shl	si,1
 	shl	si,1
 	shl	si,1
-	mov	bx,si	; useless!
-	mov	cx,di	; useless!
 
 	mov	ax,[WORD charptr+2] ; segment for all tile8s
 	mov	ds,ax

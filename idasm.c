@@ -17,13 +17,13 @@ char huge *SoundData;
 
 static void DrawPage0(void)
 {
-	Quit("Implement me: DrawPage0");
+	// TODO Implement DrawPage0
 }
 
 
 static void DrawPage1(void)
 {
-	Quit("Implement me: DrawPage1");
+	// TODO Implement DrawPage1
 }
 
 
@@ -173,13 +173,39 @@ void VidRefresh(void)
 //
 //=============
 
-void DrawChar(int x, int y, int charnum)
-{
-	UNUSED(x);
-	UNUSED(y);
-	UNUSED(charnum);
+extern const unsigned int EGAylookup[264];
 
-	Quit("Implement me: DrawChar");
+void DrawChar(int xcoord, int ycoord, int charnum)
+{
+	volatile unsigned char al;
+	unsigned char far *src = MY_FP(FP_SEG(charptr), charnum * 8); // segment for all tile8s
+	unsigned char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + xcoord); // screen destination
+
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
+
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
+	dst += SCREENWIDTH;
+	al = *src++;
+	*dst = 0;
 }
 
 
