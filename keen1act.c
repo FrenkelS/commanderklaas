@@ -16,7 +16,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "KEENDEF.H"
+#include "keendef.h"
 
 
 static void SpawnTank(Sint16 x, Sint16 y);
@@ -1545,4 +1545,4 @@ static void KeenFrozen(void)
 	PlayerCheckMapBorders();
 }
 
-#include "KEENACTS.C"
+#include "keenacts.c"

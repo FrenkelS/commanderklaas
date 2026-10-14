@@ -19,8 +19,8 @@
 #ifndef __KD_DEF_H__
 #define __KD_DEF_H__
 
-#include <BIOS.H>
-#include "IDLIB.H"
+#include <bios.h>
+#include "idlib.h"
 
 /*
 =============================================================================

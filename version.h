@@ -110,15 +110,15 @@
 
 #define EXTENSION "CK1"
 #define PARTNAME "1"
-#include "GRAPHCK1.H"
-#include "SNDSCK1.H"
+#include "graphck1.h"
+#include "sndsck1.h"
 
 #elif (EPISODE == 2) //--------------------------------------------------------
 
 #define EXTENSION "CK2"
 #define PARTNAME "2"
-#include "GRAPHCK2.H"
-#include "SNDSCK2.H"
+#include "graphck2.h"
+#include "sndsck2.h"
 #define TEXTSLINKED
 #define SOUNDSLINKED
 
@@ -126,8 +126,8 @@
 
 #define EXTENSION "CK3"
 #define PARTNAME "3"
-#include "GRAPHCK3.H"
-#include "SNDSCK3.H"
+#include "graphck3.h"
+#include "sndsck3.h"
 #define TEXTSLINKED
 #define SOUNDSLINKED
 

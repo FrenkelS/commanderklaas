@@ -22,7 +22,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "VERSION.H"
+#include "version.h"
 
 #include <stdarg.h>
 

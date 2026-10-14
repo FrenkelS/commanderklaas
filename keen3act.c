@@ -16,7 +16,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "KEENDEF.H"
+#include "keendef.h"
 
 
 /*
@@ -2659,4 +2659,4 @@ void DoFinale(void)
 	RF_ForceRefresh();
 }
 
-#include "KEENACTS.C"
+#include "keenacts.c"
