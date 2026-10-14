@@ -1,4 +1,4 @@
-#include "idlib.h"
+#include "keendef.h"
 
 #define MAXTILES 700
 
@@ -15,15 +15,153 @@ unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_
 char huge *SoundData;
 
 
+static void DrawPage0(void)
+{
+	Quit("Implement me: DrawPage0");
+}
+
+
+static void DrawPage1(void)
+{
+	Quit("Implement me: DrawPage1");
+}
+
+
 //====================
 //
 // VidRefresh
 //
 //====================
 
+#define STATUS_REGISTER_1    0x3da
+
+extern unsigned int drawseg;
+extern unsigned int spritesshown, picsshown, tilesshown;
+extern drawtype spritelist[500], tilelist[100], piclist[10];
+extern unsigned int screenstart;
+extern int screenpan;
+
+unsigned int screenofs;
+
+static unsigned int *animtable;
+
+static unsigned int *animtabletable[4] =
+{
+	tile_anim0, tile_anim1, tile_anim2, tile_anim3
+};
+
 void VidRefresh(void)
 {
-	Quit("Implement me: VidRefresh");
+	int i;
+	unsigned int bx;
+	unsigned int es;
+	unsigned int oldscreenseg;
+
+	outpw(GC_INDEX, GC_MODE + 1 * 256);
+
+// Note:
+// The code assumes that SC_MAPMASK is set to 15 (all planes).
+// Might be better to set that here, too, just to be safe.
+
+	screenofs = 0; // screenofs is not used by the unwound refresh
+
+	bx = ((originy >> 8) >> 4) * mapbwide + ((originx >> 8) >> 5) + FP_OFF(mapplane);
+	es = FP_SEG(mapplane); // ES:BX points to top-left tile in viewport
+		
+	animtable = animtabletable[(((unsigned int)timecount) >> cyclespeed) & 3];
+
+//
+// refresh background tiles
+//
+	if (EGApage == 0)
+		DrawPage0();
+	else
+		DrawPage1();
+
+	oldscreenseg = screenseg;
+	screenseg = drawseg;
+
+//
+// draw sprites (if any)
+//
+	for (i = 0; i < spritesshown; i++)
+	{
+		DrawSprite(spritelist[i].x, spritelist[i].y, spritelist[i].num);
+	}
+
+//
+// draw foreground tiles (if any)
+//
+	for (i = 0; i < tilesshown; i++)
+	{
+		DrawTile(tilelist[i].x, tilelist[i].y, tilelist[i].num);
+	}
+
+//
+// draw pics (if any)
+//
+	for (i = 0; i < picsshown; i++)
+	{
+		DrawPic(piclist[i].x, piclist[i].y, piclist[i].num);
+	}
+
+//
+// run user refresh vector (if not NULL)
+//
+	screenseg = oldscreenseg;
+	if (uservect != NULL)
+	{
+		uservect();
+	}
+
+
+// Note: This code is a bit buggy. Since the CRTC start address consists of two
+// bytes that can't be written simultaneously, it is possible that the video
+// card "latches" (i.e., "reads") the start address for the next refresh in
+// between these two port writes, meaning it combines the high byte of the new
+// address with the low byte of the old address, causing the video card to
+// display the wrong memory region for one refresh. Since the start address
+// gets "latched" at the beginning of the vertical retrace, the code should
+// check the status register and wait for an active display signal (no vertical
+// or horizontal retrace bits set) before writing the new CRTC start address.
+// This code will definitely need to be modified if you want to add AdLib music,
+// since the interrupt-driven music playback code could cause this code to
+// "miss" the VBL before the panning register is updated. You will most likely
+// need to have two different versions to handle the delay before/after setting
+// the panning register correctly. Check out the "Foray in the Forest 2.0"
+// source code for my recommended solution.
+
+//
+// set CRTC start
+//
+	outp(CRTC_INDEX, CRTC_STARTHIGH);
+	outp(CRTC_INDEX + 1, screenstart >> 8);
+	outp(CRTC_INDEX, CRTC_STARTLOW);
+	outp(CRTC_INDEX + 1, screenstart & 0xff);
+
+	while (inp(STATUS_REGISTER_1) & 0x08)
+	{
+	}
+
+//
+// set CRTC start ... again (why?)
+//
+	outp(CRTC_INDEX, CRTC_STARTHIGH);
+	outp(CRTC_INDEX + 1, screenstart >> 8);
+	outp(CRTC_INDEX, CRTC_STARTLOW);
+	outp(CRTC_INDEX + 1, screenstart & 0xff);
+
+	while (!(inp(STATUS_REGISTER_1) & 0x08))
+	{
+	}
+
+	inp(STATUS_REGISTER_1);
+
+//
+// set horizontal panning
+//
+	outp(ATR_INDEX, ATR_PELPAN | 0x20);
+	outp(ATR_INDEX, screenpan);
 }
 
 
@@ -113,11 +251,8 @@ void ShutdownKbd(void)
 
 int NoBiosKey(int parm)
 {
-	UNUSED(parm);
-
-	Quit("Implement me: NoBiosKey");
-
-	return 0;
+	// TODO Implement NoBiosKey
+	return _bios_keybrd(parm);
 }
 
 
