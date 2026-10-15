@@ -9,6 +9,7 @@ tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keen1act.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c idlibc.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keendemo.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keenscrn.c
+tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c i_ibmve.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c endscrn.c
 
 tasm /MX /ZI /O IDASM.ASM,RCK1\IDASM.OBJ
@@ -22,7 +23,8 @@ rename keen1act.obj k1a.obj
 rename idlibc.obj ic.obj
 rename keendemo.obj kd.obj
 rename keenscrn.obj ks.obj
+rename i_ibmve.obj ie.obj
 rename idasm.obj ia.obj
 rename endscrn.obj es.obj
-tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ia.obj es.obj, rck1,, X:\LIB\cs.lib
+tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ie.obj ia.obj es.obj, rck1,, X:\LIB\cs.lib
 cd ..

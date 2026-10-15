@@ -777,7 +777,13 @@ void ClearKeys (void)
 ===========================================
 */
 
-static void far *lastparalloc;	// global variable of the last block, so it can be freed right
+static void far *lastparalloc;	// variable of the last block, so it can be freed right
+
+
+void far *getLastparalloc(void)
+{
+	return lastparalloc;
+}
 
 
 #if defined __TURBOC__ && __TURBOC__ < 0x0297
@@ -806,7 +812,7 @@ static void far *Z_Malloc(long size)
 }
 
 
-static void Z_Free(void far *ptr)
+void Z_Free(void far *ptr)
 {
 	_dos_freemem(FP_SEG(ptr));
 }
@@ -1023,16 +1029,6 @@ void huge *bloadin (char *filename)
 
 ============================================================================
 */
-
-/*
-** Graphic routines
-*/
-
-void huge *charptr;		// 8*8 tileset
-void huge *tileptr;		// 16*16 tileset
-void huge *picptr;		// any size picture set
-//void huge *spriteptr;		// any size masked and hit rect sprites
-
 
 /*
 ============================================================================
@@ -1436,7 +1432,7 @@ static unsigned LZW_ReadCode(void);
 static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code);
 static void LZW_Decompress(void);
 
-static void huge * bloadinLZW(char *filename)
+void huge * bloadinLZW(char *filename)
 {
 	int handle;
 	long length, complength;
@@ -1693,464 +1689,6 @@ void FadeOut(void)
 }
 
 
-//====================
-//
-// EGAplane
-// Sets read/write mode 0 and selects the given plane (0-3)
-// for reading and writing
-//
-//====================
-
-static void EGAplane(int plane)
-{
-	_disable();
-
-	outpw(GC_INDEX, GC_MODE); // set read / write mode 0
-
-	outp(GC_INDEX, 4); // read map select
-	outp(GC_INDEX + 1, plane); // read from this plane number
-
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 1 << plane); // write to this plane only
-
-	_enable();
-}
-
-
-//============
-//
-// DrawPic (int xcoord, int ycoord, int picnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-
-////////////////////
-//
-// YLOOKUP has the offsets from screen mem of each screen line (multiples of 8)
-//
-////////////////////
-
-const unsigned int EGAylookup[264] =
-{
-	   0,  48,  96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624,
-	 672, 720, 768, 816, 864, 912, 960,1008,1056,1104,1152,1200,1248,1296,
-	1344,1392,1440,1488,1536,1584,1632,1680,1728,1776,1824,1872,1920,1968,
-	2016,2064,2112,2160,2208,2256,2304,2352,2400,2448,2496,2544,2592,2640,
-	2688,2736,2784,2832,2880,2928,2976,3024,3072,3120,3168,3216,3264,3312,
-	3360,3408,3456,3504,3552,3600,3648,3696,3744,3792,3840,3888,3936,3984,
-	4032,4080,4128,4176,4224,4272,4320,4368,4416,4464,4512,4560,4608,4656,
-	4704,4752,4800,4848,4896,4944,4992,5040,5088,5136,5184,5232,5280,5328,
-	5376,5424,5472,5520,5568,5616,5664,5712,5760,5808,5856,5904,5952,6000,
-	6048,6096,6144,6192,6240,6288,6336,6384,6432,6480,6528,6576,6624,6672,
-	6720,6768,6816,6864,6912,6960,7008,7056,7104,7152,7200,7248,7296,7344,
-	7392,7440,7488,7536,7584,7632,7680,7728,7776,7824,7872,7920,7968,8016,
-	8064,8112,8160,8208,8256,8304,8352,8400,8448,8496,8544,8592,8640,8688,
-	8736,8784,8832,8880,8928,8976,9024,9072,9120,9168,9216,9264,9312,9360,
-	9408,9456,9504,9552,9600,9648,9696,9744,9792,9840,9888,9936,9984,10032,
-	10080,10128,10176,10224,10272,10320,10368,10416,10464,10512,10560,10608,10656,10704,
-	10752,10800,10848,10896,10944,10992,11040,11088,11136,11184,11232,11280,11328,11376,
-	11424,11472,11520,11568,11616,11664,11712,11760,11808,11856,11904,11952,12000,12048,
-	12096,12144,12192,12240,12288,12336,12384,12432,12480,12528,12576,12624
-};
-
-
-void DrawPic(int xcoord, int ycoord, int picnum)
-{
-	int picwidth  = pictable[picnum].width;
-	int picheight = pictable[picnum].height;
-	int picxcoord = xcoord;
-
-	char far *src = MY_FP(FP_SEG(picptr), FP_OFF(pictable[picnum].shapeptr));
-
-	_disable();
-
-	// wrtie to all planes
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 15);
-
-	// set write mode 1
-	outp(GC_INDEX, GC_MODE);
-	outp(GC_INDEX + 1, 1);
-
-	_enable();
-
-	while (picheight--)
-	{
-		char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + picxcoord);
-		int cx = picwidth;
-		while (cx--)
-		{
-			volatile char al = *src++;
-			*dst++ = 0;
-		}
-
-		ycoord++;
-	}
-}
-
-
-////////////////////////////////////////////////////////////////////
-//
-// LoadGraphics
-//
-////////////////////////////////////////////////////////////////////
-
-char far *spriteSourceOffset;
-char far *spriteDestOffset;
-
-spritetype image;
-spritetype huge *spritetable;
-pictype huge *pictable;
-
-int numchars,numtiles,numpics,numsprites;
-
-void huge *charptr;
-void huge *tileptr;
-void huge *picptr;
-unsigned int egasprites[5];	// spriteptr for each plane
-
-#if VERSION >= VER_134
-long latchsize;
-#endif
-
-void LoadGraphics(void)
-{
-	long spriteplanesize;
-	int i, plane, p;
-	boolean compression;
-	unsigned size, width, height;
-	unsigned char extrabits;
-	grheadtype far *grhead;
-	void huge *spritebuffer;
-	void huge *latchbuffer;
-	void far *spritebufferstart;
-	void far *latchbufferstart;
-	unsigned bufseg;
-	char filename[13] = "?GAPICS.";
-	unsigned char far *planesrc[5];
-	unsigned char far *planedst[5];
-	union REGS regs;
-	volatile char far *ptr;
-	unsigned char far *src;
-	unsigned char far *dst;
-	unsigned char al;
-	int cx;
-	unsigned char carry = 0;
-	unsigned char newcarry;
-
-	strcpy(filename, "EGAHEAD.");
-	strcat(filename, _extension);
-
-	grhead = (grheadtype far*)bloadin(filename);
-	compression = grhead->compression;
-	numchars = grhead->numTile8s;
-	numtiles = grhead->numTile16s;
-	numpics = grhead->numPics;
-	numsprites = grhead->numSprites;
-	spritetable = MY_FP(FP_SEG(grhead) + grhead->sprinfoStart/16, FP_OFF(grhead));
-
-	spriteplanesize = 0;
-	for (i = 0; i < grhead->numSprites*4; i++)
-	{
-		spriteplanesize += spritetable[i].width * spritetable[i].height;
-	}
-	for (i = 0; i < 5; i++)
-	{
-		egasprites[i] = FP_SEG(paralloc(spriteplanesize));
-	}
-
-	strcpy(filename, "EGALATCH.");
-	strcat(filename, _extension);
-
-#ifdef USE_LZW
-	if (compression)
-		latchbuffer = bloadinLZW(filename);
-	else
-#endif
-		latchbuffer = bloadin(filename);
-	latchbufferstart = lastparalloc;
-
-	// start graphics mode:
-	regs.x.ax = 0xD;
-	int86(0x10, &regs, &regs);
-
-	screenseg = 0xA000;
-#if VERSION >= VER_100
-	ptr = MY_FP(screenseg, 0x2000);
-	for (i = 0; i < 4; i++)
-	{
-		EGAplane(i);
-		*ptr = 0;
-	}
-#endif
-
-	// set virtual screen width:
-	outp(CRTC_INDEX, CRTC_OFFSET);
-	outp(CRTC_INDEX+1, SCREENWIDTH/2);
-
-	// set read/write mode 0:
-	outpw(GC_INDEX, GC_MODE);
-	
-#if VERSION >= VER_134
-	latchsize = grhead->latchsize;
-#define LATCHSIZE latchsize
-#else
-#define LATCHSIZE (grhead->latchsize)
-#endif
-
-	// move EGALATCH data into EGA memory:
-	for (i = 0; i < 4; i++)
-	{
-		bufseg = FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
-		outpw(SC_INDEX, SC_MAPMASK | ((1 << i) << 8));	// write to EGA plane i
-		movedata(bufseg, 0, 0xA700, 0, LATCHSIZE);
-	}
-
-	charptr = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
-	tileptr = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
-	picptr = MY_FP(grhead->offPics/16 + 0xA700, 0);
-	pictable = MY_FP(FP_SEG(grhead) + grhead->picinfoStart/16, FP_OFF(grhead));
-
-	// latch buffer is no longer needed:
-	Z_Free(latchbufferstart);
-
-	// set border color to (dark) cyan:
-	regs.h.ah = 0x10;
-	regs.h.al = 1;
-	regs.h.bh = 3;
-	int86(0x10, &regs, &regs);
-
-	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPic(15, 76, ONEMOMENPIC);
-	outpw(GC_INDEX, GC_MODE);
-
-	strcpy(filename, "EGASPRIT.");
-	strcat(filename, _extension);
-
-#ifdef USE_LZW
-	if (compression)
-		spritebuffer = bloadinLZW(filename);
-	else
-#endif
-		spritebuffer = bloadin(filename);
-	spritebufferstart = lastparalloc;
-
-	spriteDestOffset = spriteSourceOffset = 0;
-	for (i = 0; i < numsprites; i++)
-	{
-		size = spritetable[i*4].width * spritetable[i*4].height;
-		spriteSourceOffset = spritetable[i*4].shapeptr;
-		spritetable[i*4].shapeptr = spriteDestOffset;
-
-		//
-		// copy the unshifted sprite data:
-		//
-		for (plane = 0; plane < 5; plane++)
-		{
-			planesrc[plane] = MY_FP(FP_SEG(spriteSourceOffset)+FP_SEG(spritebuffer)+(grhead->spritesize*plane)/16, FP_OFF(spriteSourceOffset));
-			planedst[plane] = MY_FP(FP_SEG(spriteDestOffset)+egasprites[plane], FP_OFF(spriteDestOffset));
-
-			movedata(FP_SEG(planesrc[plane]), FP_OFF(planesrc[plane]), FP_SEG(planedst[plane]), FP_OFF(planedst[plane]), size);
-		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
-
-		//
-		// create 1st shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[1].width * (spritetable+i*4)[1].height;
-		(spritetable+i*4)[1].shapeptr = spriteDestOffset;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
-
-			width  = spritetable[i*4].width;
-			height = spritetable[i*4].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-				*dst++ = extrabits;
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= (width + 1);
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width + 1;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= (width + 1);
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width + 1;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
-		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
-
-		//
-		// create 2nd shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[2].width * (spritetable+i*4)[2].height;
-		(spritetable+i*4)[2].shapeptr = spriteDestOffset;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
-
-			width  = (spritetable+i*4)[2].width;
-			height = (spritetable+i*4)[2].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
-		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
-
-		//
-		// create 3rd shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[3].width * (spritetable+i*4)[3].height;
-		(spritetable+i*4)[3].shapeptr = spriteDestOffset;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
-
-			width  = (spritetable+i*4)[3].width;
-			height = (spritetable+i*4)[3].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// not actually required here...
-		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
-	}
-
-	Z_Free(spritebufferstart);
-}
-
-
 /*
 ============================================================================
 
@@ -2160,6 +1698,24 @@ void LoadGraphics(void)
 */
 
 #define RLETAG 0xFEFE
+
+
+//====================================================
+//
+//	C interface to expand file
+//
+//====================================================
+
+#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
+void RLEExpand(char far *source, char far *dest)
+{
+	UNUSED(source);
+	UNUSED(dest);
+
+	Quit("Implement me: RLEExpand");
+}
+#endif
+
 
 /*
 ======================
@@ -2361,38 +1917,4 @@ int RndT(void)
 {
 	rndindex = (rndindex + 1) & 0xff;
 	return rndtable[rndindex];
-}
-
-
-//====================
-//
-// VidInitDraw
-//
-//====================
-
-extern unsigned long originx, originy;
-
-unsigned int drawseg;
-int screenpan;
-unsigned int screenstart;
-
-void VidInitDraw(void)
-{
-	screenstart = 4;
-	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
-		screenstart++;
-
-	screenpan = (originx >> 8) & 7;
-
-	EGApage ^= 1;
-	if (EGApage == 0)
-		drawseg = 0xA000;
-	else
-	{
-		drawseg = 0xA300;
-		screenstart += 0x3000;
-	}
-
-	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
-	screenseg = 0xA000 + (screenstart >> 4);
 }

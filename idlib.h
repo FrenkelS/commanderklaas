@@ -229,12 +229,14 @@ int NoBiosKey(int parm);                                        /* ASM */
 ===========================================================================
 */
 
+void far *getLastparalloc(void);
 void freelastparalloc(void);
-
+void Z_Free(void far *ptr);
 void huge *paralloc (long size);
 void LoadFile(char *filename,char huge *buffer);
 void SaveFile(char *filename,char huge *buffer, long size);
 void huge *bloadin (char *filename);
+void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
 
 void RLEWExpand (unsigned far *source, unsigned far *dest);
@@ -385,7 +387,7 @@ typedef struct
 } pictype;
 
 
-extern int numchars,numtiles,numpics,numsprites;
+extern int numtiles;
 
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
@@ -396,9 +398,6 @@ extern void huge *tileptr;		// 16*16 tileset
 extern void huge *picptr;		// any size picture set
 
 extern unsigned screenseg;		// normally 0xa000
-extern unsigned screenofs;		// adjustment for panning and buffers
-					// from screenseg for UL corner
-extern unsigned screenorigin;		// first byte viable on screen
 
 extern unsigned EGApage;
 
