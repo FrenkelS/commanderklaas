@@ -11,11 +11,12 @@ tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keendemo.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c keenscrn.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c i_ibmve.c
 tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c endscrn.c
+tcc -a -v -G -O -Z -nRCK1 -IX:\INCLUDE -c turboc.c
 
 tasm /MX /ZI /O IDASM.ASM,RCK1\IDASM.OBJ
 
 cd rck1
-@rem tlink /c X:\LIB\c0s.obj tinfck1.obj keenmain.obj keen1act.obj idlibc.obj keendemo.obj keenscrn.obj idasm.obj endscrn.obj, rck1,, X:\LIB\cs.lib
+@rem tlink /c X:\LIB\c0s.obj tinfck1.obj keenmain.obj keen1act.obj idlibc.obj keendemo.obj keenscrn.obj i_ibmve.obj idasm.obj endscrn.obj turboc.obj, rck1,, X:\LIB\cs.lib
 
 rename tinfck1.obj t.obj
 rename keenmain.obj km.obj
@@ -26,5 +27,6 @@ rename keenscrn.obj ks.obj
 rename i_ibmve.obj ie.obj
 rename idasm.obj ia.obj
 rename endscrn.obj es.obj
-tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ie.obj ia.obj es.obj, rck1,, X:\LIB\cs.lib
+rename turboc.obj tc.obj
+tlink X:\LIB\c0s.obj t.obj km.obj k1a.obj ic.obj kd.obj ks.obj ie.obj ia.obj es.obj tc.obj, rck1,, X:\LIB\cs.lib
 cd ..

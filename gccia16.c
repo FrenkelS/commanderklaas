@@ -16,10 +16,4 @@ void hardresume(int __axret)
 	UNUSED(__axret);
 	// TODO Implement hardresume
 }
-
-
-void movedata(unsigned int __srcseg, unsigned int __srcoff, unsigned int __dstseg, unsigned int __dstoff, size_t __n)
-{
-	_fmemcpy(MY_FP(__dstseg, __dstoff), MY_FP(__srcseg, __srcoff), __n);
-}
 #endif

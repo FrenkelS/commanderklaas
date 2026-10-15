@@ -575,16 +575,16 @@ void DrawPicFile(char *filename)
 	{
 		outp(SC_INDEX, SC_MAPMASK);
 		outp(SC_INDEX+1, 1);
-		movedata(segBlue, picoff, screenseg, screenoff, 40);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segBlue,      picoff), 40);
 		outp(SC_INDEX, SC_MAPMASK);
 		outp(SC_INDEX+1, 2);
-		movedata(segGreen, picoff, screenseg, screenoff, 40);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segGreen,     picoff), 40);
 		outp(SC_INDEX, SC_MAPMASK);
 		outp(SC_INDEX+1, 4);
-		movedata(segRed, picoff, screenseg, screenoff, 40);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segRed,       picoff), 40);
 		outp(SC_INDEX, SC_MAPMASK);
 		outp(SC_INDEX+1, 8);
-		movedata(segIntensity, picoff, screenseg, screenoff, 40);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segIntensity, picoff), 40);
 		picoff += 40;
 		screenoff += SCREENWIDTH;
 	}
@@ -622,25 +622,25 @@ void SaveScreenshot(void)
 	outp(GC_INDEX+1, 0);
 	for (y=0; y<200; y++)
 	{
-		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40, 40);
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
 	}
 	outp(GC_INDEX, GC_READMAP);
 	outp(GC_INDEX+1, 1);
 	for (y=0; y<200; y++)
 	{
-		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x2000, 40);
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
 	}
 	outp(GC_INDEX, GC_READMAP);
 	outp(GC_INDEX+1, 2);
 	for (y=0; y<200; y++)
 	{
-		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x4000, 40);
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
 	}
 	outp(GC_INDEX, GC_READMAP);
 	outp(GC_INDEX+1, 3);
 	for (y=0; y<200; y++)
 	{
-		movedata(screenseg, y*48+4, FP_SEG(BUFFER), y*40 + 0x6000, 40);
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
 	}
 	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
 #undef BUFFER
@@ -1249,7 +1249,7 @@ void Quit(char *error)
 	if (!*error)
 	{
 		clrscr();
-		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
+		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
 
 		regs.h.ah = 2;
 		regs.h.bh = 0;
@@ -1270,7 +1270,7 @@ void Quit(char *error)
 	if (!*error)
 #endif
 	{
-		movedata(FP_SEG(endscreen), FP_OFF(endscreen), 0xB800, 0, 4000);
+		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
 	}
 
 	regs.h.ah = 2;
@@ -1310,8 +1310,7 @@ int main(MAINARGS)
 
 		union REGS regs;
 
-
-		movedata(FP_SEG(introscn), FP_OFF(introscn)+7, 0xB800, 0, 4000);
+		_fmemcpy(MY_FP(0xB800, 0), &introscn[7], 4000);
 
 		regs.h.ah = 2;
 		regs.h.bh = 0;
