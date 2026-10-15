@@ -63,6 +63,9 @@ void hardresume (int __axret);
 #include <io.h>
 
 #include <string.h>
+#if defined __TURBOC__ && __TURBOC__ < 0x0297
+void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
+#endif
 #if defined __IA16_SYS_MSDOS
 void movedata(unsigned int __srcseg, unsigned int __srcoff, unsigned int __dstseg, unsigned int __dstoff, size_t __n);
 #endif

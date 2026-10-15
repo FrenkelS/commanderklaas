@@ -191,7 +191,7 @@ void LoadGraphics(void)
 	{
 		bufseg = FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
 		outpw(SC_INDEX, SC_MAPMASK | ((1 << i) << 8));	// write to EGA plane i
-		movedata(bufseg, 0, 0xA700, 0, LATCHSIZE);
+		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
 	charptr = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
@@ -238,7 +238,7 @@ void LoadGraphics(void)
 			planesrc[plane] = MY_FP(FP_SEG(spriteSourceOffset)+FP_SEG(spritebuffer)+(grhead->spritesize*plane)/16, FP_OFF(spriteSourceOffset));
 			planedst[plane] = MY_FP(FP_SEG(spriteDestOffset)+egasprites[plane], FP_OFF(spriteDestOffset));
 
-			movedata(FP_SEG(planesrc[plane]), FP_OFF(planesrc[plane]), FP_SEG(planedst[plane]), FP_OFF(planedst[plane]), size);
+			_fmemcpy(planedst[plane], planesrc[plane], size);
 		}
 		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
 
