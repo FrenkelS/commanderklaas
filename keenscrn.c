@@ -2262,7 +2262,7 @@ void PrepareText(char huge *textPtr)
 		{
 			// replace the line break (2 chars!) with a single space character:
 			textPtr[i] = ' ';
-			movedata(FP_SEG(textPtr+i+2), FP_OFF(textPtr+i+2), FP_SEG(textPtr+i+1), FP_OFF(textPtr+i+1), len-i);
+			_fmemcpy(textPtr+i+1, textPtr+i+2, len-i);
 			len--;
 		}
 		else if (c == '\r' && *(textPtr+i+2) == '\r')
