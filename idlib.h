@@ -241,7 +241,7 @@ long Verify(char *filename);
 
 void RLEWExpand (unsigned far *source, unsigned far *dest);
 
-void RLEExpand (char far *source,char far *dest);
+void RLEExpand(unsigned char far *source, unsigned char far *dest);
 unsigned long RLECompress (char far *source, unsigned long Length, char far *dest);
 
 void InitRnd (boolean randomize);                               /* ASM */

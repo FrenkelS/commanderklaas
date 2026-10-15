@@ -1699,7 +1699,7 @@ void FadeOut(void)
 //====================================================
 
 #if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-void RLEExpand(char far *source, char far *dest)
+void RLEExpand(unsigned char far *source, unsigned char far *dest)
 {
 	UNUSED(source);
 	UNUSED(dest);

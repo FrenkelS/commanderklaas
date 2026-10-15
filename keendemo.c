@@ -1029,7 +1029,7 @@ void EraseWindow(void)
 void TypeText(char *text)
 {
 	char str[2];
-	Sint16 i;
+	size_t i;
 
 	str[1] = 0;	// terminating 0
 	for (i=0; strlen(text)>i; i++)
@@ -1220,7 +1220,8 @@ void DoFinale(void)
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP1SPR);
 		RF_Refresh();
 		WaitVBL(4);
-	} while (shipspeeds1[i].x + shipspeeds1[i++].y != 0);
+		i++;
+	} while (shipspeeds1[i - 1].x + shipspeeds1[i - 1].y != 0);
 
 	// ship flies to Earth:
 	i = 0;
@@ -1298,7 +1299,8 @@ void DoFinale(void)
 		shipy += shipspeeds3[i].y*(Sint16)PIXGLOBAL;
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP1SPR);
 		RF_Refresh();
-	} while (shipspeeds3[i].x + shipspeeds3[i++].y != 0);
+		i++;
+	} while (shipspeeds3[i - 1].x + shipspeeds3[i - 1].y != 0);
 
 	WaitVBL(60);
 	FadeOut();
@@ -1405,7 +1407,8 @@ void DoFinale(void)
 		shipy += shipspeeds2[i].y*(Sint16)PIXGLOBAL;
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP2SPR);
 		RF_Refresh();
-	} while (shipspeeds2[i].x + shipspeeds2[i++].y != 0);
+		i++;
+	} while (shipspeeds2[i - 1].x + shipspeeds2[i - 1].y != 0);
 
 	// turn ship around (docking onto Mothership?)
 	RF_Clear();
@@ -1451,7 +1454,8 @@ void WarpToSecretLevel(void)
 #if (EPISODE == 1)
 	objtype *ob;
 	Sint16 i;
-	Sint16 tx, ty, anim, tile;
+	Sint16 tx, ty, tile;
+	Sint16 anim = 0;
 	ControlStruct ctrl;
 
 	ReadLevel(WORLDMAP);
@@ -1479,7 +1483,6 @@ void WarpToSecretLevel(void)
 	{
 		tile = 342;	// teleporter on icy ground
 	}
-	// WARNING: the 'anim' variable is not initialized!
 
 	// animate the teleporter tile:
 	for (i=0; i<16; i++)

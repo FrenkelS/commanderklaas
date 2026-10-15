@@ -1801,7 +1801,8 @@ boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
 
 	Sint16 i;
 	ControlStruct ctrl;
-	Sint16 t1, t2, anim, basetile, x, y;
+	Sint16 t1, t2, basetile, x, y;
+	Sint16 anim = 0;
 
 	if (num == 20)
 	{
