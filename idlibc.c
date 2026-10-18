@@ -1328,6 +1328,8 @@ char *_extension = "PCR";
 void LoadCtrls (void)
 {
   int handle;
+  int tmpenum;
+  int tmpenums[3];
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
@@ -1359,8 +1361,12 @@ void LoadCtrls (void)
   }
   else
   {
-    read(handle, &soundmode, sizeof(soundmode));
-    read(handle, &playermode, sizeof(playermode));
+    read(handle, &tmpenum, sizeof(tmpenum));
+    soundmode = tmpenum;
+    read(handle, &tmpenums, sizeof(tmpenums));
+    playermode[0] = tmpenums[0];
+    playermode[1] = tmpenums[1];
+    playermode[2] = tmpenums[2];
     read(handle, &JoyXlow, sizeof(JoyXlow));
     read(handle, &JoyYlow, sizeof(JoyYlow));
     read(handle, &JoyXhigh, sizeof(JoyXhigh));
@@ -1377,6 +1383,8 @@ void LoadCtrls (void)
 void SaveCtrls (void)
 {
   int handle;
+  int tmpenum;
+  int tmpenums[3];
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
@@ -1384,8 +1392,12 @@ void SaveCtrls (void)
   if ((handle = open(str, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC, S_IREAD | S_IWRITE)) == -1)
     return;
 
-  write(handle, &soundmode, sizeof(soundmode));
-  write(handle, &playermode, sizeof(playermode));
+  tmpenum = soundmode;
+  write(handle, &tmpenum, sizeof(tmpenum));
+  tmpenums[0] = playermode[0];
+  tmpenums[1] = playermode[1];
+  tmpenums[2] = playermode[2];
+  write(handle, &tmpenums, sizeof(tmpenums));
   write(handle, &JoyXlow, sizeof(JoyXlow));
   write(handle, &JoyYlow, sizeof(JoyYlow));
   write(handle, &JoyXhigh, sizeof(JoyXhigh));
