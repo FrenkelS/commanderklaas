@@ -489,15 +489,56 @@ unsigned int screenseg;
 unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
 
-static void DrawPage0(void)
+static void DrawTile16(unsigned int si, unsigned int di)
 {
-	// TODO Implement DrawPage0
+	int i;
+	unsigned char far *src = MY_FP(FP_SEG(tileptr), si);
+	unsigned char far *dst = MY_FP(drawseg, di);
+
+	for (i = 0; i < 16; i++)
+	{
+		volatile unsigned char al;
+		al = *src++;
+		*dst++ = 0;
+		al = *src++;
+		*dst++ = 0;
+		dst += SCREENWIDTH - 2;
+	}
 }
 
 
-static void DrawPage1(void)
+extern Sint16 oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+
+static unsigned int far *viewporttoplefttile;
+static unsigned int *animtable;
+
+
+static void DrawPage(void)
 {
-	// TODO Implement DrawPage1
+	int h;
+	int w;
+	int _tileoff = 0;
+	int _drawoff = 0;
+	Sint16 *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
+
+	for (h = 0; h < PORTTILESHIGH; h++)
+	{
+		for (w = 0; w < PORTTILESWIDE; w++)
+		{
+			unsigned int si;
+			si = viewporttoplefttile[_tileoff];
+			si = animtable[si];
+			if (si != oldtilesptr[_tileoff])
+			{
+				oldtilesptr[_tileoff] = si;
+				DrawTile16(si, 0x604 + _drawoff);
+			}
+			_tileoff++;
+			_drawoff += 2;
+		}
+		viewporttoplefttile += mapwwide - PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH - 2 * PORTTILESWIDE;
+	}
 }
 
 
@@ -512,18 +553,15 @@ extern drawtype spritelist[500], tilelist[100], piclist[10];
 
 static unsigned int screenofs; // adjustment for panning and buffers from screenseg for UL corner
 
-static unsigned int *animtable;
-
 static unsigned int *animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
+
 void VidRefresh(void)
 {
 	unsigned int i;
-	unsigned int bx;
-	unsigned int es;
 	unsigned int oldscreenseg;
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
@@ -534,18 +572,14 @@ void VidRefresh(void)
 
 	screenofs = 0; // screenofs is not used by the unwound refresh
 
-	bx = ((originy >> 8) >> 4) * mapbwide + ((originx >> 8) >> 5) + FP_OFF(mapplane);
-	es = FP_SEG(mapplane); // ES:BX points to top-left tile in viewport
+	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
 		
 	animtable = animtabletable[(getTimecountAsUint16() >> cyclespeed) & 3];
 
 //
 // refresh background tiles
 //
-	if (EGApage == 0)
-		DrawPage0();
-	else
-		DrawPage1();
+	DrawPage();
 
 	oldscreenseg = screenseg;
 	screenseg = drawseg;
