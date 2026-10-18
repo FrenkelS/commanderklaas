@@ -5,6 +5,8 @@ int NBKscan, NBKascii;
 volatile char keydown[128];
 boolean passtobios;
 
+static void interrupt far (*oldint9)(void);
+
 
 soundtype soundmode;
 char huge *SoundData;
@@ -17,13 +19,49 @@ static int intcount; // counter for extraints, call OldInt8 at 0
 
 //========
 //
+// Int9ISR
+// only called by interrupt $9!
+//
+//=========
+
+static void interrupt far Int9Isr(void)
+{
+	unsigned char k = inp(0x60); // get the key pressed
+
+	if (k & 0x80)
+	{
+		// key released
+		k &= 0x7f;
+		keydown[(size_t)k] = false;
+	}
+	else
+	{
+		// key down
+		NBKscan = k | 0x80; // high bit set after press, cleared after NoBiosKey gets it
+		keydown[(size_t)k] = true;
+	}
+
+	if (passtobios)
+	{
+		_chain_intr(oldint9);
+	}
+	else
+	{
+		outp(0x20, 0x20); // we got the interrupt here
+	}
+}
+
+
+//========
+//
 // StartupKbd
 //
 //========
 
 void StartupKbd(void)
 {
-	// TODO Implement StartupKbd
+	oldint9 = _dos_getvect(9);
+	_dos_setvect(9, Int9Isr);
 }
 
 
@@ -35,7 +73,11 @@ void StartupKbd(void)
 
 void ShutdownKbd(void)
 {
-	// TODO Implement ShutdownKbd
+	int far *flags = MY_FP(0x40, 0x17);
+
+	_dos_setvect(9, oldint9);
+
+	*flags &= 0xfcf0; // clear ctrl/alt/shift flags
 }
 
 
@@ -45,10 +87,56 @@ void ShutdownKbd(void)
 //
 //========
 
+static const unsigned char scanascii[128] =
+{
+	0,27,49,50,51,52,53,54,55,56,57,48,45,61,8,9,113, // 'q'
+	119,101,114,116,121,117,105,111,112,91,93,13,0,97,115, // 's'
+	100,102,103,104,106,107,108,59,39,96,0,92,122,120,99, // 'c'
+	118,98,110,109,44,46,47,0,42,0,32,0,0,0,0,0,0,0,0,0,0,0, // f10
+	0,0,1,1,1,45,1,1,1,43,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0, // shift-f10
+	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0, // ctl-home
+	0,0,0,0,0,0,0,0
+};
+
 int NoBiosKey(int parm)
 {
-	// TODO Implement NoBiosKey
-	return _bios_keybrd(parm);
+	if (parm)
+	{
+		// check key ready
+		if (NBKscan & 0x80)
+		{
+			NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
+			if (NBKascii == 0)
+			{
+				// just a modifier key
+				return 0;
+			}
+			else
+			{
+				return ((NBKscan & 0x7f) << 8) | NBKascii;
+			}
+		}
+		else
+		{
+			return 0;
+		}
+	}
+	else
+	{
+		// read key
+		while (true)
+		{
+			if (NBKscan & 0x80)
+			{
+				NBKscan &= 0x7f;
+				if (scanascii[NBKscan])
+				{
+					NBKascii = scanascii[NBKscan];
+					return (NBKscan << 8) | NBKascii;
+				}
+			}
+		}
+	}
 }
 
 
@@ -149,7 +237,7 @@ void PlaySound(int sound)
 {
 	UNUSED(sound);
 
-	Quit("Implement me: PlaySound");
+	// TODO Implement PlaySound
 }
 
 
@@ -161,7 +249,7 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
-	Quit("Implement me: PauseSound");
+	// TODO Implement PauseSound
 }
 
 
@@ -173,7 +261,7 @@ void PauseSound(void)
 
 void ContinueSound(void)
 {
-	Quit("Implement me: ContinueSound");
+	// TODO Implement ContinueSound
 }
 
 
@@ -186,5 +274,5 @@ void ContinueSound(void)
 
 void WaitEndSound(void)
 {
-	Quit("Implement me: WaitEndSound");
+	// TODO Implement WaitEndSound
 }
