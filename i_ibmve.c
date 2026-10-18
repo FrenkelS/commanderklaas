@@ -702,13 +702,35 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 //
 //=============
 
-void DrawTile(int x, int y, int tilenum)
+void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	UNUSED(x);
-	UNUSED(y);
-	UNUSED(tilenum);
+	unsigned char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + xcoord); // screen destination
 
-	Quit("Implement me: DrawTile");
+	if (tilenum & 0x8000)
+	{
+		// masked
+		Quit("DrawTile masked");
+	}
+	else
+	{
+		int i;
+		volatile unsigned char al;
+
+		unsigned char far *src = MY_FP(FP_SEG(tileptr), animtable[tilenum]); // convert tile number to memory address (and handle animation)
+
+		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
+		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+
+		// start drawing
+		for (i = 0; i < 16; i++)
+		{
+			al = *src++;
+			*dst++ = 0;
+			al = *src++;
+			*dst++ = 0;
+			dst += SCREENWIDTH - 2;
+		}
+	}
 }
 
 
