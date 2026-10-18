@@ -1,7 +1,8 @@
 #include "keendef.h"
 
 
-int NBKscan, NBKascii;
+volatile int NBKscan;
+int NBKascii;
 volatile char keydown[128];
 boolean passtobios;
 

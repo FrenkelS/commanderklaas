@@ -200,7 +200,8 @@ void interrupt Int9ISR ();
 void ShutdownKbd ();
 #else
 extern volatile char	keydown[128];
-extern int	NBKscan,NBKascii,lastkey;
+extern volatile int	NBKscan;
+extern int	NBKascii,lastkey;
 extern boolean passtobios;
 // NOTES:
 // - lastkey is actually a 1-byte variable, not a 2-byte int. This doesn't
