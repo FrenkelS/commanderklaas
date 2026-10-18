@@ -722,11 +722,47 @@ void DrawTile(int x, int y, int tilenum)
 
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(spritenum);
+	int plane = 0;
 
-	Quit("Implement me: DrawSprite");
+	unsigned char far *d = MY_FP(screenseg, EGAylookup[ycoord] + xcoord);
+	unsigned char far *m = MY_FP(egasprites[4], FP_OFF(spritetable[spritenum].shapeptr));
+
+	outpw(GC_INDEX, GC_MODE); // write mode 0
+
+	for (plane = 0; plane < 4; plane++)
+	{
+		// draw the plane's data
+		int h = spritetable[spritenum].height;
+
+		unsigned char far *msk = m;
+		unsigned char far *src = MY_FP(egasprites[plane], FP_OFF(spritetable[spritenum].shapeptr));
+		volatile unsigned char far *dst = d;
+
+		outp(GC_INDEX, GC_READMAP);
+		outp(GC_INDEX + 1, plane);
+
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX + 1, 1 << plane);
+
+		while (h--)
+		{
+			int w = spritetable[spritenum].width; // 1 <= w <= 8
+			while (w--)
+			{
+				*dst = (*dst & *msk) | *src;
+				src++;
+				msk++;
+				dst++;
+			}
+			dst += SCREENWIDTH - spritetable[spritenum].width;
+		}
+	}
+
+//
+// drawing done
+//
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 }
 
 

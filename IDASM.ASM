@@ -1013,11 +1013,7 @@ spriteroutine 	dw 	0
 
 blockheight	dw	0
 blocksource	dw	0
-		dw	0	; unknown/unused
-_zero		dw	0	; value stays constant
-		dw	0	; unknown/unused
 blockdest	dw	0
-_three		dw	0	; is written to but never used for anything
 		
 
 CODESEG
@@ -1046,8 +1042,6 @@ PUBLIC	DrawSprite
 	shl	bx,1
 	mov	ax,[EGAdraws+bx]
 	mov	[spriteroutine],ax
-	mov	ax,3
-	mov	[_three],ax
 	mov	es,[screenseg]
 
 	cld
@@ -1070,7 +1064,6 @@ PUBLIC	DrawSprite
 	mov	di,[blockdest]
 	mov	cx,[blockheight]
 	mov	si,[blocksource]
-	mov	bp,[_zero]
 	mov	ax,[egasprites+8]
 	mov	ds,[egasprites]
 	call	[ss: spriteroutine]		;draw the plane's data
@@ -1087,7 +1080,6 @@ PUBLIC	DrawSprite
 	mov	di,[blockdest]
 	mov	cx,[blockheight]
 	mov	si,[blocksource]
-	mov	bp,[_zero]
 	mov	ax,[egasprites+8]
 	mov	ds,[egasprites+2]
 	call	[ss: spriteroutine]		;draw the plane's data
@@ -1105,7 +1097,6 @@ PUBLIC	DrawSprite
 	mov	di,[blockdest]
 	mov	cx,[blockheight]
 	mov	si,[blocksource]
-	mov	bp,[_zero]
 	mov	ax,[egasprites+8]
 	mov	ds,[egasprites+4]
 	call	[ss: spriteroutine]		;draw the plane's data
@@ -1122,7 +1113,6 @@ PUBLIC	DrawSprite
 	mov	di,[blockdest]
 	mov	cx,[blockheight]
 	mov	si,[blocksource]
-	mov	bp,[_zero]
 	mov	ax,[egasprites+8]
 	mov	ds,[egasprites+6]
 	call	[ss: spriteroutine]		;draw the plane's data
