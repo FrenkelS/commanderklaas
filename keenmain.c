@@ -573,25 +573,21 @@ void DrawPicFile(char *filename)
 	outpw(GC_INDEX, GC_MODE);	// read mode 0
 	for (y=0; y<200; y++)
 	{
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 1);
+		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
 		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segBlue,      picoff), 40);
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 2);
+		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
 		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segGreen,     picoff), 40);
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 4);
+		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
 		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segRed,       picoff), 40);
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 8);
+		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
 		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segIntensity, picoff), 40);
 		picoff += 40;
 		screenoff += SCREENWIDTH;
 	}
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX+1, 0xF);
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+
 	RF_ForceRefresh();
-	
+
 #if VERSION <= VER_100
 	freelastparalloc();
 #endif
@@ -618,26 +614,22 @@ void SaveScreenshot(void)
 #endif
 
 	outpw(GC_INDEX, GC_MODE);	// read mode 0
-	outp(GC_INDEX, GC_READMAP);
-	outp(GC_INDEX+1, 0);
+	outpw(GC_INDEX, GC_READMAP);
 	for (y=0; y<200; y++)
 	{
 		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
 	}
-	outp(GC_INDEX, GC_READMAP);
-	outp(GC_INDEX+1, 1);
+	outpw(GC_INDEX, GC_READMAP + 1 * 256);
 	for (y=0; y<200; y++)
 	{
 		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
 	}
-	outp(GC_INDEX, GC_READMAP);
-	outp(GC_INDEX+1, 2);
+	outpw(GC_INDEX, GC_READMAP + 2 * 256);
 	for (y=0; y<200; y++)
 	{
 		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
 	}
-	outp(GC_INDEX, GC_READMAP);
-	outp(GC_INDEX+1, 3);
+	outpw(GC_INDEX, GC_READMAP + 3 * 256);
 	for (y=0; y<200; y++)
 	{
 		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);

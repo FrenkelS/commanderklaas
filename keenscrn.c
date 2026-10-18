@@ -2382,10 +2382,8 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 	switch (dir)
 	{
 	case 0:	// move graphics down (scroll up)
-		outp(GC_INDEX, GC_MODE);
-		outp(GC_INDEX+1, 1);
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 15);
+		outpw(GC_INDEX, GC_MODE + 1 * 256);
+		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 		minY *= SCREENWIDTH*8;
 
 		asm	pushf;
@@ -2408,10 +2406,8 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		break;
 
 	case 1:	// move graphics up (scroll down)
-		outp(GC_INDEX, GC_MODE);
-		outp(GC_INDEX+1, 1);
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX+1, 15);
+		outpw(GC_INDEX, GC_MODE + 1 * 256);
+		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 

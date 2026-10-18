@@ -173,8 +173,7 @@ void LoadGraphics(void)
 #endif
 
 	// set virtual screen width:
-	outp(CRTC_INDEX, CRTC_OFFSET);
-	outp(CRTC_INDEX+1, SCREENWIDTH/2);
+	outpw(CRTC_INDEX, CRTC_OFFSET + (SCREENWIDTH / 2) * 256);
 
 	// set read/write mode 0:
 	outpw(GC_INDEX, GC_MODE);
@@ -190,7 +189,8 @@ void LoadGraphics(void)
 	for (i = 0; i < 4; i++)
 	{
 		bufseg = FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
-		outpw(SC_INDEX, SC_MAPMASK | ((1 << i) << 8));	// write to EGA plane i
+		outp(SC_INDEX, SC_MAPMASK);	// write to EGA plane i
+		outp(SC_INDEX + 1, 1 << i);
 		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
@@ -453,17 +453,11 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 	char far *src = MY_FP(FP_SEG(picptr), FP_OFF(pictable[picnum].shapeptr));
 
-	_disable();
-
-	// wrtie to all planes
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 15);
+	// write to all planes
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 
 	// set write mode 1
-	outp(GC_INDEX, GC_MODE);
-	outp(GC_INDEX + 1, 1);
-
-	_enable();
+	outpw(GC_INDEX, GC_MODE + 1 * 256);
 
 	while (picheight--)
 	{
@@ -512,8 +506,6 @@ static void DrawPage1(void)
 // VidRefresh
 //
 //====================
-
-#define STATUS_REGISTER_1    0x3da
 
 extern unsigned int spritesshown, picsshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
@@ -616,23 +608,7 @@ void VidRefresh(void)
 	outp(CRTC_INDEX, CRTC_STARTLOW);
 	outp(CRTC_INDEX + 1, screenstart & 0xff);
 
-	while (inp(STATUS_REGISTER_1) & 0x08)
-	{
-	}
-
-//
-// set CRTC start ... again (why?)
-//
-	outp(CRTC_INDEX, CRTC_STARTHIGH);
-	outp(CRTC_INDEX + 1, screenstart >> 8);
-	outp(CRTC_INDEX, CRTC_STARTLOW);
-	outp(CRTC_INDEX + 1, screenstart & 0xff);
-
-	while (!(inp(STATUS_REGISTER_1) & 0x08))
-	{
-	}
-
-	inp(STATUS_REGISTER_1);
+	WaitVBL(1);
 
 //
 // set horizontal panning
