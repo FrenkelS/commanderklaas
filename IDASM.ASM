@@ -1367,7 +1367,6 @@ lastkey db	0
 PUBLIC lastkey
 endif
 NBKscan	dw	0
-NBKascii dw	0
 
 scanascii db	0,27,49,50,51,52,53,54,55,56,57,48,45,61,8,9,113 ;'q'
 	db	119,101,114,116,121,117,105,111,112,91,93,13,0,97,115 ;'s'
@@ -1377,7 +1376,7 @@ scanascii db	0,27,49,50,51,52,53,54,55,56,57,48,45,61,8,9,113 ;'q'
 	db	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 ;ctl-home
 	db	0,0,0,0,0,0,0,0,0,0,0,0,0
 
-PUBLIC	keydown,NBKscan,NBKascii
+PUBLIC	keydown,NBKscan
 
 CODESEG
 
@@ -1463,7 +1462,6 @@ ifdef VER_130
 	mov	al,[scanascii+bx]
 	or	al,al
 	jz	@@waitforkey
-	mov	[BYTE NBKascii], al
 	mov	[BYTE NBKscan], ah
 	mov	[BYTE lastkey], bh	; bh is always 0 here
 	ret
@@ -1471,7 +1469,6 @@ ifdef VER_130
 	mov	bl,[BYTE lastkey]
 	mov	ah, bl
 	mov	al,[scanascii+bx]
-	mov	[BYTE NBKascii], al
 	mov	[BYTE NBKscan], ah
 	or	al,al
 	jnz	@@ok
@@ -1495,7 +1492,6 @@ else
 	mov	al,[scanascii+bx]
 	or	al,al
 	jz	@@waitforkey
-	mov	[BYTE NBKascii], al
 	ret
 @@bioskey1:
 	mov	bl,[BYTE NBKscan]
@@ -1507,7 +1503,6 @@ else
 	and	bl,7fh
 	mov	ah, bl
 	mov	al,[scanascii+bx]
-	mov	[BYTE NBKascii], al
 	or	al,al
 	jnz	@@ok
 	xor	ah,ah		; just a modifier key

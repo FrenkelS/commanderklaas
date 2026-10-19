@@ -758,9 +758,9 @@ void ClearKeys (void)
     keydown [i]=0;
 #else
 #if VERSION == VER_130
-	NBKscan=NBKascii=lastkey=0;
+	NBKscan=lastkey=0;
 #else
-  NBKscan=NBKascii=0;
+  NBKscan=0;
 #endif
   memset ((void*)keydown,0,sizeof(keydown));
 #endif

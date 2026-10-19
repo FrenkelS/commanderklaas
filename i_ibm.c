@@ -2,7 +2,6 @@
 
 
 volatile int NBKscan;
-int NBKascii;
 volatile char keydown[128];
 boolean passtobios;
 
@@ -106,7 +105,7 @@ int NoBiosKey(int parm)
 		// check key ready
 		if (NBKscan & 0x80)
 		{
-			NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
+			unsigned char NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
 			if (NBKascii == 0)
 			{
 				// just a modifier key
@@ -132,8 +131,7 @@ int NoBiosKey(int parm)
 				NBKscan &= 0x7f;
 				if (scanascii[NBKscan])
 				{
-					NBKascii = scanascii[NBKscan];
-					return (NBKscan << 8) | NBKascii;
+					return (NBKscan << 8) | scanascii[NBKscan];
 				}
 			}
 		}

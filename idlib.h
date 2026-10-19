@@ -201,14 +201,14 @@ void ShutdownKbd ();
 #else
 extern volatile char	keydown[128];
 extern volatile int	NBKscan;
-extern int	NBKascii,lastkey;
+extern int	lastkey;
 extern boolean passtobios;
 // NOTES:
 // - lastkey is actually a 1-byte variable, not a 2-byte int. This doesn't
 //   cause any big problems, since the lastkey variable is only used once in
 //   the C code. Writing to lastkey overwrites the low byte of NBKscan, but
 //   since the only place where lastkey is written to is in ClearKeys, where
-//   lastkey, NBKscan and NBKascii are all set to 0, this minor corruption
+//   lastkey and NBKscan are all set to 0, this minor corruption
 //   doesn't matter -- all bytes of all three variables get set to 0 anyway.
 // - lastkey only exists in version 1.3, passtobios only exists in version 1.31
 //   and above. It's okay to have extern declarations for variables that don't
