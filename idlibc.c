@@ -48,7 +48,9 @@ int MouseSensitivity;
 
 unsigned char key[8],keyB1,keyB2;
 
-void interrupt far (*oldint9)(void) = NULL;	// always present, but only used when OLDKEYBOARD is defined
+#ifdef OLDKEYBOARD
+void interrupt far (*oldint9)(void) = NULL;
+#endif
 
 char	*demoptr;
 enum demoenum indemo;
