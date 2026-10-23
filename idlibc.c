@@ -1712,15 +1712,44 @@ void FadeOut(void)
 //
 //====================================================
 
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-void RLEExpand(unsigned char far *source, unsigned char far *dest)
+static char far *normalizeFarPointer(char far *ptr)
 {
-	UNUSED(source);
-	UNUSED(dest);
-
-	Quit("Implement me: RLEExpand");
+	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	return MY_FP(linearAddress >> 4, linearAddress & 15);
 }
-#endif
+
+
+void RLEExpand(unsigned char far *src, unsigned char far *dst)
+{
+	long srcLen = (*(long far *)src) - 1;
+	src += 4;
+
+	while (srcLen > 0)
+	{
+		unsigned char al = *src++;
+		if (al >= 0x80)
+		{
+			int cx = al - 0x7F;
+			srcLen -= cx;
+			while (cx--)
+			{
+				*dst++ = *src++;
+			}
+		}
+		else
+		{
+			int cx = al + 3;
+			srcLen -= cx;
+			al = *src++;
+			while (cx--)
+			{
+				*dst++ = al;
+			}
+		}
+		src = normalizeFarPointer(src);
+		dst = normalizeFarPointer(dst);
+	}
+}
 
 
 /*
