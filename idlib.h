@@ -69,6 +69,7 @@ void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdarg.h>
 
 #include <conio.h>
 
@@ -489,4 +490,4 @@ void LoadGraphics (void);
 ============================================================================
 */
 
-void Quit (char *);
+void Quit (char *, ...);

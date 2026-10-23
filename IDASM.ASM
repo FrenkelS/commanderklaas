@@ -2619,8 +2619,7 @@ PROC	RLEExpand NEAR Source:DWORD,Destination:DWORD
 	sub	[SrcLen],DX	;subtract out # of chars
 	sbb	[SrcLen+2],0
 	jc	@@Done	;exit if we are done!
-	xor	DX,DX
-@@0:
+
 	push	DS
 	mov	DS,[RLESeg]	;point to RLE buffer
 	lodsb		; & get code byte

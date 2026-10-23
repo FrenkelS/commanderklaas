@@ -1211,7 +1211,7 @@ void HandleUserKeys(void)
 =====================
 */
 
-void Quit(char *error)
+void Quit(char *error, ...)
 {
 	union REGS regs;
 
@@ -1225,7 +1225,10 @@ void Quit(char *error)
 	}
 	else
 	{
-		puts(error);
+		va_list argptr;
+		va_start(argptr, error);
+		vprintf(error, argptr);
+		va_end(argptr);
 	}
 
 	if (KBDstarted)

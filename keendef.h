@@ -475,7 +475,7 @@ boolean DoFkeys(void);
 void GivePoints(Sint16 toadd);
 void ShowStatusScreen(void);
 void HandleUserKeys(void);
-void Quit(char *error);
+void Quit(char *error, ...);
 
 /*
 =============================================================================
