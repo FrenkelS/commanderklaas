@@ -912,72 +912,32 @@ void LoadFile(char *filename,char huge *buffer)
 ==============================================
 */
 
+static void _ffwrite(void huge* ptr, long size, FILE* fp)
+{
+	char huge* src = ptr;
+	char buffer[BUFFERSIZE];
+
+	while (size >= BUFFERSIZE)
+	{
+		_fmemcpy(&buffer[0], src, BUFFERSIZE);
+		src  += BUFFERSIZE;
+		size -= BUFFERSIZE;
+		fwrite(buffer, BUFFERSIZE, 1, fp);
+	}
+
+	if (size > 0)
+	{
+		_fmemcpy(&buffer[0], src, size);
+		fwrite(buffer, size, 1, fp);
+	}
+}
+
+
 void SaveFile(char *filename,char huge *buffer, long size)
 {
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-	UNUSED(filename);
-	UNUSED(buffer);
-	UNUSED(size);
-
-	Quit("Implement me: SaveFile");
-#else
- unsigned int handle,buf1,buf2,foff1,foff2;
-
- buf1=FP_OFF(buffer);
- buf2=FP_SEG(buffer);
-
-asm		mov	WORD PTR foff1,0  		// file offset = 0 (start)
-asm		mov	WORD PTR foff2,0
-
-asm		mov	dx,filename
-asm		mov	ax,3c00h		// CREATE w/handle (read only)
-asm		xor	cx,cx
-asm		int	21h
-asm		jc	out
-
-asm		mov	handle,ax
-asm		cmp	word ptr size+2,0	// larger than 1 segment?
-asm		je	L2
-
-L1:
-
-asm		push	ds
-asm		mov	bx,handle
-asm		mov	cx,8000h
-asm		mov	dx,buf1
-asm		mov	ax,buf2
-asm		mov	ds,ax
-asm		mov	ah,40h			// WRITE w/handle
-asm		int	21h
-asm		pop	ds
-
-asm		add	buf2,800h		// bump ptr up 1/2 segment
-asm		sub	WORD PTR size,8000h		// done yet?
-asm		sbb	WORD PTR size+2,0
-asm		cmp	WORD PTR size+2,0
-asm		ja	L1
-asm		cmp	WORD PTR size,8000h
-asm		jae	L1
-
-L2:
-
-asm		push	ds
-asm		mov	bx,handle
-asm		mov	cx,WORD PTR size
-asm		mov	dx,buf1
-asm		mov	ax,buf2
-asm		mov	ds,ax
-asm		mov	ah,40h			// WRITE w/handle
-asm		int	21h
-asm		pop	ds
-asm		jmp	out
-
-out:
-
-asm		mov	bx,handle		// CLOSE w/handle
-asm		mov	ah,3eh
-asm		int	21h
-#endif
+	FILE *fp = fopen(filename, "wb");
+	_ffwrite(buffer, size, fp);
+	fclose(fp);
 }
 
 //==========================================================================

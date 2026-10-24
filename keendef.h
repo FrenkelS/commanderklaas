@@ -308,9 +308,9 @@ typedef struct
 
 typedef struct
 {
-	boolean gotJoystick, gotVacuum, gotEverclear, gotPogo, gotBattery;
-	boolean keys[NUMKEYS];
-	boolean leveldone[NUMLEVELS];
+	Sint16 gotJoystick, gotVacuum, gotEverclear, gotPogo, gotBattery;
+	Sint16 keys[NUMKEYS];
+	Sint16 leveldone[NUMLEVELS];
 	Sint16 lives;
 	Sint16 ammo;
 	Sint32 score;
@@ -327,10 +327,10 @@ typedef struct
 typedef struct
 {
 	Sint32 scores[HIGHSCORE_NUMENTRIES];
-	boolean gotJoystick[HIGHSCORE_NUMENTRIES];
-	boolean gotBattery[HIGHSCORE_NUMENTRIES];
-	boolean gotEverclear[HIGHSCORE_NUMENTRIES];
-	boolean gotVacuum[HIGHSCORE_NUMENTRIES];
+	Sint16 gotJoystick[HIGHSCORE_NUMENTRIES];
+	Sint16 gotBattery[HIGHSCORE_NUMENTRIES];
+	Sint16 gotEverclear[HIGHSCORE_NUMENTRIES];
+	Sint16 gotVacuum[HIGHSCORE_NUMENTRIES];
 #if VERSION >= VER_100
 	Sint16 citiesSaved[HIGHSCORE_NUMENTRIES];
 	Sint16 _unused[HIGHSCORE_NUMENTRIES];
