@@ -709,7 +709,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	if (tilenum & 0x8000)
 	{
 		// masked
-		Quit("DrawTile masked");
+		Quit("Implement me: DrawTile masked");
 	}
 	else
 	{

@@ -2370,12 +2370,8 @@ Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint
 // always fills the entire width of the displayed screen area.
 void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 {
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
-	UNUSED(minY);
-	UNUSED(maxY);
-	UNUSED(dir);
-	Quit("Implement me: ScrollTextWindow");
-#else
+	unsigned char far *src;
+	unsigned char far *dst;
 	Uint16 blocksize;
 
 	blocksize = ((maxY-minY)*8) * SCREENWIDTH;
@@ -2386,23 +2382,13 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 		minY *= SCREENWIDTH*8;
 
-		asm	pushf;
-		asm	push	si;
-		asm	push	di;
-		asm	push	ds;
-		asm	mov	di, minY;
-		asm	mov	si, di;
-		asm	add	si, SCREENWIDTH*8;
-		asm	mov	cx, blocksize;
-		asm	mov	ax, screenseg;
-		asm	mov	es, ax;
-		asm	mov	ds, ax;
-		asm	cld;
-		asm	rep movsb;
-		asm	pop	ds;
-		asm	pop	di;
-		asm	pop	si;
-		asm	popf;
+		src = MY_FP(screenseg, minY + SCREENWIDTH * 8);
+		dst = MY_FP(screenseg, minY);
+		while (blocksize--)
+		{
+			volatile unsigned char al = *src++;
+			*dst++ = 0;
+		}
 		break;
 
 	case 1:	// move graphics up (scroll down)
@@ -2411,26 +2397,15 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-		asm	pushf;
-		asm	push	si;
-		asm	push	di;
-		asm	push	ds;
-		asm	mov	di, maxY;
-		asm	mov	si, di;
-		asm	sub	si, SCREENWIDTH*8;
-		asm	mov	cx, blocksize;
-		asm	mov	ax, screenseg;
-		asm	mov	es, ax;
-		asm	mov	ds, ax;
-		asm	std;
-		asm	rep movsb;
-		asm	pop	ds;
-		asm	pop	di;
-		asm	pop	si;
-		asm	popf;
+		src = MY_FP(screenseg, maxY - SCREENWIDTH * 8);
+		dst = MY_FP(screenseg, maxY);
+		while (blocksize--)
+		{
+			volatile unsigned char al = *src--;
+			*dst-- = 0;
+		}
 		break;
 	}
-#endif
 }
 
 
