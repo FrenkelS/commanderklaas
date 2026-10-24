@@ -1651,7 +1651,7 @@ SPKactive dw    0                   ;set non zero when started
 
 SoundData	dd	0
 
-soundmode	dw	1       ;0=nosound, 1=SPKR, 2= adlib...
+soundmode	dw	1       ;0=nosound, 1=SPKR
 OldInt8		dd	?	;StartupSPK saves here, Shutdown restores
 Intcount	db	?	;counter for extraints, call OldInt8 at 0
 

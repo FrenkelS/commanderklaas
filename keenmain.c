@@ -703,11 +703,11 @@ boolean DoFkeys(void)
 		ch = toupper(Get());
 		if (ch == 'N')
 		{
-			soundmode = 0;
+			soundmode = off;
 		}
 		else if (ch == 'Y')
 		{
-			soundmode = 1;
+			soundmode = spkr;
 		}
 		i++;
 		break;

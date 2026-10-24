@@ -105,7 +105,7 @@ extern unsigned int egasprites[5];	// spriteptr for each plane
 ============================================================================
 */
 
-typedef enum {off,spkr,adlib} soundtype;
+typedef enum {off,spkr} soundtype;
 
 typedef struct {unsigned start;
 		byte priority;

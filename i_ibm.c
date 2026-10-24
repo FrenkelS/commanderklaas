@@ -10,11 +10,16 @@ static void interrupt far (*oldint9)(void);
 
 soundtype soundmode;
 char huge *SoundData;
+static int far * volatile sndPtr; // Pointer to frequency of current sound
+static volatile unsigned char sndPriority; // current sound's priority
 
+static int far *pausesndPtr;
+static unsigned char pausepriority;
+static int pauseintcount;
 
 static void interrupt far (*oldint8)(void);
-static long timecount;
-static int intcount; // counter for extraints, call OldInt8 at 0
+static volatile long timecount; // fast timer tics since startup
+static volatile int intcount; // counter for extraints, call OldInt8 at 0
 
 
 //========
@@ -161,6 +166,45 @@ static void interrupt far UpdateSPKR(void)
 {
 	timecount++;
 
+	// play the speaker
+	if (sndPtr == NULL)
+	{
+		outp(0x61, inp(0x61) & 0xfc); // turn speaker off
+	}
+	else
+	{
+		int frequency = *sndPtr++;
+		if (frequency == 0)
+		{
+			// a zero frequency is no sound, but don't stop
+			outp(0x61, inp(0x61) & 0xfc); // turn speaker off
+		}
+		else if (frequency == -1)
+		{
+			// a -1 frequency is end of sound
+			sndPtr      = NULL;
+			sndPriority = 0;
+
+			outp(0x61, inp(0x61) & 0xfd); // turn speaker off
+		}
+		else
+		{
+			// play frequency
+			if (soundmode == off)
+			{
+				outp(0x61, inp(0x61) & 0xfc); // turn speaker off
+			}
+			else
+			{
+				outp(0x43, 0xb6); // write to channel 2 (speaker) timer
+				outp(0x42, (frequency >> 0) & 0xff);
+				outp(0x42, (frequency >> 8) & 0xff);
+
+				outp(0x61, inp(0x61) | 3); // turn speaker on to timer
+			}
+		}
+	}
+
 	// see if it is time for a BIOS int 8...
 	intcount--;
 	if (intcount == 0)
@@ -187,6 +231,11 @@ static void interrupt far UpdateSPKR(void)
 
 void StartupSound(void)
 {
+	sndPtr      = NULL;
+	sndPriority = 0;
+
+	outp(0x61, inp(0x61) & 0xfd); // turn speaker off
+
 	oldint8 = _dos_getvect(8);
 	intcount = 8;
 	_dos_setvect(8, UpdateSPKR);
@@ -198,6 +247,8 @@ void StartupSound(void)
 	outp(0x40, 0x20);
 
 	_enable();
+
+	soundmode = spkr;
 }
 
 
@@ -218,6 +269,8 @@ void ShutdownSound(void)
 	_enable();
 
 	_dos_setvect(8, oldint8);
+
+	outp(0x61, inp(0x61) & 0xfd); // turn speaker off
 }
 
 
@@ -232,11 +285,23 @@ void ShutdownSound(void)
 //
 //===========
 
+#define snd_start    0
+#define snd_priority 2
+
 void PlaySound(int sound)
 {
-	UNUSED(sound);
+	unsigned char prio = (unsigned char)SoundData[(sound << 4) + snd_priority];
+	if (prio >= sndPriority)
+	{
+		char far *ptr = &SoundData[*(unsigned int far*)&SoundData[(sound << 4) + snd_start]];
+		sndPriority   = prio;
 
-	// TODO Implement PlaySound
+		_disable();
+
+		sndPtr = (int far*)ptr;
+
+		_enable();
+	}
 }
 
 
@@ -248,7 +313,19 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
-	// TODO Implement PauseSound
+	// save off the current values
+	pausesndPtr   = (int far*)sndPtr;
+	pausepriority = sndPriority;
+	pauseintcount = intcount;
+
+	_disable();
+
+	sndPtr      = NULL;
+	sndPriority = 0;
+
+	outp(0x61, inp(0x61) & 0xfd); // turn speaker off
+
+	_enable();
 }
 
 
@@ -260,7 +337,14 @@ void PauseSound(void)
 
 void ContinueSound(void)
 {
-	// TODO Implement ContinueSound
+	// restore the old values
+	_disable();
+
+	sndPtr      = pausesndPtr;
+	sndPriority = pausepriority;
+	intcount    = pauseintcount;
+
+	_enable();
 }
 
 
@@ -273,5 +357,8 @@ void ContinueSound(void)
 
 void WaitEndSound(void)
 {
-	// TODO Implement WaitEndSound
+	while (sndPtr != NULL)
+	{
+		// wait until the timer interrupt sets sndPtr to NULL
+	}
 }
