@@ -480,7 +480,7 @@ static void AskQuit(void)
 	{
 		ExpWin(12, 1);
 		Print("Quit (Y/N)?");
-		ch = toupper(Get());
+		ch = toupper(Get() & 0xFF);
 		if (ch == 'Y')
 		{
 			Quit("");
@@ -491,7 +491,7 @@ static void AskQuit(void)
 		ExpWin(20, 2);
 		Print("Quit to (D)os or\n");
 		Print("(T)itle:");
-		ch = toupper(Get());
+		ch = toupper(Get() & 0xFF);
 		if (ch == 'D')
 		{
 			Quit("");
@@ -700,7 +700,7 @@ boolean DoFkeys(void)
 		ClearKeys();
 		ExpWin(13, 1);
 		Print("Sound (Y/N)?");
-		ch = toupper(Get());
+		ch = toupper(Get() & 0xFF);
 		if (ch == 'N')
 		{
 			soundmode = off;
