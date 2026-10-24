@@ -574,7 +574,7 @@ void VidRefresh(void)
 
 	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
 		
-	animtable = animtabletable[(getTimecountAsUint16() >> cyclespeed) & 3];
+	animtable = animtabletable[((getTimecountAsUint16() >> cyclespeed) & 6) >> 1];
 
 //
 // refresh background tiles
