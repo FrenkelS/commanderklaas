@@ -1292,11 +1292,12 @@ void Quit(char *error, ...)
 #define MAINARGS Sint16 argc, char **argv
 #endif
 
+cardtype videocard;
+
 int main(MAINARGS)
 {
 	Sint16 i;
 	Sint16 joyX, joyY;
-	cardtype videocard;
 
 #if VERSION == VER_132
 	{

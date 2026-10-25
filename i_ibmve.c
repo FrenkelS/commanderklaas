@@ -115,6 +115,7 @@ void LoadGraphics(void)
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
 	union REGS regs;
+	struct SREGS sregs;
 	volatile char far *ptr;
 	unsigned char far *src;
 	unsigned char far *dst;
@@ -161,6 +162,12 @@ void LoadGraphics(void)
 	// start graphics mode:
 	regs.x.ax = 0xD;
 	int86(0x10, &regs, &regs);
+
+	// set default colors
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
@@ -831,6 +838,10 @@ cardtype VideoID(void)
 // Fade EGA screen in
 //
 ////////////////////////////////////////////////////////////////////
+
+extern cardtype videocard;
+
+
 const char colors[4][17]=
 {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
  {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
@@ -838,28 +849,80 @@ const char colors[4][17]=
  {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
 
 
+static const char palette[3 * 16]=
+{0x00, 0x00, 0x00,
+ 0x00, 0x00, 0x2a,
+ 0x00, 0x2a, 0x00,
+ 0x00, 0x2a, 0x2a,
+ 0x2a, 0x00, 0x00,
+ 0x2a, 0x00, 0x2a,
+ 0x2a, 0x15, 0x00,
+ 0x2a, 0x2a, 0x2a,
+ 0x15, 0x15, 0x15,
+ 0x15, 0x15, 0x3f,
+ 0x15, 0x3f, 0x15,
+ 0x15, 0x3f, 0x3f,
+ 0x3f, 0x15, 0x15,
+ 0x3f, 0x15, 0x3f,
+ 0x3f, 0x3f, 0x15,
+ 0x3f, 0x3f, 0x3f};
+
+
 void FadeIn(void)
 {
-	union REGS regs;
-	struct SREGS sregs;
+	if (videocard == VGAcard)
+	{
+		int i, k;
 
-	WaitVBL(1);
-	sregs.es  = FP_SEG(&colors[0]);
-	regs.x.dx = FP_OFF(&colors[0]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+		for (k = 0; k < 24 * 3; k += 3)
+		{
+			WaitVBL(1);
 
-	WaitVBL(8);
-	sregs.es  = FP_SEG(&colors[1]);
-	regs.x.dx = FP_OFF(&colors[1]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+			outp(0x3c8, 0);
+			for (i = 0; i < 3 * 8; i++)
+			{
+				int c = k;
+				if (c > palette[i])
+					c = palette[i];
+				outp(0x3c9, c);
+			}
 
-	WaitVBL(8);
-	sregs.es  = FP_SEG(&colors[3]);
-	regs.x.dx = FP_OFF(&colors[3]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+			outp(0x3c8, 0x18);
+			for (i = 3 * 8; i < 3 * 16; i++)
+			{
+				int c = k;
+				if (c > palette[i])
+					c = palette[i];
+				outp(0x3c9, c);
+			}
+		}
+	}
+	else
+	{
+		union REGS regs;
+		struct SREGS sregs;
+
+		WaitVBL(1);
+
+		sregs.es  = FP_SEG(&colors[0]);
+		regs.x.dx = FP_OFF(&colors[0]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		WaitVBL(8);
+
+		sregs.es  = FP_SEG(&colors[1]);
+		regs.x.dx = FP_OFF(&colors[1]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		WaitVBL(8);
+
+		sregs.es  = FP_SEG(&colors[3]);
+		regs.x.dx = FP_OFF(&colors[3]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+	}
 }
 
 
@@ -870,30 +933,64 @@ void FadeIn(void)
 ////////////////////////////////////////////////////////////////////
 void FadeOut(void)
 {
-	union REGS regs;
-	struct SREGS sregs;
-
 	WaitVBL(1);
-	sregs.es  = FP_SEG(&colors[3]);
-	regs.x.dx = FP_OFF(&colors[3]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
 
-	WaitVBL(8);
-	sregs.es  = FP_SEG(&colors[2]);
-	regs.x.dx = FP_OFF(&colors[2]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+	if (videocard == VGAcard)
+	{
+		int i, k;
 
-	WaitVBL(8);
-	sregs.es  = FP_SEG(&colors[1]);
-	regs.x.dx = FP_OFF(&colors[1]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+		for (k = 0; k < 32 * 3; k += 3)
+		{
+			WaitVBL(1);
 
-	WaitVBL(8);
-	sregs.es  = FP_SEG(&colors[0]);
-	regs.x.dx = FP_OFF(&colors[0]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+			outp(0x3c8, 0);
+			for (i = 0; i < 3 * 8; i++)
+			{
+				int c = palette[i] - k;
+				if (c < 0)
+					c = 0;
+				outp(0x3c9, c);
+			}
+
+			outp(0x3c8, 0x18);
+			for (i = 3 * 8; i < 3 * 16; i++)
+			{
+				int c = palette[i] - k;
+				if (c < 0)
+					c = 0;
+				outp(0x3c9, c);
+			}
+		}
+	}
+	else
+	{
+		union REGS regs;
+		struct SREGS sregs;
+
+		sregs.es  = FP_SEG(&colors[3]);
+		regs.x.dx = FP_OFF(&colors[3]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		WaitVBL(8);
+
+		sregs.es  = FP_SEG(&colors[2]);
+		regs.x.dx = FP_OFF(&colors[2]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		WaitVBL(8);
+
+		sregs.es  = FP_SEG(&colors[1]);
+		regs.x.dx = FP_OFF(&colors[1]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		WaitVBL(8);
+
+		sregs.es  = FP_SEG(&colors[0]);
+		regs.x.dx = FP_OFF(&colors[0]);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+	}
 }
