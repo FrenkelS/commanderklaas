@@ -27,58 +27,20 @@
 #include <stdarg.h>
 
 #include <dos.h>
-#if defined __TURBOC__ && __TURBOC__ < 0x0297
-#define _disable disable
-#define _enable  enable
-
-#define _chain_intr(func) func()
-
-#define _dos_getvect getvect
-#define _dos_setvect setvect
-
-#define outpw outport
-
-#define _dos_freemem freemem
-int _dos_allocmem(unsigned int size, unsigned int* seg);
-#endif
-
-
-#if defined __WATCOMC__
-void harderr(int (*handler)());
-void hardresume (int __axret);
-#endif
-
-
-#if defined __IA16_SYS_MSDOS
-void harderr(int (*handler)());
-void hardresume (int __axret);
-
-#define _chain_intr(func) func()
-
-#define far  __far
-#define huge __far
-
-#define interrupt __interrupt
-
-#define O_BINARY 0
-#endif
-
-
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <io.h>
-
 #include <string.h>
-#if defined __TURBOC__ && __TURBOC__ < 0x0297
-void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
-#endif
-
 #include <ctype.h>
 #include <stdio.h>
 #include <stdarg.h>
 
 #include <conio.h>
+
+
+#include "compiler.h"
+
 
 #ifndef __jm__
 typedef enum {false,true} boolean;
