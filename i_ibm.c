@@ -447,6 +447,123 @@ int GetJoystickButtons(void)
 /*
 =====================
 =
+= ErrorHandler
+=
+=====================
+*/
+
+#if VERSION >= VER_100
+Sint16 ErrorHandler(void)
+{
+	enum {IGNORE=0, RETRY, ABORT};
+
+	char scan;
+	Sint16 videomode;
+	Sint32 orgx, orgy;
+	Uint8 palette[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3};
+	union REGS regs;
+	struct SREGS sregs;
+
+	orgx = originx;
+	orgy = originy;
+	TILE_ALIGN(originx);
+	TILE_ALIGN(originy);
+
+	// get video mode:
+	regs.h.ah = 0x0F;
+	int86(0x10, &regs, &regs);
+	videomode = regs.h.al;
+
+	if (videomode == 0xD)	// 320x200 (16 colors) graphics mode
+	{
+		RF_Refresh();
+		DrawWindow(4, 0, 43, 5);
+		Print("DISK ERROR!  I am having some problems\n");
+		Print("accessing the disk drive. Put the disk\n");
+		Print("back in (if it's out) and press a key\n");
+		Print("to retry, or ESC to abort:");
+
+		// apply palette (in case screen was faded out):
+		sregs.es  = FP_SEG(&palette);
+		regs.x.dx = FP_OFF(&palette);
+		regs.x.ax = 0x1002;
+		int86x(0x10, &regs, &regs, &sregs);
+
+		scan = GetChar();
+
+		originx = orgx;
+		originy = orgy;
+		RF_Refresh();
+	}
+	else	// assuming we're in text mode
+	{
+#if VERSION <= VER_100
+		printf("DISK ERROR!  I am having some problems\n");
+		printf("accessing the disk drive. Please reset\n");
+		printf("your computer, because things might not\n");
+		printf("work correctly now.");
+		
+		_dos_setvect(0x24, olderror);
+		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
+		// restored when this code aborts, leaving the system in a bad state.
+#else
+		printf("DISK ERROR!  I am having some problems\n");
+		printf("accessing the disk drive.\n");
+
+		// shut down subsystems for a clean abort:
+		if (KBDstarted)
+		{
+			ShutdownKbd();
+		}
+		if (SNDstarted)
+		{
+			ShutdownSound();
+		}
+#endif
+
+		hardresume(ABORT);
+	}
+
+	if (scan != CHAR_ESCAPE)	// didn't hit Escape?
+	{
+		hardresume(RETRY);
+	}
+	else
+	{
+		// change to text mode (and clear screen):
+		regs.x.ax = 3;
+		int86(0x10, &regs, &regs);
+
+#if VERSION <= VER_100
+		printf("Please reset your computer. Programs will not load correctly now.\n");
+		
+		_dos_setvect(0x24, olderror);
+		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
+		// restored when this code aborts, leaving the system in a bad state.
+#else
+		printf("Aborting.\n");
+
+		// shut down subsystems for a clean abort:
+		if (KBDstarted)
+		{
+			ShutdownKbd();
+		}
+		if (SNDstarted)
+		{
+			ShutdownSound();
+		}
+#endif
+
+		hardresume(ABORT);
+	}
+	return RETRY;
+}
+#endif
+
+
+/*
+=====================
+=
 = Quit
 =
 =====================
