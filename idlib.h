@@ -292,7 +292,7 @@ void WaitVBL (int num);			// waits for no sync, then sync
 
 cardtype VideoID (void);		// returns the display adapter installed
 
-extern char colors[4][17];
+extern const char colors[4][17];
 void FadeOut (void);			// EGA 16 color palette fade
 void FadeIn (void);
 

@@ -824,3 +824,76 @@ cardtype VideoID(void)
 
 	return NOcard;
 }
+
+
+////////////////////////////////////////////////////////////////////
+//
+// Fade EGA screen in
+//
+////////////////////////////////////////////////////////////////////
+const char colors[4][17]=
+{{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
+ {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
+ {0,0,0,0,0,0,0,0,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3},
+ {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
+
+
+void FadeIn(void)
+{
+	union REGS regs;
+	struct SREGS sregs;
+
+	WaitVBL(1);
+	sregs.es  = FP_SEG(&colors[0]);
+	regs.x.dx = FP_OFF(&colors[0]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+
+	WaitVBL(8);
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+
+	WaitVBL(8);
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+}
+
+
+////////////////////////////////////////////////////////////////////
+//
+// Fade EGA screen out
+//
+////////////////////////////////////////////////////////////////////
+void FadeOut(void)
+{
+	union REGS regs;
+	struct SREGS sregs;
+
+	WaitVBL(1);
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+
+	WaitVBL(8);
+	sregs.es  = FP_SEG(&colors[2]);
+	regs.x.dx = FP_OFF(&colors[2]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+
+	WaitVBL(8);
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+
+	WaitVBL(8);
+	sregs.es  = FP_SEG(&colors[0]);
+	regs.x.dx = FP_OFF(&colors[0]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+}
