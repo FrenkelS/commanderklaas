@@ -42,18 +42,17 @@ inputtype playermode[3];
 volatile boolean		keydown[128];
 #endif
 
-int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]/*, buttonflip*/;
+static int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
 
-int MouseSensitivity;
+static int MouseSensitivity;
 
-unsigned char key[8],keyB1,keyB2;
+unsigned char key[8];
+static unsigned char keyB1,keyB2;
 
 #ifdef OLDKEYBOARD
 void interrupt far (*oldint9)(void) = NULL;
 #endif
 
-char	*demoptr;
-enum demoenum indemo;
 
 ////////////////////
 //
@@ -689,43 +688,14 @@ static ControlStruct ControlJoystick (int joynum)
 ControlStruct ControlPlayer (int player)
 {
  ControlStruct ret;
- int val;
 
- if (indemo == notdemo || indemo == recording)
- {
    switch (playermode[player])
    {
      case keyboard : ret = ControlKBD (); break;
      case mouse    : ret = ControlMouse (); break;
      case joystick1: ret = ControlJoystick(1); break;
      case joystick2: ret = ControlJoystick(2); break;
-     case demo: break;
    }
-
-   //
-   // recording a demo?
-   //
-   if (indemo == recording)
-   {
-     val = (ret.dir << 2) | (ret.button2 << 1) | ret.button1;
-     *demoptr++=val;
-   }
-
-
- }
-
- else
-
- //
- // get the command from the demo buffer
- //
- {
-   val = *demoptr++;
-
-   ret.button1 = val & 1;
-   ret.button2 = (val & 2) >> 1;
-   ret.dir = (dirtype) ( (val & (4+8+16+32) ) >> 2);
- }
 
  return (ret);
 }

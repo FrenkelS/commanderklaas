@@ -173,18 +173,11 @@ typedef enum {north,northeast,east,southeast,south,southwest,west,
 typedef struct {dirtype dir;
 		boolean button1,button2;} ControlStruct;
 
-typedef enum {keyboard,mouse,joystick1,joystick2,demo} inputtype;
+typedef enum {keyboard,mouse,joystick1,joystick2} inputtype;
 
-enum demoenum {notdemo,demoplay,recording};
-extern enum demoenum indemo;
+extern inputtype playermode[3];	// 1&2 are used, 0 is just space
 
-extern inputtype playermode[3];
-extern int JoyXlow[3],
-			JoyXhigh[3],
-			JoyYlow [3],
-			JoyYhigh [3];	// 1&2 are used, 0 is just space
-
-extern unsigned char		key[8], keyB1, keyB2;	// scan codes for key control
+extern unsigned char		key[8];	// scan codes for key control
 
 
 void ReadJoystick (int joynum,int *xcount,int *ycount);
@@ -417,7 +410,6 @@ void RF_ForceRefresh(void);
 void VidInitDraw(void);
 void VidRefresh(void);
 
-extern int MouseSensitivity;
 
 /*
 ============================================================================
