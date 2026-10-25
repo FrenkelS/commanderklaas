@@ -811,7 +811,25 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 cardtype VideoID(void)
 {
-	// TODO Implement VideoID
-	return EGAcard;
+	union REGS regs;
+	regs.w.ax = 0x1200;
+	regs.h.bl = 0x32;
+	int86(0x10, &regs, &regs);
+
+	if (regs.h.al == 0x12)
+	{
+		regs.w.ax = 0x1a00;
+		regs.h.bl = 0;
+		int86(0x10, &regs, &regs);
+		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
+	}
+
+	regs.h.ah = 0x12;
+	regs.h.bl = 0x10;
+	int86(0x10, &regs, &regs);
+	if (regs.h.bl & 3)
+		return EGAcard;
+
+	return NOcard;
 }
 #endif
