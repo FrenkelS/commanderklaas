@@ -64,7 +64,7 @@ static LevelDef far *levelheader;	// also used as 'bigbuffer' for loading and sa
 void far *picbuf;
 #endif
 
-#define bigbuffer ((Uint8 far *)levelheader)
+#define bigbuffer ((uint8_t far *)levelheader)
 
 #if VERSION <= VER_120
 Sint16 levelnum;	// for /LEVEL parameter (loaded from TEDLEVEL.CK?)
@@ -1350,7 +1350,7 @@ int main(MAINARGS)
 
 	levelheader = (LevelDef far *)paralloc(BIGBUFFERSIZE);
 #if VERSION <= VER_100
-	picbuf = (Uint8 far *)paralloc(0x8000);
+	picbuf = (uint8_t far *)paralloc(0x8000);
 #endif
 	screencenterx = SCREENWIDTH/2-1;
 	cyclespeed = 7;	// this value is never actually used (see MenuLoop and WorldMap)
