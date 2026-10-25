@@ -442,3 +442,79 @@ int GetJoystickButtons(void)
 {
 	return inp(0x201);
 }
+
+
+/*
+=====================
+=
+= Quit
+=
+=====================
+*/
+
+void Quit(char *error, ...)
+{
+	union REGS regs;
+
+	// change to text mode (and clear the screen):
+	regs.x.ax = 3;
+	int86(0x10, &regs, &regs);
+
+	if (!*error)
+	{
+		SaveCtrls();
+	}
+	else
+	{
+		va_list argptr;
+		va_start(argptr, error);
+		vprintf(error, argptr);
+		va_end(argptr);
+	}
+
+	if (KBDstarted)
+	{
+		ShutdownKbd();
+	}
+	if (SNDstarted)
+	{
+		ShutdownSound();
+	}
+
+#if VERSION >= VER_134
+	if (!*error)
+	{
+		clrscr();
+		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
+
+		regs.h.ah = 2;
+		regs.h.bh = 0;
+		regs.h.dl = 1;
+		regs.h.dh = 20;
+		int86(0x10, &regs, &regs);
+
+		exit(0);
+	}
+	// BUG: version 1.34 doesn't actually exit to DOS here when an error message
+	// was passed to the Quit function. That's NOT how this was supposed to work.
+#else
+#if VERSION < VER_100
+	if (!levelnum)
+#elif VERSION <= VER_120
+	if (!*error && !levelnum)
+#else
+	if (!*error)
+#endif
+	{
+		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
+	}
+
+	regs.h.ah = 2;
+	regs.h.bh = 0;
+	regs.h.dl = 1;
+	regs.h.dh = 23;
+	int86(0x10, &regs, &regs);
+
+	exit(0);
+#endif
+}
