@@ -46,7 +46,7 @@ static void TankStand(void);
 static void TankFire(void);
 static void TankContact(objtype *ob, objtype *hit);
 static void CannonThink(pobjtype *pob);
-static void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction);
+static void SpawnIceball(int32_t x, int32_t y, Sint16 direction);
 static void IcechunkThink(void);
 static void IceballThink(void);
 static void IceballContact(objtype *ob, objtype *hit);
@@ -1137,7 +1137,7 @@ static void CannonThink(pobjtype *pob)
 =====================
 */
 
-static void SpawnIceball(Sint32 x, Sint32 y, Sint16 direction)
+static void SpawnIceball(int32_t x, int32_t y, Sint16 direction)
 {
 	objtype *ob;
 
@@ -1413,7 +1413,7 @@ static void BlockFall(pobjtype *pob)
 
 static void ShowMessage(void)
 {
-	Sint32 oldtime;
+	int32_t oldtime;
 
 	oldtime = getTimecount();
 #if VERSION < VER_100

@@ -1485,7 +1485,7 @@ void KeenFrozen(void)
 
 void ShowMessage(void)
 {
-	Sint32 oldtime;
+	int32_t oldtime;
 
 	oldtime = getTimecount();
 	CenterWindow(22, 13);
@@ -1574,7 +1574,7 @@ void TheEarthExplodes(void)
 	};
 
 	Sint16 tx, ty, i, n, frame, stage;
-	Sint32 earthX, earthY, shotX, shotY, delta;
+	int32_t earthX, earthY, shotX, shotY, delta;
 
 	ReadLevel(ENDINGMAP);	// space level
 	originx = originy = 0;
@@ -1637,7 +1637,7 @@ void TheEarthExplodes(void)
 		}
 		if (n >= 20)
 		{
-			delta = PIXEL_TO_GLOBAL((Sint32)(n-20) << 3);
+			delta = PIXEL_TO_GLOBAL((int32_t)(n-20) << 3);
 			RF_PlaceSprite(earthX-delta, earthY-delta, (n/2) % 4 + EARTHCHUNK1SPR);
 			RF_PlaceSprite(earthX+delta+TILEGLOBAL, earthY-delta, (n/2) % 4 + EARTHCHUNK1SPR);
 			RF_PlaceSprite(earthX-delta, earthY+delta+TILEGLOBAL, (n/2) % 4 + EARTHCHUNK1SPR);
@@ -1652,7 +1652,7 @@ void TheEarthExplodes(void)
 				frame = explFrames[stage];
 				if (frame != -1)
 				{
-					RF_PlaceSprite(TILE_TO_GLOBAL((Sint32)(explX[i])+47*2)/2, TILE_TO_GLOBAL((Sint32)(explY[i])+22*2)/2, frame + FIREARTH1SPR);
+					RF_PlaceSprite(TILE_TO_GLOBAL((int32_t)(explX[i])+47*2)/2, TILE_TO_GLOBAL((int32_t)(explY[i])+22*2)/2, frame + FIREARTH1SPR);
 				}
 			}
 		}
@@ -1688,7 +1688,7 @@ void EraseWin(void)
 void DoFinale(void)
 {
 	Sint16 i;
-	Sint32 lameX, lameY, shipX, shipY;
+	int32_t lameX, lameY, shipX, shipY;
 
 	ReadLevel(ENDINGMAP);	// space level
 

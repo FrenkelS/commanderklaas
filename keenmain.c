@@ -46,9 +46,9 @@ Uint32 lasttimecount;
 void (*uservect)(void);
 
 Sint16 ox, oy;	// tile origin
-Sint32 originx, originy;	// origin in global units
-Sint32 monxmax, monymax, originxmin, originymin;
-Sint32 playerxmax, playerymax, originxmax, originymax;
+int32_t originx, originy;	// origin in global units
+int32_t monxmax, monymax, originxmin, originymin;
+int32_t playerxmax, playerymax, originxmax, originymax;
 Uint16 EGApage;
 Sint16 cyclespeed;
 
@@ -71,7 +71,7 @@ Sint16 levelnum;	// for /LEVEL parameter (loaded from TEDLEVEL.CK?)
 #endif
 
 Sint16 LevelNumber;
-Sint32 lastextra;
+int32_t lastextra;
 Sint16 lastdir;
 exittype LevelDone;
 
@@ -169,7 +169,7 @@ void RF_Refresh(void)
 =====================
 */
 
-boolean RF_PlaceSprite(Sint32 x, Sint32 y, Sint16 shapenum)
+boolean RF_PlaceSprite(int32_t x, int32_t y, Sint16 shapenum)
 {
 	Sint16 tx, ty;
 	Sint16 tx_min, tx_max, ty_min, ty_max, px, py, num, tilenum, tiletype;
@@ -292,7 +292,7 @@ boolean RF_PlaceSprite(Sint32 x, Sint32 y, Sint16 shapenum)
 =====================
 */
 
-boolean RF_PlaceTile(Sint32 x, Sint32 y, Sint16 tilenum)
+boolean RF_PlaceTile(int32_t x, int32_t y, Sint16 tilenum)
 {
 	Sint16 tx, ty;
 	Sint16 tx_min, tx_max, ty_min, ty_max, px, py;
@@ -390,7 +390,7 @@ void ReadLevel(Sint16 number)
 	void far *buffPtr;
 	Sint16 i, handle;
 #if BIGBUFFERSIZE > 0x10000
-	Sint32 size;
+	int32_t size;
 #else
 	Sint16 size;	// BUG: causes problems with level files larger than 32k
 #endif
@@ -583,7 +583,7 @@ void DrawPicFile(char *filename)
 
 boolean DoFkeys(void)
 {
-	Sint32 oldtime;
+	int32_t oldtime;
 #if VERSION <= VER_120
 	Sint16 key = bioskey(1) / 0x100;
 #endif
@@ -742,7 +742,7 @@ void GivePoints(Sint16 toadd)
 
 static void DoCheat(void)
 {
-	Sint32 oldtime;
+	int32_t oldtime;
 	Sint16 i;
 
 	oldtime = getTimecount();
@@ -794,7 +794,7 @@ void ShowStatusScreen(void)
 {
 	Sint16 i, y;
 	Sint16 x;
-	Sint32 oldtime;
+	int32_t oldtime;
 
 	oldtime = getTimecount();
 	ClearKeys();

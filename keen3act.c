@@ -906,7 +906,7 @@ void YouthContact(objtype *ob, objtype *hit)
 void WomanWalk(void)
 {
 	Sint16 block;
-	Sint32 oldy;
+	int32_t oldy;
 
 	if (obon.xspeed > 0)
 	{
@@ -1005,7 +1005,7 @@ void WomanShoot(void)
 =====================
 */
 
-void SpawnWomanShot(Sint32 x, Sint32 y, Sint16 xspeed)
+void SpawnWomanShot(int32_t x, int32_t y, Sint16 xspeed)
 {
 	objtype *ob;
 
@@ -1324,7 +1324,7 @@ void MeepWaveThink(void)
 
 void NinjaStand(void)
 {
-	Sint32 ydiff;
+	int32_t ydiff;
 
 	if (obon.x < objlist[0].x)
 	{

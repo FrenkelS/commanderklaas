@@ -125,16 +125,16 @@ Sint16 textVisibleLines;
 Sint16 textWindowMaxY;
 
 #if (EPISODE == 3)
-Sint32 messiexmove, messieymove;
+int32_t messiexmove, messieymove;
 #endif
 
-Sint32 worldkeenx, worldkeeny;
+int32_t worldkeenx, worldkeeny;
 
 #if (EPISODE == 3)
-Sint32 messiex, messiey, messiedummy;
+int32_t messiex, messiey, messiedummy;
 #endif
 
-Sint32 worldCamX, worldCamY;
+int32_t worldCamX, worldCamY;
 char huge *storytxtPtr;
 
 #if (EPISODE == 3)
@@ -160,7 +160,7 @@ Sint16 messiestate;
 
 #endif
 
-Sint32 oldx, oldy;
+int32_t oldx, oldy;
 boolean canSave;
 highscoretype highscores;
 
@@ -954,8 +954,8 @@ void DoFinale(void)
 	} vector;
 
 	Sint16 i;
-	Sint32 shipx, shipy;
-	Sint32 oldx, oldy;
+	int32_t shipx, shipy;
+	int32_t oldx, oldy;
 	vector shipspeeds1[15] =	// leaving Mars
 	{
 		{0, -3},
@@ -1670,7 +1670,7 @@ void ShowLives(void)
 =====================
 */
 
-void GetPlayerPosition(Sint32 *xglobal, Sint32 *yglobal)
+void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal)
 {
 	Sint16 x, y, info;
 

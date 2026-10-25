@@ -60,7 +60,6 @@
 typedef unsigned int Uint16;
 typedef signed int Sint16;
 typedef unsigned long Uint32;
-typedef signed long Sint32;
 //Note: only the game code (KEEN*.C) uses these!
 
 
@@ -79,7 +78,7 @@ VERIFY_SIZE( int8_t, 1);
 VERIFY_SIZE(Uint16, 2);
 VERIFY_SIZE(Sint16, 2);
 VERIFY_SIZE(Uint32, 4);
-VERIFY_SIZE(Sint32, 4);
+VERIFY_SIZE(int32_t, 4);
 
 // size checks for IDLIB.H structures:
 VERIFY_SIZE(spritetype, 0x20);
@@ -107,10 +106,10 @@ VERIFY_SIZE(grheadtype, 0x30);
 #define TILEGLOBAL	(1l << G_T_SHIFT)
 #define PIXGLOBAL 	(1l << G_P_SHIFT)
 
-#define TILE_TO_GLOBAL(n)	((Sint32)(n) << G_T_SHIFT)
-#define GLOBAL_TO_TILE(n)	((Sint32)(n) >> G_T_SHIFT)
-#define PIXEL_TO_GLOBAL(n)	((Sint32)(n) << G_P_SHIFT)
-#define GLOBAL_TO_PIXEL(n)	((Sint32)(n) >> G_P_SHIFT)
+#define TILE_TO_GLOBAL(n)	((int32_t)(n) << G_T_SHIFT)
+#define GLOBAL_TO_TILE(n)	((int32_t)(n) >> G_T_SHIFT)
+#define PIXEL_TO_GLOBAL(n)	((int32_t)(n) << G_P_SHIFT)
+#define GLOBAL_TO_PIXEL(n)	((int32_t)(n) >> G_P_SHIFT)
 
 #if VERSION <= VER_131
 #define TILE_ALIGN(x) x = x & ~(TILEGLOBAL-1)
@@ -221,8 +220,8 @@ typedef struct objstruct
 {
 	classtype obclass;
 	boolean active;
-	Sint32 x, y;
-	Sint32 left, top, right, bottom;
+	int32_t x, y;
+	int32_t left, top, right, bottom;
 	Sint16 xmove, ymove;
 	Sint16 xspeed, yspeed;
 	Sint16 health;
@@ -262,7 +261,7 @@ typedef enum
 
 typedef struct pobjstruct
 {
-	Sint32 x, y;
+	int32_t x, y;
 	pobjclass type;
 	Sint16 temp1, temp2, temp3, temp4, temp5, temp6,
 		temp7, temp8, temp9, temp10, temp11, temp12;
@@ -297,7 +296,7 @@ typedef struct
 
 typedef struct
 {
-	Sint32 x, y;
+	int32_t x, y;
 	Sint16 tag;
 } warptype;
 
@@ -310,9 +309,9 @@ typedef struct
 	Sint16 leveldone[NUMLEVELS];
 	Sint16 lives;
 	Sint16 ammo;
-	Sint32 score;
-	Sint32 worldx, worldy;
-	Sint32 worldoriginx, worldoriginy;
+	int32_t score;
+	int32_t worldx, worldy;
+	int32_t worldoriginx, worldoriginy;
 	Sint16 citySaved[NUMCITIES];
 #if VERSION >= VER_100
 	Sint16 _unused;
@@ -323,7 +322,7 @@ typedef struct
 #define HIGHSCORE_NAMELENGTH 12
 typedef struct
 {
-	Sint32 scores[HIGHSCORE_NUMENTRIES];
+	int32_t scores[HIGHSCORE_NUMENTRIES];
 	Sint16 gotJoystick[HIGHSCORE_NUMENTRIES];
 	Sint16 gotBattery[HIGHSCORE_NUMENTRIES];
 	Sint16 gotEverclear[HIGHSCORE_NUMENTRIES];
@@ -392,16 +391,16 @@ extern int nexttile[], intile[],
 */
 
 extern Uint32 lasttimecount;
-extern Sint32 monxmax, monymax, originxmin, originymin;
-extern Sint32 playerxmax, playerymax, originxmax, originymax;
+extern int32_t monxmax, monymax, originxmin, originymin;
+extern int32_t playerxmax, playerymax, originxmax, originymax;
 extern Sint16 ox, oy;	// tile origin
-extern Sint32 originx, originy;	// origin in global units
+extern int32_t originx, originy;	// origin in global units
 extern Uint16 tilesshown;
 
 extern gametype gamestate;
 
 extern boolean cheatmode;
-extern Sint32 lastextra;
+extern int32_t lastextra;
 extern boolean resetgame;
 extern exittype LevelDone;
 extern Sint16 cyclespeed;
@@ -426,13 +425,13 @@ extern char huge *storytxtPtr;
 extern char huge *endtextPtr;
 extern char huge *previewsPtr;
 
-extern Sint32 worldkeenx, worldkeeny, worldCamX, worldCamY, oldx, oldy;
+extern int32_t worldkeenx, worldkeeny, worldCamX, worldCamY, oldx, oldy;
 
 #if (EPISODE == 3)
 extern warptype warps[];
 #endif
 #if (EPISODE == 3)
-extern Sint32 messiexmove, messieymove, messiex, messiey;
+extern int32_t messiexmove, messieymove, messiex, messiey;
 extern Sint16 messiecount, messieshape, messiecooldown;
 extern Sint16 messieoldtilex, messieoldtiley, messiestate;
 #endif
@@ -459,8 +458,8 @@ extern highscoretype highscores;
 
 void RF_Clear(void);
 void RF_Refresh(void);
-boolean RF_PlaceSprite(Sint32 x, Sint32 y, Sint16 shapenum);
-boolean RF_PlaceTile(Sint32 x, Sint32 y, Sint16 tilenum);
+boolean RF_PlaceSprite(int32_t x, int32_t y, Sint16 shapenum);
+boolean RF_PlaceTile(int32_t x, int32_t y, Sint16 tilenum);
 
 void ReadLevel(Sint16 number);
 void DrawPicFile(char *filename);
@@ -547,7 +546,7 @@ void YouthJump(void);
 void YouthContact(objtype *ob, objtype *hit);
 void WomanWalk(void);
 void WomanShoot(void);
-void SpawnWomanShot(Sint32 x, Sint32 y, Sint16 xspeed);
+void SpawnWomanShot(int32_t x, int32_t y, Sint16 xspeed);
 void WomanShotThink(void);
 void WomanShotContact(objtype *ob, objtype *hit);
 void WomanContact(objtype *ob, objtype *hit);
@@ -626,13 +625,13 @@ void HurtKeen(void);
 void KillKeen(void);
 void PlayerCheckTiles(void);
 void KeenContact(objtype *ob, objtype *hit);
-void SpawnPlayerShot(Sint32 x, Sint32 y);
+void SpawnPlayerShot(int32_t x, int32_t y);
 void ShotSplash(void);
 void ShotThink(void);
 void ShotContact(objtype *ob, objtype *hit);
 void DeadThink(void);
 void DyingThink(void);
-void SpawnEnemyShot(Sint32 x, Sint32 y, Sint16 xspeed);
+void SpawnEnemyShot(int32_t x, int32_t y, Sint16 xspeed);
 void EnemyShotContact(objtype *ob, objtype *hit);
 void BorderFlash(pobjtype *pob);
 void BridgeCreate(pobjtype *pob);
@@ -662,7 +661,7 @@ void DoFinale(void);
 void WarpToSecretLevel(void);
 void CheckHighScore(void);
 void ShowLives(void);
-void GetPlayerPosition(Sint32 *xglobal, Sint32 *yglobal);
+void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal);
 void MenuLoop(void);
 boolean MainMenuLoop(Sint16 screen);
 void DrawMainMenu(void);

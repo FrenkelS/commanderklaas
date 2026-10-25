@@ -479,7 +479,7 @@ boolean RestoreMenu(void)
 #define WINW 25
 #endif
 	char c;
-	Sint32 size;
+	int32_t size;
 	char filename[13] = "SAVED?.";
 
 	DrawChar(sx, sy*8, ' ');	// erase cursor from Main Menu
@@ -590,7 +590,7 @@ void ShowStoryText(void)
 
 void ShowHelpText(void)
 {
-	Sint32 x, y;
+	int32_t x, y;
 
 	x = originx;
 	y = originy;
@@ -968,11 +968,11 @@ void ShowOrderingScreen(boolean timed)
 	ControlStruct ctrl;
 	Sint16 sprites[2] = {YORPSTAND1SPR, GARGSTAND1SPR};
 #if VERSION <= VER_120
-	Sint32 screenys[2] = {159*PIXGLOBAL, 151*PIXGLOBAL};
+	int32_t screenys[2] = {159*PIXGLOBAL, 151*PIXGLOBAL};
 #else
-	Sint32 screenys[2] = {151*PIXGLOBAL, 143*PIXGLOBAL};
+	int32_t screenys[2] = {151*PIXGLOBAL, 143*PIXGLOBAL};
 #endif
-	Sint32 screenxs[2] = {144*PIXGLOBAL, 141*PIXGLOBAL};
+	int32_t screenxs[2] = {144*PIXGLOBAL, 141*PIXGLOBAL};
 	Sint16 n, towait, counter;
 
 	frame = 0;
@@ -1035,7 +1035,7 @@ void ShowOrderingScreen(boolean timed)
 	Sint16 baseshape, towait;
 	ControlStruct ctrl;
 	Sint16 shapes[] = {SCRUBR1SPR, SCRUBD1SPR, SCRUBL1SPR, SCRUBU1SPR};
-	Sint32 scruby = 4, scrubx = 0, xspeed = 2, yspeed = 0;
+	int32_t scruby = 4, scrubx = 0, xspeed = 2, yspeed = 0;
 	Sint16 frame = 0;
 	Sint16 var_22 = 0, var_24 = 0;	//never used!
 	Sint16 counter = 0;
@@ -1126,7 +1126,7 @@ void ShowOrderingScreen(boolean timed)
 #define FOOBY (originy + 184*PIXGLOBAL)
 
 	ControlStruct ctrl;
-	Sint32 foobx, xspeed;
+	int32_t foobx, xspeed;
 	register Sint16 hidetics = 100;
 	register Sint16 movetics = 0;
 	Sint16 var_10 = 0, var_12 = 0, var_14 = 0;	// never used!

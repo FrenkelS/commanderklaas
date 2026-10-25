@@ -1037,7 +1037,7 @@ void PlayerCheckMapBorders(void)
 
 void ScrollScreen(void)
 {
-	Sint32 x, y;
+	int32_t x, y;
 	Sint16 xmove, ymove;
 
 	if (objlist[0].think == KeenExit || objlist[0].think == KeenDead)
@@ -1101,7 +1101,7 @@ void ToggleSwitch(void)
 	Uint16 infoval;
 	Sint16 tile;
 	Sint16 tx, ty, x;
-	Sint32 orgx, orgy;
+	int32_t orgx, orgy;
 
 	PlaySound(CLICKSND);
 	if (GETTILE(switchxtile+3, switchytile+5, 0) == 479)
@@ -1909,7 +1909,7 @@ void KeenPogoGround(void)
 
 void KeenExit(void)
 {
-	Sint32 tx, ty;
+	int32_t tx, ty;
 
 	tx = obon.temp1;
 	ty = obon.temp2;
@@ -2404,7 +2404,7 @@ void KeenContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void SpawnPlayerShot(Sint32 x, Sint32 y)
+void SpawnPlayerShot(int32_t x, int32_t y)
 {
 	objtype *ob;
 
@@ -2595,7 +2595,7 @@ void DyingThink(void)
 =====================
 */
 
-void SpawnEnemyShot(Sint32 x, Sint32 y, Sint16 xspeed)
+void SpawnEnemyShot(int32_t x, int32_t y, Sint16 xspeed)
 {
 	objtype *ob;
 
