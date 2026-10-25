@@ -31,6 +31,11 @@
 #define _disable disable
 #define _enable  enable
 
+#define _chain_intr(func) func()
+
+#define _dos_getvect getvect
+#define _dos_setvect setvect
+
 #define outpw outport
 #endif
 

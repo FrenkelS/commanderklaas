@@ -228,7 +228,7 @@ void DemoLoop(void)
 
 #if VERSION >= VER_100
 #if VERSION == VER_100
-	olderror = getvect(0x24);
+	olderror = _dos_getvect(0x24);
 #endif
 
 	harderr(&ErrorHandler);
@@ -329,7 +329,7 @@ Sint16 ErrorHandler(void)
 		printf("your computer, because things might not\n");
 		printf("work correctly now.");
 		
-		setvect(0x24, olderror);
+		_dos_setvect(0x24, olderror);
 		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
 		// restored when this code aborts, leaving the system in a bad state.
 #else
@@ -363,7 +363,7 @@ Sint16 ErrorHandler(void)
 #if VERSION <= VER_100
 		printf("Please reset your computer. Programs will not load correctly now.\n");
 		
-		setvect(0x24, olderror);
+		_dos_setvect(0x24, olderror);
 		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
 		// restored when this code aborts, leaving the system in a bad state.
 #else

@@ -7,7 +7,7 @@
 //
 ////////////////////
 
-static const unsigned int EGAylookup[264] =
+static const unsigned int ylookup[264] =
 {
 	   0,  48,  96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624,
 	 672, 720, 768, 816, 864, 912, 960,1008,1056,1104,1152,1200,1248,1296,
@@ -461,7 +461,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 	while (picheight--)
 	{
-		char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + picxcoord);
+		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord);
 		int cx = picwidth;
 		while (cx--)
 		{
@@ -474,14 +474,6 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 }
 
 
-
-
-
-
-
-
-
-#if defined __WATCOMC__ || defined __IA16_SYS_MSDOS
 unsigned int screenseg;
 
 
@@ -664,7 +656,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	volatile unsigned char al;
 	unsigned char far *src = MY_FP(FP_SEG(charptr), charnum * 8); // segment for all tile8s
-	unsigned char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + xcoord); // screen destination
+	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
 
@@ -704,7 +696,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	unsigned char far *dst = MY_FP(screenseg, EGAylookup[ycoord] + xcoord); // screen destination
+	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
 
 	if (tilenum & 0x8000)
 	{
@@ -746,7 +738,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int plane = 0;
 
-	unsigned char far *d = MY_FP(screenseg, EGAylookup[ycoord] + xcoord);
+	unsigned char far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord);
 	unsigned char far *m = MY_FP(egasprites[4], FP_OFF(spritetable[spritenum].shapeptr));
 
 	outpw(GC_INDEX, GC_MODE); // write mode 0
@@ -812,13 +804,13 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 cardtype VideoID(void)
 {
 	union REGS regs;
-	regs.w.ax = 0x1200;
+	regs.x.ax = 0x1200;
 	regs.h.bl = 0x32;
 	int86(0x10, &regs, &regs);
 
 	if (regs.h.al == 0x12)
 	{
-		regs.w.ax = 0x1a00;
+		regs.x.ax = 0x1a00;
 		regs.h.bl = 0;
 		int86(0x10, &regs, &regs);
 		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
@@ -832,4 +824,3 @@ cardtype VideoID(void)
 
 	return NOcard;
 }
-#endif

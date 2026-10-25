@@ -365,7 +365,7 @@ The C version of this keyboard handling code was taken from PCRLIB_C.C from the
 
 void SetupKBD ()
 {
- void far *vect = getvect (9);
+ void far *vect = _dos_getvect (9);
  int i;
 
  for (i=0;i<128;i++)			/* clear our key down table */
@@ -376,7 +376,7 @@ void SetupKBD ()
  if ( &Int9ISR != vect ) 		/* is our handler allready set up? */
  {
    oldint9 = vect;
-   setvect (9,Int9ISR);
+   _dos_setvect (9,Int9ISR);
  }
 }
 
@@ -438,7 +438,7 @@ asm {
 void ShutdownKbd ()
 {
  if (oldint9 != NULL)
-   setvect (9,oldint9);
+   _dos_setvect (9,oldint9);
 }
 
 #endif
