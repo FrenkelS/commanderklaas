@@ -79,7 +79,7 @@ void StartupKbd(void)
 //
 //========
 
-void ShutdownKbd(void)
+static void ShutdownKbd(void)
 {
 	int far *flags = MY_FP(0x40, 0x17);
 
@@ -261,7 +261,7 @@ void StartupSound(void)
 //
 //========
 
-void ShutdownSound(void)
+static void ShutdownSound(void)
 {
 	_disable();
 

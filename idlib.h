@@ -89,7 +89,6 @@ long getTimecount(void);
 unsigned int getTimecountAsUint16(void);
 void setTimecount(long tc);
 void StartupSound (void);
-void ShutdownSound (void);
 void PlaySound (int sound);
 void PauseSound (void);
 void ContinueSound (void);
@@ -156,7 +155,6 @@ extern void interrupt far (*oldint9)(void);
 
 void SetupKBD ();
 void interrupt Int9ISR ();
-void ShutdownKbd ();
 #else
 extern volatile char	keydown[128];
 extern volatile int	NBKscan;
@@ -177,7 +175,6 @@ extern boolean passtobios;
 //   actually exist in the compiled executable in this file.
 
 void StartupKbd (void);                                         /* ASM */
-void ShutdownKbd (void);                                        /* ASM */
 int NoBiosKey(int parm);                                        /* ASM */
 #endif
 
@@ -289,11 +286,13 @@ typedef enum {text,CGAgr,EGAgr,VGAgr} grtype;
 typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
 	      HGCcard=0x80,HGCPcard,HICcard} cardtype;
 
+extern cardtype videocard;
+
+
 void WaitVBL (int num);			// waits for no sync, then sync
 
 cardtype VideoID (void);		// returns the display adapter installed
 
-extern const char colors[4][17];
 void FadeOut (void);			// EGA 16 color palette fade
 void FadeIn (void);
 
@@ -354,8 +353,6 @@ extern int numtiles;
 
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
-
-extern unsigned int screenseg;		// normally 0xa000
 
 extern unsigned int EGApage;
 

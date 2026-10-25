@@ -4,6 +4,32 @@
 #include "keendef.h"
 
 
+static const char colors[4][17]=
+{{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
+ {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
+ {0,0,0,0,0,0,0,0,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3},
+ {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
+
+
+static const char palette[3 * 16]=
+{0x00, 0x00, 0x00,
+ 0x00, 0x00, 0x2a,
+ 0x00, 0x2a, 0x00,
+ 0x00, 0x2a, 0x2a,
+ 0x2a, 0x00, 0x00,
+ 0x2a, 0x00, 0x2a,
+ 0x2a, 0x15, 0x00,
+ 0x2a, 0x2a, 0x2a,
+ 0x15, 0x15, 0x15,
+ 0x15, 0x15, 0x3f,
+ 0x15, 0x3f, 0x15,
+ 0x15, 0x3f, 0x3f,
+ 0x3f, 0x15, 0x15,
+ 0x3f, 0x15, 0x3f,
+ 0x3f, 0x3f, 0x15,
+ 0x3f, 0x3f, 0x3f};
+
+
 ////////////////////
 //
 // YLOOKUP has the offsets from screen mem of each screen line (multiples of 8)
@@ -45,6 +71,8 @@ static void huge *tileptr;		// 16*16 tileset
 static pictype huge *pictable;
 static void huge *picptr;		// any size picture set
 static unsigned int egasprites[5];	// spriteptr for each plane
+
+static unsigned int screenseg;
 
 
 //====================
@@ -484,9 +512,6 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 }
 
 
-unsigned int screenseg;
-
-
 #define MAXTILES 700
 unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
@@ -842,35 +867,6 @@ cardtype VideoID(void)
 //
 ////////////////////////////////////////////////////////////////////
 
-extern cardtype videocard;
-
-
-const char colors[4][17]=
-{{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
- {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
- {0,0,0,0,0,0,0,0,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3},
- {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
-
-
-static const char palette[3 * 16]=
-{0x00, 0x00, 0x00,
- 0x00, 0x00, 0x2a,
- 0x00, 0x2a, 0x00,
- 0x00, 0x2a, 0x2a,
- 0x2a, 0x00, 0x00,
- 0x2a, 0x00, 0x2a,
- 0x2a, 0x15, 0x00,
- 0x2a, 0x2a, 0x2a,
- 0x15, 0x15, 0x15,
- 0x15, 0x15, 0x3f,
- 0x15, 0x3f, 0x15,
- 0x15, 0x3f, 0x3f,
- 0x3f, 0x15, 0x15,
- 0x3f, 0x15, 0x3f,
- 0x3f, 0x3f, 0x15,
- 0x3f, 0x3f, 0x3f};
-
-
 void FadeIn(void)
 {
 	if (videocard == VGAcard)
@@ -1178,3 +1174,49 @@ void BorderFlash(pobjtype *pob)
 		}
 	}
 }
+
+
+/*
+=====================
+=
+= SaveScreenshot
+=
+=====================
+*/
+
+#if VER_100 <= VERSION && VERSION <= VER_120
+void SaveScreenshot(void)
+{
+	Sint16 y;
+
+#if VERSION <= VER_100
+#define BUFFER picbuf
+#else
+#define BUFFER bigbuffer
+#endif
+
+	outpw(GC_INDEX, GC_MODE);	// read mode 0
+	outpw(GC_INDEX, GC_READMAP);
+	for (y=0; y<200; y++)
+	{
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
+	}
+	outpw(GC_INDEX, GC_READMAP + 1 * 256);
+	for (y=0; y<200; y++)
+	{
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
+	}
+	outpw(GC_INDEX, GC_READMAP + 2 * 256);
+	for (y=0; y<200; y++)
+	{
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
+	}
+	outpw(GC_INDEX, GC_READMAP + 3 * 256);
+	for (y=0; y<200; y++)
+	{
+		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
+	}
+	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
+#undef BUFFER
+}
+#endif

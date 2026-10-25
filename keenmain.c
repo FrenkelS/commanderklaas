@@ -568,52 +568,6 @@ void DrawPicFile(char *filename)
 #endif
 }
 
-
-/*
-=====================
-=
-= SaveScreenshot
-=
-=====================
-*/
-
-#if VER_100 <= VERSION && VERSION <= VER_120
-void SaveScreenshot(void)
-{
-	Sint16 y;
-
-#if VERSION <= VER_100
-#define BUFFER picbuf
-#else
-#define BUFFER bigbuffer
-#endif
-
-	outpw(GC_INDEX, GC_MODE);	// read mode 0
-	outpw(GC_INDEX, GC_READMAP);
-	for (y=0; y<200; y++)
-	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
-	}
-	outpw(GC_INDEX, GC_READMAP + 1 * 256);
-	for (y=0; y<200; y++)
-	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
-	}
-	outpw(GC_INDEX, GC_READMAP + 2 * 256);
-	for (y=0; y<200; y++)
-	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
-	}
-	outpw(GC_INDEX, GC_READMAP + 3 * 256);
-	for (y=0; y<200; y++)
-	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
-	}
-	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
-#undef BUFFER
-}
-#endif
-
 #endif	// if VERSION >= VER_100
 
 
