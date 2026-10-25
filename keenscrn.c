@@ -16,7 +16,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <conio.h>
 #include <dos.h>
 
 #include "keendef.h"
@@ -2357,58 +2356,6 @@ Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint
 	} while (state < 2);
 
 	return line;
-}
-
-
-/*
-=====================
-=
-= ScrollTextWindow
-=
-=====================
-*/
-
-// Note: This routine scrolls the full width of the video buffer up or down 
-// by one character (8 pixels), so it's important to make sure the text window
-// always fills the entire width of the displayed screen area.
-void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
-{
-	unsigned char far *src;
-	unsigned char far *dst;
-	Uint16 blocksize;
-
-	blocksize = ((maxY-minY)*8) * SCREENWIDTH;
-	switch (dir)
-	{
-	case 0:	// move graphics down (scroll up)
-		outpw(GC_INDEX, GC_MODE + 1 * 256);
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-		minY *= SCREENWIDTH*8;
-
-		src = MY_FP(screenseg, minY + SCREENWIDTH * 8);
-		dst = MY_FP(screenseg, minY);
-		while (blocksize--)
-		{
-			volatile unsigned char al = *src++;
-			*dst++ = 0;
-		}
-		break;
-
-	case 1:	// move graphics up (scroll down)
-		outpw(GC_INDEX, GC_MODE + 1 * 256);
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-		maxY *= SCREENWIDTH*8;
-		maxY += SCREENWIDTH*8 - 1;
-
-		src = MY_FP(screenseg, maxY - SCREENWIDTH * 8);
-		dst = MY_FP(screenseg, maxY);
-		while (blocksize--)
-		{
-			volatile unsigned char al = *src--;
-			*dst-- = 0;
-		}
-		break;
-	}
 }
 
 
