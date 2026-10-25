@@ -22,7 +22,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <conio.h>
 #include <dos.h>
 
 #include "idlib.h"
@@ -602,7 +601,7 @@ static ControlStruct ControlJoystick (int joynum)
    case  4: action.dir = southeast; break;
  }
 
- buttons = inp(0x201);	/* Get all four button status */
+ buttons = GetJoystickButtons();	/* Get all four button status */
  if (joynum == 1)
  {
    action.button1 = ((buttons & 0x10) == 0);

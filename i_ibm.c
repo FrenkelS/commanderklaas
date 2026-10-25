@@ -427,3 +427,18 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 
  _enable();
 }
+
+
+/*
+===============================
+=
+= GetJoystickButtons
+= Get all four button status
+=
+===============================
+*/
+
+int GetJoystickButtons(void)
+{
+	return inp(0x201);
+}

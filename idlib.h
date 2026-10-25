@@ -140,6 +140,7 @@ extern unsigned char		key[8];	// scan codes for key control
 
 
 void ReadJoystick (int joynum,int *xcount,int *ycount);
+int GetJoystickButtons(void);
 
 int JoyButton (void);
 void CalibrateJoy (int joynum);
