@@ -58,7 +58,7 @@
 
 // compile-time checks that *should* work for any C/C++ compiler:
 
-#define VERIFY_EXPRESSION(expr, name) typedef char name[(expr)? 1 : -1];
+#define VERIFY_EXPRESSION(expr, name) typedef char name[(expr)? 1 : -1]
 #define VERIFY_SIZE(type, size) VERIFY_EXPRESSION(sizeof(type) == size, type##SizeTest)
 
 /*
@@ -369,7 +369,7 @@ typedef struct
 =============================================================================
 */
 
-extern char far endscreen[];
+extern uint8_t far endscreen[];
 
 extern int nexttile[], intile[],
 	northwall[], eastwall[],

@@ -2544,8 +2544,8 @@ void PhotoFlash(void)
 	struct SREGS sregs;
 
 	// apply bright palette:
-	sregs.es  = FP_SEG(pal);
-	regs.x.dx = FP_OFF(pal);
+	sregs.es  = MY_FP_SEG(pal);
+	regs.x.dx = MY_FP_OFF(pal);
 	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
 
@@ -2554,8 +2554,8 @@ void PhotoFlash(void)
 	WaitVBL(2);
 
 	// apply normal palette:
-	sregs.es  = FP_SEG(colors[3]);
-	regs.x.dx = FP_OFF(colors[3]);
+	sregs.es  = MY_FP_SEG(colors[3]);
+	regs.x.dx = MY_FP_OFF(colors[3]);
 	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
 }

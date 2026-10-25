@@ -1,4 +1,4 @@
-#if defined __IA16_SYS_MSDOS
+#if defined __GNUC__
 
 
 #include "idlib.h"

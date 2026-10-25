@@ -53,9 +53,6 @@ extern char ch,str[80];		// scratch variables
 #define ABS(x) ((int)(x)>0?(x):-(x))
 #define LABS(x) ((long)(x)>0?(x):-(x))
 
-// The MK_FP macro breaks when seg is a long int or a far pointer, here's a workaround:
-#define MY_FP(seg, ofs) MK_FP((unsigned int)(seg), (ofs))
-
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
 
 
@@ -307,46 +304,46 @@ void FadeIn (void);
 
 extern unsigned int EGADATASTART;
 
-typedef struct
+typedef PACKEDATTR_PRE struct
 {
-	long latchsize;
-	long spritesize;
-	long picinfoStart;
-	long sprinfoStart;
-	unsigned int numTile8s;
-	long offTile8s;
-	unsigned int field_16;		// never used
-	long field_18;	// never used
+	int32_t latchsize;
+	int32_t spritesize;
+	int32_t picinfoStart;
+	int32_t sprinfoStart;
+	uint16_t numTile8s;
+	int32_t offTile8s;
+	uint16_t field_16;		// never used
+	int32_t field_18;	// never used
 #if VERSION >= VER_132
-	unsigned int field_1C;		// never used
-	long field_1E;	// never used
+	uint16_t field_1C;		// never used
+	int32_t field_1E;	// never used
 #endif
-	unsigned int numTile16s;
-	long offTile16s;
-	unsigned int numPics;
-	long offPics;
-	int numSprites;
-	long offSprites;
-	boolean compression;
-} grheadtype;
+	uint16_t numTile16s;
+	int32_t offTile16s;
+	uint16_t numPics;
+	int32_t offPics;
+	int16_t numSprites;
+	int32_t offSprites;
+	int16_t compression;
+} PACKEDATTR_POST grheadtype;
 
-typedef struct
+typedef PACKEDATTR_PRE struct
 {
-	int width;
-	int height;
+	int16_t width;
+	int16_t height;
 	void far *shapeptr;		// reletive to spriteptr
-	int xl,yl,xh,yh;		// death box pixel offsets
+	int16_t xl,yl,xh,yh;		// death box pixel offsets
 	char name[12];
-	int orgx, orgy;	// never used, could also be 4 extra chars for name
-} spritetype;
+	int16_t orgx, orgy;	// never used, could also be 4 extra chars for name
+} PACKEDATTR_POST spritetype;
 
-typedef struct
+typedef PACKEDATTR_PRE struct
 {
-	int width;
-	int height;
+	int16_t width;
+	int16_t height;
 	void far *shapeptr;
 	char name[8];
-} pictype;
+} PACKEDATTR_POST pictype;
 
 
 extern int numtiles;

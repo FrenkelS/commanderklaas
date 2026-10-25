@@ -15,6 +15,6 @@ GLOBOBJS+=" keenscrn.c"
 GLOBOBJS+=" i_ibm.c"
 GLOBOBJS+=" i_ibmve.c"
 GLOBOBJS+=" endscrn.c"
-GLOBOBJS+=" cgccia16.c"
+GLOBOBJS+=" cgcc.c"
 
 ia16-elf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1ia.exe

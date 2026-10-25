@@ -19,7 +19,7 @@ int _dos_allocmem(unsigned int size, unsigned int* seg)
 
 void _fmemcpy(void far *dst, const void far *src, size_t size)
 {
-	movedata(FP_SEG(src), FP_OFF(src), FP_SEG(dst), FP_OFF(dst), size);
+	movedata(MY_FP_SEG(src), MY_FP_OFF(src), MY_FP_SEG(dst), MY_FP_OFF(dst), size);
 }
 #endif
 

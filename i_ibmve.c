@@ -167,7 +167,7 @@ void LoadGraphics(void)
 	grhead = (grheadtype far*)bloadin(filename);
 	compression = grhead->compression;
 	numtiles = grhead->numTile16s;
-	spritetable = MY_FP(FP_SEG(grhead) + grhead->sprinfoStart/16, FP_OFF(grhead));
+	spritetable = MY_FP(MY_FP_SEG(grhead) + grhead->sprinfoStart/16, MY_FP_OFF(grhead));
 
 	spriteplanesize = 0;
 	for (i = 0; i < grhead->numSprites*4; i++)
@@ -176,7 +176,7 @@ void LoadGraphics(void)
 	}
 	for (i = 0; i < 5; i++)
 	{
-		egasprites[i] = FP_SEG(paralloc(spriteplanesize));
+		egasprites[i] = MY_FP_SEG(paralloc(spriteplanesize));
 	}
 
 	strcpy(filename, "EGALATCH.");
@@ -195,8 +195,8 @@ void LoadGraphics(void)
 	int86(0x10, &regs, &regs);
 
 	// set default colors
-	sregs.es  = FP_SEG(&colors[3]);
-	regs.x.dx = FP_OFF(&colors[3]);
+	sregs.es  = MY_FP_SEG(&colors[3]);
+	regs.x.dx = MY_FP_OFF(&colors[3]);
 	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
 
@@ -226,7 +226,7 @@ void LoadGraphics(void)
 	// move EGALATCH data into EGA memory:
 	for (i = 0; i < 4; i++)
 	{
-		bufseg = FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
+		bufseg = MY_FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
 		outp(SC_INDEX, SC_MAPMASK);	// write to EGA plane i
 		outp(SC_INDEX + 1, 1 << i);
 		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
@@ -235,7 +235,7 @@ void LoadGraphics(void)
 	charptr = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
 	tileptr = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
 	picptr = MY_FP(grhead->offPics/16 + 0xA700, 0);
-	pictable = MY_FP(FP_SEG(grhead) + grhead->picinfoStart/16, FP_OFF(grhead));
+	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, MY_FP_OFF(grhead));
 
 	// latch buffer is no longer needed:
 	Z_Free(latchbufferstart);
@@ -273,12 +273,12 @@ void LoadGraphics(void)
 		//
 		for (plane = 0; plane < 5; plane++)
 		{
-			planesrc[plane] = MY_FP(FP_SEG(spriteSourceOffset)+FP_SEG(spritebuffer)+(grhead->spritesize*plane)/16, FP_OFF(spriteSourceOffset));
-			planedst[plane] = MY_FP(FP_SEG(spriteDestOffset)+egasprites[plane], FP_OFF(spriteDestOffset));
+			planesrc[plane] = MY_FP(MY_FP_SEG(spriteSourceOffset)+MY_FP_SEG(spritebuffer)+(grhead->spritesize*plane)/16, MY_FP_OFF(spriteSourceOffset));
+			planedst[plane] = MY_FP(MY_FP_SEG(spriteDestOffset)+egasprites[plane], MY_FP_OFF(spriteDestOffset));
 
 			_fmemcpy(planedst[plane], planesrc[plane], size);
 		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
+		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
 
 		//
 		// create 1st shifted copy of the sprite:
@@ -287,7 +287,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[1].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
 
 			width  = spritetable[i*4].width;
 			height = spritetable[i*4].height;
@@ -342,7 +342,7 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
+		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
 
 		//
 		// create 2nd shifted copy of the sprite:
@@ -351,7 +351,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[2].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
 
 			width  = (spritetable+i*4)[2].width;
 			height = (spritetable+i*4)[2].height;
@@ -405,7 +405,7 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
+		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
 
 		//
 		// create 3rd shifted copy of the sprite:
@@ -414,7 +414,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[3].shapeptr = spriteDestOffset;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(FP_SEG((void far*)spriteDestOffset)+egasprites[p], FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
 
 			width  = (spritetable+i*4)[3].width;
 			height = (spritetable+i*4)[3].height;
@@ -468,7 +468,7 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// not actually required here...
 		}
-		spriteDestOffset = MY_FP(FP_SEG(spriteDestOffset), FP_OFF(spriteDestOffset) + size);
+		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
 	}
 
 	Z_Free(spritebufferstart);
@@ -489,7 +489,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	int picheight = pictable[picnum].height;
 	int picxcoord = xcoord;
 
-	char far *src = MY_FP(FP_SEG(picptr), FP_OFF(pictable[picnum].shapeptr));
+	char far *src = MY_FP(MY_FP_SEG(picptr), MY_FP_OFF(pictable[picnum].shapeptr));
 
 	// write to all planes
 	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
@@ -519,7 +519,7 @@ unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], t
 static void DrawTile16(unsigned int si, unsigned int di)
 {
 	int i;
-	unsigned char far *src = MY_FP(FP_SEG(tileptr), si);
+	unsigned char far *src = MY_FP(MY_FP_SEG(tileptr), si);
 	unsigned char far *dst = MY_FP(drawseg, di);
 
 	for (i = 0; i < 16; i++)
@@ -690,7 +690,7 @@ void VidRefresh(void)
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	volatile unsigned char al;
-	unsigned char far *src = MY_FP(FP_SEG(charptr), charnum * 8); // segment for all tile8s
+	unsigned char far *src = MY_FP(MY_FP_SEG(charptr), charnum * 8); // segment for all tile8s
 	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
@@ -743,7 +743,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int i;
 		volatile unsigned char al;
 
-		unsigned char far *src = MY_FP(FP_SEG(tileptr), animtable[tilenum]); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = MY_FP(MY_FP_SEG(tileptr), animtable[tilenum]); // convert tile number to memory address (and handle animation)
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
 		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
@@ -774,7 +774,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	int plane = 0;
 
 	unsigned char far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord);
-	unsigned char far *m = MY_FP(egasprites[4], FP_OFF(spritetable[spritenum].shapeptr));
+	unsigned char far *m = MY_FP(egasprites[4], MY_FP_OFF(spritetable[spritenum].shapeptr));
 
 	outpw(GC_INDEX, GC_MODE); // write mode 0
 
@@ -784,7 +784,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 		int h = spritetable[spritenum].height;
 
 		unsigned char far *msk = m;
-		unsigned char far *src = MY_FP(egasprites[plane], FP_OFF(spritetable[spritenum].shapeptr));
+		unsigned char far *src = MY_FP(egasprites[plane], MY_FP_OFF(spritetable[spritenum].shapeptr));
 		volatile unsigned char far *dst = d;
 
 		outp(GC_INDEX, GC_READMAP);
@@ -903,22 +903,22 @@ void FadeIn(void)
 
 		WaitVBL(1);
 
-		sregs.es  = FP_SEG(&colors[0]);
-		regs.x.dx = FP_OFF(&colors[0]);
+		sregs.es  = MY_FP_SEG(&colors[0]);
+		regs.x.dx = MY_FP_OFF(&colors[0]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
 		WaitVBL(8);
 
-		sregs.es  = FP_SEG(&colors[1]);
-		regs.x.dx = FP_OFF(&colors[1]);
+		sregs.es  = MY_FP_SEG(&colors[1]);
+		regs.x.dx = MY_FP_OFF(&colors[1]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
 		WaitVBL(8);
 
-		sregs.es  = FP_SEG(&colors[3]);
-		regs.x.dx = FP_OFF(&colors[3]);
+		sregs.es  = MY_FP_SEG(&colors[3]);
+		regs.x.dx = MY_FP_OFF(&colors[3]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 	}
@@ -966,29 +966,29 @@ void FadeOut(void)
 		union REGS regs;
 		struct SREGS sregs;
 
-		sregs.es  = FP_SEG(&colors[3]);
-		regs.x.dx = FP_OFF(&colors[3]);
+		sregs.es  = MY_FP_SEG(&colors[3]);
+		regs.x.dx = MY_FP_OFF(&colors[3]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
 		WaitVBL(8);
 
-		sregs.es  = FP_SEG(&colors[2]);
-		regs.x.dx = FP_OFF(&colors[2]);
+		sregs.es  = MY_FP_SEG(&colors[2]);
+		regs.x.dx = MY_FP_OFF(&colors[2]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
 		WaitVBL(8);
 
-		sregs.es  = FP_SEG(&colors[1]);
-		regs.x.dx = FP_OFF(&colors[1]);
+		sregs.es  = MY_FP_SEG(&colors[1]);
+		regs.x.dx = MY_FP_OFF(&colors[1]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
 		WaitVBL(8);
 
-		sregs.es  = FP_SEG(&colors[0]);
-		regs.x.dx = FP_OFF(&colors[0]);
+		sregs.es  = MY_FP_SEG(&colors[0]);
+		regs.x.dx = MY_FP_OFF(&colors[0]);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 	}
@@ -1051,7 +1051,7 @@ void DoDrawPicFile(void far *buffer)
 {
 	int16_t y;
 
-	uint16_t segBlue      = FP_SEG(buffer);
+	uint16_t segBlue      = MY_FP_SEG(buffer);
 	uint16_t segGreen     = segBlue  + 0x200;
 	uint16_t segRed       = segGreen + 0x200;
 	uint16_t segIntensity = segRed   + 0x200;
@@ -1098,8 +1098,8 @@ void TurnLightsOn(void)
 	WaitVBL(1);
 
 	// set palette:
-	sregs.es  = FP_SEG(&colors[3]);
-	regs.x.dx = FP_OFF(&colors[3]);
+	sregs.es  = MY_FP_SEG(&colors[3]);
+	regs.x.dx = MY_FP_OFF(&colors[3]);
 	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
 }
@@ -1122,8 +1122,8 @@ void TurnLightsOff(void)
 	WaitVBL(1);
 
 	// set palette:
-	sregs.es  = FP_SEG(&colors[1]);
-	regs.x.dx = FP_OFF(&colors[1]);
+	sregs.es  = MY_FP_SEG(&colors[1]);
+	regs.x.dx = MY_FP_OFF(&colors[1]);
 	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
 }
@@ -1199,22 +1199,22 @@ void SaveScreenshot(void)
 	outpw(GC_INDEX, GC_READMAP);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 1 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 2 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 3 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
 	}
 	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
 #undef BUFFER

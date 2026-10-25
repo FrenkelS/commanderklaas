@@ -543,7 +543,7 @@ void far *Z_Malloc(long size)
 
 void Z_Free(void far *ptr)
 {
-	_dos_freemem(FP_SEG(ptr));
+	_dos_freemem(MY_FP_SEG(ptr));
 }
 
 
@@ -580,7 +580,7 @@ void huge *paralloc (long size)
 
 char huge *increaseHugePointer(char huge *ptr)
 {
-	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	linearAddress++;
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
 }
@@ -588,7 +588,7 @@ char huge *increaseHugePointer(char huge *ptr)
 
 char far *normalizeFarPointer(char far *ptr)
 {
-	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
 }
 
@@ -644,8 +644,8 @@ int ErrorHandler(void)
 		Print("to retry, or ESC to abort:");
 
 		// apply palette (in case screen was faded out):
-		sregs.es  = FP_SEG(&palette);
-		regs.x.dx = FP_OFF(&palette);
+		sregs.es  = MY_FP_SEG(&palette);
+		regs.x.dx = MY_FP_OFF(&palette);
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 

@@ -1143,7 +1143,7 @@ void HandleUserKeys(void)
 #if VERSION == VER_130
 #define MAINARGS void	// v1.3 doesn't use any parameters (neither "/LEVEL" nor "/k")
 #else
-#define MAINARGS int16_t argc, char **argv
+#define MAINARGS int argc, char **argv
 #endif
 
 cardtype videocard;
