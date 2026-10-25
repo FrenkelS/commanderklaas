@@ -24,9 +24,6 @@
 
 #include "version.h"
 
-#include <stdarg.h>
-
-#include <dos.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>

@@ -1,6 +1,8 @@
 #if defined __WATCOMC__
 
 
+#include <dos.h>
+
 #include "idlib.h"
 
 

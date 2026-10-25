@@ -1,6 +1,8 @@
 #if defined __TURBOC__
 
 
+#include <dos.h>
+
 #include "idlib.h"
 
 

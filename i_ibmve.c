@@ -1,4 +1,5 @@
 #include <conio.h>
+#include <dos.h>
 
 #include "keendef.h"
 

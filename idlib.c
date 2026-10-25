@@ -23,6 +23,7 @@
  */
 
 #include <conio.h>
+#include <dos.h>
 
 #include "idlib.h"
 
