@@ -383,3 +383,47 @@ void WaitVBL(int num)
 		while (!(inp(STATUS_REGISTER_1) & 0x08));
 	}
 }
+
+
+/*
+===============================
+=
+= ReadJoystick
+= Just return the resistance count of the joystick
+=
+===============================
+*/
+
+void ReadJoystick (int joynum,int *xcount,int *ycount)
+{
+ int portval,a1,a2,xbit,ybit;
+
+ if (joynum==1)
+ {
+  xbit=1;
+  ybit=2;
+ }
+ else
+ {
+  xbit=4;
+  ybit=8;
+ }
+
+ *xcount = 0;
+ *ycount = 0;
+
+ outp(0x201,inp(0x201));	/* start the signal pulse */
+
+ _disable();
+
+ do
+ {
+   portval = inp(0x201);
+   a1 = (portval & xbit) != 0;
+   a2 = (portval & ybit) != 0;
+   *xcount+=a1;
+   *ycount+=a2;
+ } while ((a1+a2!=0) && (*xcount<500) && (*ycount<500));
+
+ _enable();
+}
