@@ -41,7 +41,7 @@ static drawtype *tilelistptr;
 Uint16 spritesshown, picsshown, tilesshown;
 
 Uint16 tics;
-Uint32 lasttimecount;
+uint32_t lasttimecount;
 
 void (*uservect)(void);
 

@@ -59,7 +59,6 @@
 //SDL-style integer types - just to make future SDL ports easier
 typedef unsigned int Uint16;
 typedef signed int Sint16;
-typedef unsigned long Uint32;
 //Note: only the game code (KEEN*.C) uses these!
 
 
@@ -73,12 +72,12 @@ If you get a compiler error for any of the following lines, it means the size
 check has failed and you need to change the type declaration (see above) into
 the correct base type for your compiler.
 */
-VERIFY_SIZE(uint8_t, 1);
-VERIFY_SIZE( int8_t, 1);
+VERIFY_SIZE(uint8_t,  1);
+VERIFY_SIZE( int8_t,  1);
 VERIFY_SIZE(Uint16, 2);
 VERIFY_SIZE(Sint16, 2);
-VERIFY_SIZE(Uint32, 4);
-VERIFY_SIZE(int32_t, 4);
+VERIFY_SIZE(uint32_t, 4);
+VERIFY_SIZE( int32_t, 4);
 
 // size checks for IDLIB.H structures:
 VERIFY_SIZE(spritetype, 0x20);
@@ -390,7 +389,7 @@ extern int nexttile[], intile[],
 =============================================================================
 */
 
-extern Uint32 lasttimecount;
+extern uint32_t lasttimecount;
 extern int32_t monxmax, monymax, originxmin, originymin;
 extern int32_t playerxmax, playerymax, originxmax, originymax;
 extern Sint16 ox, oy;	// tile origin
