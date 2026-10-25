@@ -70,24 +70,6 @@ static void ExpWinV(int width, int height);
 //=========================================================================
 
 
-//========
-//
-// WaitVBL (int number)
-//
-//========
-
-#define STATUS_REGISTER_1    0x3da
-
-void WaitVBL(int num)
-{
-	while (num--)
-	{
-		while (  inp(STATUS_REGISTER_1) & 0x08);
-		while (!(inp(STATUS_REGISTER_1) & 0x08));
-	}
-}
-
-
 ////////////////
 //
 // CalibrateJoy

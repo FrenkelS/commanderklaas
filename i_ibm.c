@@ -365,3 +365,21 @@ void WaitEndSound(void)
 		// wait until the timer interrupt sets sndPtr to NULL
 	}
 }
+
+
+//========
+//
+// WaitVBL (int number)
+//
+//========
+
+#define STATUS_REGISTER_1    0x3da
+
+void WaitVBL(int num)
+{
+	while (num--)
+	{
+		while (  inp(STATUS_REGISTER_1) & 0x08);
+		while (!(inp(STATUS_REGISTER_1) & 0x08));
+	}
+}
