@@ -2516,10 +2516,10 @@ void PlayAnimation(Sint16 *data)
 					{
 						if (anims[temp].used)
 						{
-							Sint8 *dirptr;
+							int8_t *dirptr;
 							Sint16 dirindex, screenx, screeny, shapenum, speed;
 							
-							dirptr = (Sint8*)(anims[temp].dirptr);
+							dirptr = (int8_t*)(anims[temp].dirptr);
 							dirindex = anims[temp].dirindex;
 							screenx = anims[temp].x;
 							screeny = anims[temp].y;

@@ -1148,9 +1148,9 @@ void ToggleSwitch(void)
 
 		// trigger bridge:
 		infoval = GETTILE(switchxtile,switchytile,1);
-		x = (Sint8)(infoval & 0xFF);
+		x = (int8_t)(infoval & 0xFF);
 		tx = switchxtile + x;
-		ty = switchytile + (Sint8)(infoval >> 8);
+		ty = switchytile + (int8_t)(infoval >> 8);
 
 		// look for an existing bridge object with matching position:
 		for (i=0; i<pobjcount; i++)

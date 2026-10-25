@@ -60,7 +60,6 @@
 typedef unsigned int Uint16;
 typedef signed int Sint16;
 typedef unsigned char Uint8;
-typedef signed char Sint8;
 typedef unsigned long Uint32;
 typedef signed long Sint32;
 //Note: only the game code (KEEN*.C) uses these!
@@ -77,7 +76,7 @@ check has failed and you need to change the type declaration (see above) into
 the correct base type for your compiler.
 */
 VERIFY_SIZE(Uint8, 1);
-VERIFY_SIZE(Sint8, 1);
+VERIFY_SIZE(int8_t, 1);
 VERIFY_SIZE(Uint16, 2);
 VERIFY_SIZE(Sint16, 2);
 VERIFY_SIZE(Uint32, 4);
@@ -364,7 +363,7 @@ typedef struct
 	Sint16 speed;
 	Sint16 animdelay;
 	Sint16 shapenums[4];
-	Sint16 dirptr;	// actually a (near) pointer to Sint8, but treated as a number 
+	Sint16 dirptr;	// actually a (near) pointer to int8_t, but treated as a number 
 	Sint16 dirindex;
 	Sint16 frame;
 	Sint16 ID;

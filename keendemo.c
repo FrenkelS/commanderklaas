@@ -57,9 +57,9 @@ static char previewfile[13] = "PREVIEWS.";
 // were not implemented in the beta's PlayAnimation() function, like scrolling
 // the screen and changing the palette.
 //
-Sint8 movewest[] = {west, nodir+1};
-Sint8 dontmove[] = {nodir+1};
-Sint8 movenorthwest[] = {northwest, nodir+1};
+int8_t movewest[] = {west, nodir+1};
+int8_t dontmove[] = {nodir+1};
+int8_t movenorthwest[] = {northwest, nodir+1};
 
 #define ID 16
 
