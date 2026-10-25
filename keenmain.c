@@ -29,7 +29,7 @@
 static int16_t coverlist[600], *coverlistptr;
 int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
-Uint16 far *mapplane[4];		// points into map
+uint16_t far *mapplane[4];		// points into map
 int16_t mapwwide,mapheight;
 
 drawtype spritelist[500];
@@ -38,9 +38,9 @@ drawtype piclist[10];
 static drawtype *piclistptr;
 drawtype tilelist[100];
 static drawtype *tilelistptr;
-Uint16 spritesshown, picsshown, tilesshown;
+uint16_t spritesshown, picsshown, tilesshown;
 
-Uint16 tics;
+uint16_t tics;
 uint32_t lasttimecount;
 
 void (*uservect)(void);
@@ -49,7 +49,7 @@ int16_t ox, oy;	// tile origin
 int32_t originx, originy;	// origin in global units
 int32_t monxmax, monymax, originxmin, originymin;
 int32_t playerxmax, playerymax, originxmax, originymax;
-Uint16 EGApage;
+uint16_t EGApage;
 int16_t cyclespeed;
 
 boolean SNDstarted,KBDstarted;	// whether int handlers were started
@@ -415,7 +415,7 @@ void ReadLevel(int16_t number)
 
 #if VERSION <= VER_100
 	LoadFile(filename, picbuf);
-	RLEWExpand(picbuf, (Uint16 far*)bigbuffer);
+	RLEWExpand(picbuf, (uint16_t far*)bigbuffer);
 #else
 	handle = open(filename, O_BINARY);
 	fstat(handle, &fileinfo);
@@ -428,7 +428,7 @@ void ReadLevel(int16_t number)
 	buffPtr = (char far *)bigbuffer+((BIGBUFFERSIZE-1)-size);
 #endif
 	LoadFile(filename, buffPtr);
-	RLEWExpand(buffPtr, (Uint16 far*)bigbuffer);
+	RLEWExpand(buffPtr, (uint16_t far*)bigbuffer);
 #endif
 
 #if BIGBUFFERSIZE > 0x10000
@@ -439,15 +439,15 @@ void ReadLevel(int16_t number)
 	// 2 planes, meaning planesize will only ever be multiplied by 0 or 1.
 	// But let's omit the multiplication and simply assign the plane pointers by
 	// adding planesize to the previous plane pointer, just to be safe.
-	mapplane[0] = (Uint16 far *)((char huge *)bigbuffer + 32);
+	mapplane[0] = (uint16_t far *)((char huge *)bigbuffer + 32);
 	for (i=1; i<levelheader->planes; i++)
 	{
-		mapplane[i] = (Uint16 far *)((char huge *)(mapplane[i-1]) + levelheader->planesize);
+		mapplane[i] = (uint16_t far *)((char huge *)(mapplane[i-1]) + levelheader->planesize);
 	}
 #else
 	for (i=0; i<levelheader->planes; i++)
 	{
-		mapplane[i] = (Uint16 far *)(bigbuffer + i*levelheader->planesize + 32);
+		mapplane[i] = (uint16_t far *)(bigbuffer + i*levelheader->planesize + 32);
 	}
 #endif
 	mapwwide = levelheader->width;
@@ -516,7 +516,7 @@ static void AskQuit(void)
 #if EPISODE == 3 || (VER_100 <= VERSION && VERSION <= VER_120)
 int16_t JoyButton(void)
 {
-	Uint16 portval;
+	uint16_t portval;
 
 	portval = inp(0x201);
 	if (!(portval & 0x10))

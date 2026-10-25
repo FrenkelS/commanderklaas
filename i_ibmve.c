@@ -536,7 +536,7 @@ static void DrawTile16(unsigned int si, unsigned int di)
 
 extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
-static unsigned int far *viewporttoplefttile;
+static uint16_t far *viewporttoplefttile;
 static unsigned int *animtable;
 
 
@@ -575,7 +575,7 @@ static void DrawPage(void)
 //
 //====================
 
-extern unsigned int spritesshown, picsshown, tilesshown;
+extern uint16_t spritesshown, picsshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
 static unsigned int screenofs; // adjustment for panning and buffers from screenseg for UL corner
@@ -601,7 +601,7 @@ void VidRefresh(void)
 
 	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
 		
-	animtable = animtabletable[((getTimecountAsUint16() >> cyclespeed) & 6) >> 1];
+	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 
 //
 // refresh background tiles
@@ -1010,7 +1010,7 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
 	unsigned char far *src;
 	unsigned char far *dst;
-	Uint16 blocksize;
+	uint16_t blocksize;
 
 	blocksize = ((maxY-minY)*8) * SCREENWIDTH;
 	switch (dir)
@@ -1051,10 +1051,10 @@ void DoDrawPicFile(void far *buffer)
 {
 	int16_t y;
 
-	Uint16 segBlue      = FP_SEG(buffer);
-	Uint16 segGreen     = segBlue  + 0x200;
-	Uint16 segRed       = segGreen + 0x200;
-	Uint16 segIntensity = segRed   + 0x200;
+	uint16_t segBlue      = FP_SEG(buffer);
+	uint16_t segGreen     = segBlue  + 0x200;
+	uint16_t segRed       = segGreen + 0x200;
+	uint16_t segIntensity = segRed   + 0x200;
 
 	int16_t picoff    = 0;
 	int16_t screenoff = 4;
@@ -1156,7 +1156,7 @@ void BorderFlash(pobjtype *pob)
 	else
 	{
 		// flip border color (brown and cyan):
-		if ((getTimecountAsUint16() >> 6) & 1)
+		if ((getTimecountAsUint16_t() >> 6) & 1)
 		{
 			// set border color to brown:
 			regs.h.ah = 0x10;

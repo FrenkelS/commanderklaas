@@ -153,7 +153,7 @@ long getTimecount(void)
 }
 
 
-unsigned int getTimecountAsUint16(void)
+unsigned int getTimecountAsUint16_t(void)
 {
 	return getTimecount();
 }

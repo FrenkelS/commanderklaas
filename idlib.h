@@ -86,7 +86,7 @@ extern soundtype soundmode;
 extern char huge *SoundData;
 
 long getTimecount(void);
-unsigned int getTimecountAsUint16(void);
+unsigned int getTimecountAsUint16_t(void);
 void setTimecount(long tc);
 void StartupSound (void);
 void PlaySound (int sound);
@@ -199,7 +199,7 @@ long Verify(char *filename);
 char huge *increaseHugePointer(char huge *ptr);
 char far *normalizeFarPointer(char far *ptr);
 
-void RLEWExpand (unsigned int far *source, unsigned int far *dest);
+void RLEWExpand(uint16_t far *source, uint16_t far *dest);
 
 void RLEExpand(unsigned char far *source, unsigned char far *dest);
 
@@ -354,7 +354,7 @@ extern int numtiles;
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
 
-extern unsigned int EGApage;
+extern uint16_t EGApage;
 
 //
 // base drawing routines, x in bytes, y in lines
@@ -420,7 +420,7 @@ typedef struct { int width;
 
 extern char *_extension;
 
-extern unsigned int far *mapplane[4];		// points into map
+extern uint16_t far *mapplane[4];		// points into map
 extern int16_t mapwwide,mapheight;
 
 

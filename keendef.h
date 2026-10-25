@@ -56,11 +56,6 @@
 =============================================================================
 */
 
-//SDL-style integer types - just to make future SDL ports easier
-typedef unsigned int Uint16;
-//Note: only the game code (KEEN*.C) uses these!
-
-
 // compile-time checks that *should* work for any C/C++ compiler:
 
 #define VERIFY_EXPRESSION(expr, name) typedef char name[(expr)? 1 : -1];
@@ -68,7 +63,7 @@ typedef unsigned int Uint16;
 
 /*
 If you get a compiler error for any of the following lines, it means the size
-check has failed and you need to change the type declaration (see above) into
+check has failed and you need to change the type declaration into
 the correct base type for your compiler.
 */
 VERIFY_SIZE(uint8_t,  1);
@@ -346,7 +341,7 @@ typedef enum
 
 typedef struct
 {
-	Uint16 off, len;
+	uint16_t off, len;
 } linetype;
 
 
@@ -393,7 +388,7 @@ extern int32_t monxmax, monymax, originxmin, originymin;
 extern int32_t playerxmax, playerymax, originxmax, originymax;
 extern int16_t ox, oy;	// tile origin
 extern int32_t originx, originy;	// origin in global units
-extern Uint16 tilesshown;
+extern uint16_t tilesshown;
 
 extern gametype gamestate;
 
@@ -402,7 +397,7 @@ extern int32_t lastextra;
 extern boolean resetgame;
 extern exittype LevelDone;
 extern int16_t cyclespeed;
-extern Uint16 tics;
+extern uint16_t tics;
 extern objtype obon;
 
 extern int16_t numobj;
@@ -719,9 +714,9 @@ void Ack(void);
 =============================================================================
 */
 
-void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, Uint16 numlines);
+void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, uint16_t numlines);
 void PrepareText(char huge *textPtr);
-Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint16 maxlines);
+uint16_t GetLineOffsets(char huge *textPtr, linetype *lineoffs, uint16_t width, uint16_t maxlines);
 void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir);
 
 void PlayAnimation(int16_t *data);

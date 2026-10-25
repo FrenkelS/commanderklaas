@@ -1665,7 +1665,7 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 	move = false;
 	if (ob->xmove | ob->ymove)	// yes, that's a bitwise OR in the original code!
 	{
-		anim = ((getTimecountAsUint16() >> 4) & 3);
+		anim = ((getTimecountAsUint16_t() >> 4) & 3);
 		move++;
 	}
 	else
@@ -1697,7 +1697,7 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 	ob->x += ob->xmove;
 	ob->y += ob->ymove;
 
-	if (move && !((getTimecountAsUint16() >> 3) & 3))
+	if (move && !((getTimecountAsUint16_t() >> 3) & 3))
 	{
 		if (blocked)
 		{
@@ -2172,9 +2172,9 @@ void Ack(void)
 =====================
 */
 
-void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, Uint16 numlines)
+void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, uint16_t numlines)
 {
-	Uint16 i, line, off, len, fontoff;
+	uint16_t i, line, off, len, fontoff;
 
 	sx = x;
 	sy = y;
@@ -2230,7 +2230,7 @@ void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs,
 
 void PrepareText(char huge *textPtr)
 {
-	Uint16 i, len;
+	uint16_t i, len;
 	char c;
 
 #if VERSION >= VER_100
@@ -2287,10 +2287,10 @@ void PrepareText(char huge *textPtr)
 =====================
 */
 
-Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint16 maxlines)
+uint16_t GetLineOffsets(char huge *textPtr, linetype *lineoffs, uint16_t width, uint16_t maxlines)
 {
-	Uint16 line, off;
-	Uint16 linestart, state;
+	uint16_t line, off;
+	uint16_t linestart, state;
 
 	linestart = 0;
 	state = 0;

@@ -358,7 +358,7 @@ void UpdateObjHitbox(objtype *ob)
 
 void AccelerateX(int16_t amount)
 {
-	Uint16 i;
+	uint16_t i;
 
 	for (i=1; i<=tics; i++)
 	{
@@ -390,7 +390,7 @@ void AccelerateX(int16_t amount)
 
 void AccelerateY(int16_t max, int16_t amount)
 {
-	Uint16 i;
+	uint16_t i;
 
 	for (i=1; i<=tics; i++)
 	{
@@ -422,7 +422,7 @@ void AccelerateY(int16_t max, int16_t amount)
 
 void DoGravity(void)
 {
-	Uint16 i;
+	uint16_t i;
 
 	for (i=1; i<=tics; i++)
 	{
@@ -1098,7 +1098,7 @@ void ToggleSwitch(void)
 {
 	int16_t i;
 	pobjtype *pob;
-	Uint16 infoval;
+	uint16_t infoval;
 	int16_t tile;
 	int16_t tx, ty, x;
 	int32_t orgx, orgy;
@@ -1362,7 +1362,7 @@ void KeenWalk(void)
 			obon.shapenum = KEENWALKR1SPR;
 			if (floor < 3)
 			{
-				obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
+				obon.shapenum = obon.shapenum + ((getTimecountAsUint16_t() >> 4) & 3);
 			}
 			lastdir = obon.xspeed;
 		}
@@ -1371,15 +1371,15 @@ void KeenWalk(void)
 			obon.shapenum = KEENWALKL1SPR;
 			if (floor < 3)
 			{
-				obon.shapenum = obon.shapenum + ((getTimecountAsUint16() >> 4) & 3);
+				obon.shapenum = obon.shapenum + ((getTimecountAsUint16_t() >> 4) & 3);
 			}
 			lastdir = obon.xspeed;
 		}
 	}
 
-	if (obon.xspeed && ((getTimecountAsUint16() >> 4) & 1) && floor < 3)
+	if (obon.xspeed && ((getTimecountAsUint16_t() >> 4) & 1) && floor < 3)
 	{
-		if ((getTimecountAsUint16() >> 5) & 1)
+		if ((getTimecountAsUint16_t() >> 5) & 1)
 		{
 			PlaySound(KEENWLK2SND);
 		}
@@ -1395,7 +1395,7 @@ void KeenWalk(void)
 
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if ((getTimecountAsUint16() >> 4) & 1)
+		if ((getTimecountAsUint16_t() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1626,7 +1626,7 @@ void KeenJump(void)
 
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if ((getTimecountAsUint16() >> 4) & 1)
+		if ((getTimecountAsUint16_t() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1800,7 +1800,7 @@ void KeenPogoAir(void)
 	block = MoveObon();
 	if (block & BLOCK_RIGHT || block & BLOCK_LEFT)
 	{
-		if ((getTimecountAsUint16() >> 4) & 1)
+		if ((getTimecountAsUint16_t() >> 4) & 1)
 		{
 			PlaySound(KEENBLOKSND);
 		}
@@ -1914,7 +1914,7 @@ void KeenExit(void)
 	tx = obon.temp1;
 	ty = obon.temp2;
 	obon.xmove = tics*60;
-	obon.shapenum = ((getTimecountAsUint16() >> 4) & 3) + KEENWALKR1SPR;	// KEENWALKR1 to KEENWALKR4
+	obon.shapenum = ((getTimecountAsUint16_t() >> 4) & 3) + KEENWALKR1SPR;	// KEENWALKR1 to KEENWALKR4
 	lastdir = obon.xspeed;
 
 #if (EPISODE != 3)
@@ -1954,7 +1954,7 @@ void KeenDead(void)
 		obon.xspeed = RndT() - 128;
 		obon.yspeed = -400;
 	}
-	obon.shapenum = ((getTimecountAsUint16() >> 4) & 1) + KEENISDEAD1SPR;
+	obon.shapenum = ((getTimecountAsUint16_t() >> 4) & 1) + KEENISDEAD1SPR;
 
 	// no-clipping movement:
 	obon.xmove = obon.xspeed*tics;
@@ -2996,11 +2996,11 @@ exittype LevelLoop(int16_t currentlevel)
 		{
 			if (ankhtime > 250)
 			{
-				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16() >> 4) & 1) + GODHALOSPR);
+				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16_t() >> 4) & 1) + GODHALOSPR);
 			}
-			else if ((getTimecountAsUint16() >> 4) & 1)
+			else if ((getTimecountAsUint16_t() >> 4) & 1)
 			{
-				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16() >> 5) & 1) + GODHALOSPR);
+				RF_PlaceSprite(objlist[0].x - 8*PIXGLOBAL, objlist[0].y - 8*PIXGLOBAL, ((getTimecountAsUint16_t() >> 5) & 1) + GODHALOSPR);
 			}
 			if ((ankhtime -= tics) < 0)
 			{

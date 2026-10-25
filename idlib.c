@@ -1296,11 +1296,11 @@ void RLEExpand(unsigned char far *src, unsigned char far *dst)
 ======================
 */
 
-void RLEWExpand (unsigned int far *source, unsigned int far *dest)
+void RLEWExpand(uint16_t far *source, uint16_t far *dest)
 {
   long length;
   unsigned int value,count,i;
-  unsigned int far *end;
+  uint16_t far *end;
 
   length = *(long far *)source;
   end = dest + (length)/2;
