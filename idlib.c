@@ -22,8 +22,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <dos.h>
-
 #include "idlib.h"
 
 /*
@@ -46,7 +44,7 @@ volatile boolean		keydown[128];
 
 static int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
 
-static int MouseSensitivity;
+int MouseSensitivity;
 
 unsigned char key[8];
 static unsigned char keyB1,keyB2;
@@ -491,72 +489,6 @@ static ControlStruct ControlKBD ()
 
 
 /*
-============================
-=
-= ControlMouse
-=
-============================
-*/
-
-static ControlStruct ControlMouse ()
-{
- int newx,newy,		/* mickeys the mouse has moved */
-     xmove = 0,
-     ymove = 0;
- ControlStruct action;
- union REGS regs;
-
- regs.x.ax = 3;
- int86(0x33, &regs, &regs);		/* mouse status */
- newx = regs.x.cx;
- newy = regs.x.dx;
- action.button1 =  regs.x.bx & 1;
- action.button2 = (regs.x.bx & 2) >> 1;
-
- if ((newx-320)/2>MouseSensitivity)
- {
-   xmove = 1;
-   newx = newx - MouseSensitivity*2;
- }
- else if ((newx-320)/2<-MouseSensitivity)
- {
-   xmove = -1;
-   newx = newx + MouseSensitivity*2;
- }
- if ((newy-100)>MouseSensitivity)
- {
-   ymove = 1;
-   newy = newy - MouseSensitivity;
- }
- else if ((newy-100)<-MouseSensitivity)
- {
-   ymove = -1;
-   newy = newy + MouseSensitivity;
- }
-
-  regs.x.ax = 4;
-  regs.x.cx = newx;
-  regs.x.dx = newy;
-  int86(0x33, &regs, &regs);		/* set mouse status */
-
- switch (ymove*3+xmove)
- {
-   case -4: action.dir = northwest; break;
-   case -3: action.dir = north; break;
-   case -2: action.dir = northeast; break;
-   case -1: action.dir = west; break;
-   case  0: action.dir = nodir; break;
-   case  1: action.dir = east; break;
-   case  2: action.dir = southwest; break;
-   case  3: action.dir = south; break;
-   case  4: action.dir = southeast; break;
- }
-
- return (action);
-}
-
-
-/*
 =============================
 =
 = ControlJoystick (joy# = 1 / 2)
@@ -679,72 +611,6 @@ void ClearKeys (void)
 #endif
 }
 
-
-//==========================================================================
-
-/*
-===========================================
-=
-= Allocate a block aligned on a paragraph
-=
-===========================================
-*/
-
-static void far *lastparalloc;	// variable of the last block, so it can be freed right
-
-
-void far *getLastparalloc(void)
-{
-	return lastparalloc;
-}
-
-
-static void far *Z_Malloc(long size)
-{
-	unsigned int seg;
-	int r = _dos_allocmem((size + 15) / 16, &seg);
-	if (r == 0)
-		return MY_FP(seg, 0);
-	else
-		return NULL;
-}
-
-
-void Z_Free(void far *ptr)
-{
-	_dos_freemem(FP_SEG(ptr));
-}
-
-
-#if VERSION <= VER_100
-void freelastparalloc(void)
-{
-	Z_Free(lastparalloc);
-}
-#endif
-
-
-void huge *paralloc (long size)
-{
-	unsigned int seg;
-
-/* allocate a block with extra space */
-	int r = _dos_allocmem((size + 15) / 16, &seg);
-	if (r != 0)
-	//
-	// not enough memory!
-	//
-	{
-#if VERSION <= VER_100
-		Quit ("Out of memory!");
-#else
-		Quit ("Out of memory!  Try unloading your TSRs!");
-#endif
-	}
-
-	lastparalloc = MY_FP(seg, 0);
-	return lastparalloc;
-}
 
 //==========================================================================
 
@@ -1361,14 +1227,6 @@ void huge * bloadinLZW(char *filename)
 }
 
 
-static char huge *increaseHugePointer(char huge *ptr)
-{
-	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
-	linearAddress++;
-	return MY_FP(linearAddress >> 4, linearAddress & 15);
-}
-
-
 #define RESETCODE	0x100
 #define STOPCODE	0x101
 #define STARTCODE	0x102
@@ -1499,13 +1357,6 @@ static unsigned int LZW_ReadCode(void)
 //
 //====================================================
 
-static char far *normalizeFarPointer(char far *ptr)
-{
-	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
-	return MY_FP(linearAddress >> 4, linearAddress & 15);
-}
-
-
 void RLEExpand(unsigned char far *src, unsigned char far *dst)
 {
 	long srcLen = (*(long far *)src) - 1;
@@ -1620,11 +1471,12 @@ void InitRnd(boolean randomize)
 
 	if (randomize)
 	{
-		union REGS regs;
-		regs.h.ah = 0x2c;
-		int86(0x21, &regs, &regs); // GetSystemTime
-		RndArray[16] = regs.x.dx;
-		RndArray[ 4] = regs.x.dx ^ regs.x.cx; // init w/seconds values
+		unsigned long systemTime = GetSystemTime();
+		unsigned int cx = (systemTime >> 16);
+		unsigned int dx = systemTime;
+
+		RndArray[16] = dx;
+		RndArray[ 4] = dx ^ cx; // init w/seconds values
 	}
 
 	Rnd(0xffff); // warm up generator!
@@ -1692,10 +1544,8 @@ void InitRndT(boolean randomize)
 {
 	if (randomize)
 	{
-		union REGS regs;
-		regs.h.ah = 0x2c;
-		int86(0x21, &regs, &regs);
-		rndindex = regs.h.dl;
+		unsigned long systemTime = GetSystemTime();
+		rndindex = systemTime & 0xff;
 	}
 	else
 	{

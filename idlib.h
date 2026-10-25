@@ -146,6 +146,7 @@ int JoyButton (void);
 void CalibrateJoy (int joynum);
 void CalibrateKeys (void);
 
+ControlStruct ControlMouse (void);
 ControlStruct ControlPlayer (int player);
 
 #ifdef OLDKEYBOARD
@@ -190,6 +191,7 @@ int NoBiosKey(int parm);                                        /* ASM */
 
 void far *getLastparalloc(void);
 void freelastparalloc(void);
+void far *Z_Malloc(long size);
 void Z_Free(void far *ptr);
 void huge *paralloc (long size);
 void LoadFile(char *filename,char huge *buffer);
@@ -197,15 +199,18 @@ void SaveFile(char *filename, void huge *buffer, long size);
 void huge *bloadin (char *filename);
 void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
+char huge *increaseHugePointer(char huge *ptr);
+char far *normalizeFarPointer(char far *ptr);
 
 void RLEWExpand (unsigned int far *source, unsigned int far *dest);
 
 void RLEExpand(unsigned char far *source, unsigned char far *dest);
 
-void InitRnd (boolean randomize);                               /* ASM */
-int Rnd (int max);                                              /* ASM */
-void InitRndT (boolean randomize);                              /* ASM */
-int RndT (void);                                                /* ASM */
+void InitRnd (boolean randomize);
+int Rnd (int max);
+void InitRndT (boolean randomize);
+int RndT (void);
+unsigned long GetSystemTime(void);
 
 void ClearKeys (void);
 
@@ -370,6 +375,7 @@ void RF_ForceRefresh(void);
 void VidInitDraw(void);
 void VidRefresh(void);
 
+extern int			MouseSensitivity;
 
 /*
 ============================================================================

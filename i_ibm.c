@@ -386,6 +386,72 @@ void WaitVBL(int num)
 
 
 /*
+============================
+=
+= ControlMouse
+=
+============================
+*/
+
+ControlStruct ControlMouse ()
+{
+ int newx,newy,		/* mickeys the mouse has moved */
+     xmove = 0,
+     ymove = 0;
+ ControlStruct action;
+ union REGS regs;
+
+ regs.x.ax = 3;
+ int86(0x33, &regs, &regs);		/* mouse status */
+ newx = regs.x.cx;
+ newy = regs.x.dx;
+ action.button1 =  regs.x.bx & 1;
+ action.button2 = (regs.x.bx & 2) >> 1;
+
+ if ((newx-320)/2>MouseSensitivity)
+ {
+   xmove = 1;
+   newx = newx - MouseSensitivity*2;
+ }
+ else if ((newx-320)/2<-MouseSensitivity)
+ {
+   xmove = -1;
+   newx = newx + MouseSensitivity*2;
+ }
+ if ((newy-100)>MouseSensitivity)
+ {
+   ymove = 1;
+   newy = newy - MouseSensitivity;
+ }
+ else if ((newy-100)<-MouseSensitivity)
+ {
+   ymove = -1;
+   newy = newy + MouseSensitivity;
+ }
+
+  regs.x.ax = 4;
+  regs.x.cx = newx;
+  regs.x.dx = newy;
+  int86(0x33, &regs, &regs);		/* set mouse status */
+
+ switch (ymove*3+xmove)
+ {
+   case -4: action.dir = northwest; break;
+   case -3: action.dir = north; break;
+   case -2: action.dir = northeast; break;
+   case -1: action.dir = west; break;
+   case  0: action.dir = nodir; break;
+   case  1: action.dir = east; break;
+   case  2: action.dir = southwest; break;
+   case  3: action.dir = south; break;
+   case  4: action.dir = southeast; break;
+ }
+
+ return (action);
+}
+
+
+/*
 ===============================
 =
 = ReadJoystick
@@ -441,6 +507,100 @@ void ReadJoystick (int joynum,int *xcount,int *ycount)
 int GetJoystickButtons(void)
 {
 	return inp(0x201);
+}
+
+
+//==========================================================================
+
+
+/*
+===========================================
+=
+= Allocate a block aligned on a paragraph
+=
+===========================================
+*/
+
+static void far *lastparalloc;	// variable of the last block, so it can be freed right
+
+
+void far *getLastparalloc(void)
+{
+	return lastparalloc;
+}
+
+
+void far *Z_Malloc(long size)
+{
+	unsigned int seg;
+	int r = _dos_allocmem((size + 15) / 16, &seg);
+	if (r == 0)
+		return MY_FP(seg, 0);
+	else
+		return NULL;
+}
+
+
+void Z_Free(void far *ptr)
+{
+	_dos_freemem(FP_SEG(ptr));
+}
+
+
+#if VERSION <= VER_100
+void freelastparalloc(void)
+{
+	Z_Free(lastparalloc);
+}
+#endif
+
+
+void huge *paralloc (long size)
+{
+	unsigned int seg;
+
+/* allocate a block with extra space */
+	int r = _dos_allocmem((size + 15) / 16, &seg);
+	if (r != 0)
+	//
+	// not enough memory!
+	//
+	{
+#if VERSION <= VER_100
+		Quit ("Out of memory!");
+#else
+		Quit ("Out of memory!  Try unloading your TSRs!");
+#endif
+	}
+
+	lastparalloc = MY_FP(seg, 0);
+	return lastparalloc;
+}
+
+
+char huge *increaseHugePointer(char huge *ptr)
+{
+	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	linearAddress++;
+	return MY_FP(linearAddress >> 4, linearAddress & 15);
+}
+
+
+char far *normalizeFarPointer(char far *ptr)
+{
+	unsigned long linearAddress = ((unsigned long)FP_SEG(ptr) << 4) + FP_OFF(ptr);
+	return MY_FP(linearAddress >> 4, linearAddress & 15);
+}
+
+
+unsigned long GetSystemTime(void)
+{
+	union REGS regs;
+
+	regs.h.ah = 0x2c;
+	int86(0x21, &regs, &regs); // GetSystemTime
+
+	return ((unsigned long)regs.x.cx << 16) | regs.x.dx;
 }
 
 
