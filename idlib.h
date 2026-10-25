@@ -99,7 +99,6 @@ extern char ch,str[80];		// scratch variables
 
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
 
-extern unsigned int egasprites[5];	// spriteptr for each plane
 
 /*
 ============================================================================
@@ -397,11 +396,6 @@ extern int numtiles;
 
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
-extern pictype huge *pictable;
-
-extern void huge *charptr;		// 8*8 tileset
-extern void huge *tileptr;		// 16*16 tileset
-extern void huge *picptr;		// any size picture set
 
 extern unsigned screenseg;		// normally 0xa000
 

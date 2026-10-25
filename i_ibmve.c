@@ -34,14 +34,14 @@ static const unsigned int ylookup[264] =
 spritetype image;
 spritetype huge *spritetable;
 int numtiles;
-unsigned int drawseg;
-unsigned int screenstart;
-int screenpan;
-void huge *charptr;		// 8*8 tileset
-void huge *tileptr;		// 16*16 tileset
-pictype huge *pictable;
-void huge *picptr;		// any size picture set
-unsigned int egasprites[5];	// spriteptr for each plane
+static unsigned int drawseg;
+static unsigned int screenstart;
+static int screenpan;
+static void huge *charptr;		// 8*8 tileset
+static void huge *tileptr;		// 16*16 tileset
+static pictype huge *pictable;
+static void huge *picptr;		// any size picture set
+static unsigned int egasprites[5];	// spriteptr for each plane
 
 
 //====================
