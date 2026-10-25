@@ -33,15 +33,15 @@ warptype warpspots[] =
 	{62*TILEGLOBAL, 37*TILEGLOBAL, 0}
 };
 
-boolean showIntro = true;
+static boolean showIntro = true;
 
-char helpfile[13] = "HELPTEXT.";
+static char helpfile[13] = "HELPTEXT.";
 #if VERSION >= VER_100
-char endfile[13] = "ENDTEXT.";
+static char endfile[13] = "ENDTEXT.";
 #endif
-char storyfile[13] = "STORYTXT.";
+static char storyfile[13] = "STORYTXT.";
 #if VERSION >= VER_100
-char previewfile[13] = "PREVIEWS.";
+static char previewfile[13] = "PREVIEWS.";
 #endif
 
 
@@ -141,7 +141,7 @@ char huge *storytxtPtr;
 Sint16 messiecount;
 #endif
 
-entrancetype entrances[NUMLEVELS];
+static entrancetype entrances[NUMLEVELS];
 linetype line_offsets[MAXTEXTLINES];
 boolean restoredGame;
 char huge *helptextPtr;

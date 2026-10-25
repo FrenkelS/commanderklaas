@@ -440,7 +440,6 @@ extern Sint16 messiecount, messieshape, messiecooldown;
 extern Sint16 messieoldtilex, messieoldtiley, messiestate;
 #endif
 
-extern entrancetype entrances[NUMLEVELS];
 extern boolean restoredGame, forcemenu;
 extern Sint16 LevelNumber;
 extern Sint16 infoBlockMask;
@@ -653,7 +652,6 @@ exittype LevelLoop(Sint16 currentlevel);
 =============================================================================
 */
 
-extern boolean showIntro;
 extern Sint16 storyanim[];
 
 void DemoLoop(void);
