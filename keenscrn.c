@@ -1426,7 +1426,7 @@ void PrintGrey(char *text)
 ==============================================================================
 */
 
-objtype mapkeen;
+static objtype mapkeen;
 
 
 /*
