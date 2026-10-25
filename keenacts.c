@@ -28,7 +28,7 @@
 ==============================================================================
 */
 
-Sint16 itemScores[] = {500, 100, 200, 1000, 5000};
+static const Sint16 itemScores[] = {500, 100, 200, 1000, 5000};
 
 objtype obon;
 
@@ -37,7 +37,7 @@ ControlStruct ctrl, ctrl2;
 pobjtype pobjlist[MAXPOBJECTS];
 Sint16 pobjcount;
 
-Sint16 switchxtile, switchytile;
+static Sint16 switchxtile, switchytile;
 boolean lightson;
 
 objtype obon;
@@ -46,7 +46,7 @@ objtype obon;
 Sint16 ankhtime;
 #endif
 
-boolean buttontouched;
+static boolean buttontouched;
 
 /*
 ==============================================================================
