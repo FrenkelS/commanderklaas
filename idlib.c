@@ -758,21 +758,6 @@ void far *getLastparalloc(void)
 }
 
 
-#if defined __TURBOC__ && __TURBOC__ < 0x0297
-static int _dos_allocmem(unsigned int size, unsigned int* seg)
-{
-	int r = allocmem(size, seg);
-	if (r == -1)
-		return 0;
-	else
-		return r;
-}
-
-
-#define _dos_freemem freemem
-#endif
-
-
 static void far *Z_Malloc(long size)
 {
 	unsigned int seg;

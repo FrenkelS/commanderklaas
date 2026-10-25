@@ -37,22 +37,24 @@
 #define _dos_setvect setvect
 
 #define outpw outport
+
+#define _dos_freemem freemem
+int _dos_allocmem(unsigned int size, unsigned int* seg);
 #endif
+
 
 #if defined __WATCOMC__
 void harderr(int (*handler)());
 void hardresume (int __axret);
 #endif
 
+
 #if defined __IA16_SYS_MSDOS
 void harderr(int (*handler)());
 void hardresume (int __axret);
 
 #define _chain_intr(func) func()
-#endif
 
-
-#if defined __IA16_SYS_MSDOS
 #define far  __far
 #define huge __far
 
