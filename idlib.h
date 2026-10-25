@@ -193,7 +193,7 @@ void freelastparalloc(void);
 void Z_Free(void far *ptr);
 void huge *paralloc (long size);
 void LoadFile(char *filename,char huge *buffer);
-void SaveFile(char *filename,char huge *buffer, long size);
+void SaveFile(char *filename, void huge *buffer, long size);
 void huge *bloadin (char *filename);
 void huge *bloadinLZW (char *filename);
 long Verify(char *filename);

@@ -829,7 +829,7 @@ static void _ffwrite(void huge* ptr, long size, FILE* fp)
 }
 
 
-void SaveFile(char *filename,char huge *buffer, long size)
+void SaveFile(char *filename, void huge *buffer, long size)
 {
 	FILE *fp = fopen(filename, "wb");
 	_ffwrite(buffer, size, fp);

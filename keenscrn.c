@@ -16,8 +16,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <dos.h>
-
 #include "keendef.h"
 
 /*
@@ -453,7 +451,7 @@ void SaveMenu(void)
 	gamestate.worldoriginy = worldCamY;
 	gamestate.worldx = worldkeenx;
 	gamestate.worldy = worldkeeny;
-	SaveFile(filename, MY_FP(FP_SEG(&gamestate), FP_OFF(&gamestate)), sizeof(gamestate));
+	SaveFile(filename, &gamestate, sizeof(gamestate));
 
 #if VERSION >= VER_100
 	ExpWin(29, 3);
