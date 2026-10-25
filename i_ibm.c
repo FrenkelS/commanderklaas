@@ -8,7 +8,12 @@ volatile int NBKscan;
 volatile char keydown[128];
 boolean passtobios;
 
+
+#if defined __DJGPP__ 
+static _go32_dpmi_seginfo oldint9, newint9;
+#else
 static void interrupt far (*oldint9)(void);
+#endif
 
 
 soundtype soundmode;
@@ -20,7 +25,12 @@ static int far *pausesndPtr;
 static unsigned char pausepriority;
 static int pauseintcount;
 
+#if defined __DJGPP__ 
+static _go32_dpmi_seginfo oldint8, newint8;
+#else
 static void interrupt far (*oldint8)(void);
+#endif
+
 static volatile long timecount; // fast timer tics since startup
 static volatile int intcount; // counter for extraints, call OldInt8 at 0
 
@@ -68,8 +78,7 @@ static void interrupt far Int9Isr(void)
 
 void StartupKbd(void)
 {
-	oldint9 = _dos_getvect(9);
-	_dos_setvect(9, Int9Isr);
+	replaceInterrupt(oldint9, newint9, 9, Int9Isr);
 }
 
 
@@ -83,7 +92,7 @@ static void ShutdownKbd(void)
 {
 	int far *flags = MY_FP(0x40, 0x17);
 
-	_dos_setvect(9, oldint9);
+	restoreInterrupt(9, oldint9, newint9);
 
 	*flags &= 0xfcf0; // clear ctrl/alt/shift flags
 }
@@ -239,9 +248,9 @@ void StartupSound(void)
 
 	outp(0x61, inp(0x61) & 0xfd); // turn speaker off
 
-	oldint8 = _dos_getvect(8);
+	replaceInterrupt(oldint8, newint8, 8, UpdateSPKR);
+
 	intcount = 8;
-	_dos_setvect(8, UpdateSPKR);
 
 	_disable();
 
@@ -271,7 +280,7 @@ static void ShutdownSound(void)
 
 	_enable();
 
-	_dos_setvect(8, oldint8);
+	restoreInterrupt(8, oldint8, newint8);
 
 	outp(0x61, inp(0x61) & 0xfd); // turn speaker off
 }
@@ -663,7 +672,7 @@ int ErrorHandler(void)
 		printf("your computer, because things might not\n");
 		printf("work correctly now.");
 		
-		_dos_setvect(0x24, olderror);
+		replaceInterrupt(0x24, olderror, newerror);
 		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
 		// restored when this code aborts, leaving the system in a bad state.
 #else
@@ -697,7 +706,7 @@ int ErrorHandler(void)
 #if VERSION <= VER_100
 		printf("Please reset your computer. Programs will not load correctly now.\n");
 		
-		_dos_setvect(0x24, olderror);
+		replaceInterrupt(0x24, olderror, newerror);
 		// BUG: interrupt handlers for timer (sound) and keyboard haven't been
 		// restored when this code aborts, leaving the system in a bad state.
 #else
