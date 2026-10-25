@@ -1230,9 +1230,6 @@ int level/*,bestlevel*/;
 
 char *_extension = "PCR";
 
-//unsigned far *mapplane[4];		// points into map
-//int	mapwwide,mapheight;
-
 
 ////////////////////////
 //
@@ -1342,15 +1339,15 @@ void SaveCtrls (void)
 
 static unsigned long lzw_bitbuffer;
 static int lzw_codelen, lzw_maxcodelen, lzw_bitsavail;
-static unsigned lzw_maxcode, lzw_tablesize;
+static unsigned int lzw_maxcode, lzw_tablesize;
 static char huge *lzw_dest;
 static char huge *lzw_compbuf;
 static unsigned char lzw_stack[LZW_STACKSIZE];
-static unsigned huge *lzw_codes;
+static unsigned int huge *lzw_codes;
 static unsigned char huge *lzw_values;
 
-static unsigned LZW_ReadCode(void);
-static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code);
+static unsigned int LZW_ReadCode(void);
+static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned int code);
 static void LZW_Decompress(void);
 
 void huge * bloadinLZW(char *filename)
@@ -1400,7 +1397,7 @@ void huge * bloadinLZW(char *filename)
 	}
 	lzw_codelen = 9;
 	lzw_maxcode = (1 << lzw_codelen)-1;
-	lzw_codes = Z_Malloc(lzw_tablesize*sizeof(unsigned));
+	lzw_codes = Z_Malloc(lzw_tablesize*sizeof(unsigned int));
 #if VERSION > VER_100
 	if (lzw_codes == NULL)
 		Quit("Out of memory!  Try unloading your TSRs!");
@@ -1438,7 +1435,7 @@ static char huge *increaseHugePointer(char huge *ptr)
 static void LZW_Decompress(void)
 {
 	unsigned char *ptr;
-	unsigned code, nextcode, prevcode, prevval;
+	unsigned int code, nextcode, prevcode, prevval;
 	boolean fresh;
 
 	nextcode = STARTCODE;
@@ -1496,7 +1493,7 @@ static void LZW_Decompress(void)
 	}
 }
 
-static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code)
+static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned int code)
 {
 	int count = 0;
 
@@ -1516,9 +1513,9 @@ static unsigned char * LZW_ExpandCode(unsigned char *stackptr, unsigned code)
 	return stackptr;
 }
 
-static unsigned LZW_ReadCode(void)
+static unsigned int LZW_ReadCode(void)
 {
-	unsigned code;
+	unsigned int code;
 	int val;
 
 	// fill the bit buffer:
@@ -1609,11 +1606,11 @@ void RLEExpand(unsigned char far *src, unsigned char far *dst)
 ======================
 */
 
-void RLEWExpand (unsigned far *source, unsigned far *dest)
+void RLEWExpand (unsigned int far *source, unsigned int far *dest)
 {
   long length;
-  unsigned value,count,i;
-  unsigned far *end;
+  unsigned int value,count,i;
+  unsigned int far *end;
 
   length = *(long far *)source;
   end = dest + (length)/2;
@@ -1695,7 +1692,7 @@ void InitRnd(boolean randomize)
 
 //=================================================
 //
-// unsigned Random (unsigned maxval)
+// unsigned Random (unsigned int maxval)
 // Return a random # between 0-?
 //
 //=================================================

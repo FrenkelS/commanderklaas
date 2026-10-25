@@ -59,7 +59,7 @@ extern char ch,str[80];		// scratch variables
 #define LABS(x) ((long)(x)>0?(x):-(x))
 
 // The MK_FP macro breaks when seg is a long int or a far pointer, here's a workaround:
-#define MY_FP(seg, ofs) MK_FP((unsigned)(seg), (ofs))
+#define MY_FP(seg, ofs) MK_FP((unsigned int)(seg), (ofs))
 
 #define UNUSED(x)	(x = x)	// for pesky compiler / lint warnings
 
@@ -75,16 +75,16 @@ extern char ch,str[80];		// scratch variables
 
 typedef enum {off,spkr} soundtype;
 
-typedef struct {unsigned start;
+typedef struct {unsigned int start;
 		byte priority;
 		byte samplerate;
 		char name[12];} spksndtype;
 
 typedef struct {char id[4];
-		unsigned filelength;
-		unsigned filler[5];
+		unsigned int filelength;
+		unsigned int filler[5];
 		spksndtype sounds[63];
-		unsigned freqdata[];} SPKRtable;
+		unsigned int freqdata[];} SPKRtable;
 
 
 extern soundtype soundmode;
@@ -202,7 +202,7 @@ void huge *bloadin (char *filename);
 void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
 
-void RLEWExpand (unsigned far *source, unsigned far *dest);
+void RLEWExpand (unsigned int far *source, unsigned int far *dest);
 
 void RLEExpand(unsigned char far *source, unsigned char far *dest);
 
@@ -305,7 +305,7 @@ void FadeIn (void);
 #define NUMPICS 64
 #define NUMSPRITES 10
 
-extern unsigned EGADATASTART;
+extern unsigned int EGADATASTART;
 
 typedef struct
 {
@@ -313,17 +313,17 @@ typedef struct
 	long spritesize;
 	long picinfoStart;
 	long sprinfoStart;
-	unsigned numTile8s;
+	unsigned int numTile8s;
 	long offTile8s;
-	unsigned field_16;		// never used
+	unsigned int field_16;		// never used
 	long field_18;	// never used
 #if VERSION >= VER_132
-	unsigned field_1C;		// never used
+	unsigned int field_1C;		// never used
 	long field_1E;	// never used
 #endif
-	unsigned numTile16s;
+	unsigned int numTile16s;
 	long offTile16s;
-	unsigned numPics;
+	unsigned int numPics;
 	long offPics;
 	int numSprites;
 	long offSprites;
@@ -354,9 +354,9 @@ extern int numtiles;
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
 
-extern unsigned screenseg;		// normally 0xa000
+extern unsigned int screenseg;		// normally 0xa000
 
-extern unsigned EGApage;
+extern unsigned int EGApage;
 
 //
 // base drawing routines, x in bytes, y in lines
@@ -367,7 +367,7 @@ void DrawTile (int x, int y, int tilenum);
 void DrawPic (int x, int y, int picnum);
 void DrawSprite (int xcoord, int ycoord, int spritenum);
 
-extern unsigned tile_anim0[], tile_anim1[], tile_anim2[], tile_anim3[];
+extern unsigned int tile_anim0[], tile_anim1[], tile_anim2[], tile_anim3[];
 extern void (*uservect)(void);
 
 void RF_ForceRefresh(void);
@@ -416,12 +416,12 @@ typedef struct { int width;
 		 int screeny;
 		 int screenw;
 		 int screenh;
-		 unsigned planesize;
+		 unsigned int planesize;
 	       } LevelDef;
 
 extern char *_extension;
 
-extern unsigned far *mapplane[4];		// points into map
+extern unsigned int far *mapplane[4];		// points into map
 extern int mapwwide,mapheight;
 
 

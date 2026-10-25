@@ -103,14 +103,14 @@ void LoadGraphics(void)
 	long spriteplanesize;
 	int i, plane, p;
 	boolean compression;
-	unsigned size, width, height;
+	unsigned int size, width, height;
 	unsigned char extrabits;
 	grheadtype far *grhead;
 	void huge *spritebuffer;
 	void huge *latchbuffer;
 	void far *spritebufferstart;
 	void far *latchbufferstart;
-	unsigned bufseg;
+	unsigned int bufseg;
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
@@ -485,7 +485,7 @@ unsigned int screenseg;
 
 
 #define MAXTILES 700
-unsigned tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
 
 static void DrawTile16(unsigned int si, unsigned int di)
