@@ -36,8 +36,6 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#include <conio.h>
-
 
 #include "compiler.h"
 

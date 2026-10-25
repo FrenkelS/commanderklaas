@@ -1,3 +1,5 @@
+#include <conio.h>
+
 #include "keendef.h"
 
 
