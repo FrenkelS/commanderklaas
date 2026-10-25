@@ -1083,3 +1083,98 @@ void DoDrawPicFile(void far *buffer)
 	}
 	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 }
+
+
+/*
+=====================
+=
+= TurnLightsOn
+=
+=====================
+*/
+
+void TurnLightsOn(void)
+{
+	union REGS regs;
+	struct SREGS sregs;
+
+	lightson = true;
+	WaitVBL(1);
+
+	// set palette:
+	sregs.es  = FP_SEG(&colors[3]);
+	regs.x.dx = FP_OFF(&colors[3]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+}
+
+
+/*
+=====================
+=
+= TurnLightsOff
+=
+=====================
+*/
+
+void TurnLightsOff(void)
+{
+	union REGS regs;
+	struct SREGS sregs;
+
+	lightson = false;
+	WaitVBL(1);
+
+	// set palette:
+	sregs.es  = FP_SEG(&colors[1]);
+	regs.x.dx = FP_OFF(&colors[1]);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+}
+
+
+/*
+=====================
+=
+= BorderFlash
+=
+=====================
+*/
+
+void BorderFlash(pobjtype *pob)
+{
+	union REGS regs;
+
+	pob->temp1 = pob->temp1 + tics;
+	if (pob->temp1 > 300)
+	{
+		// set border color to cyan:
+		regs.h.ah = 0x10;
+		regs.h.al = 1;
+		regs.h.bh = 3;
+		int86(0x10, &regs, &regs);
+
+		// remove flasher object:
+		pob->type = POBJ_NOTHING;
+	}
+	else
+	{
+		// flip border color (brown and cyan):
+		if ((getTimecountAsUint16() >> 6) & 1)
+		{
+			// set border color to brown:
+			regs.h.ah = 0x10;
+			regs.h.al = 1;
+			regs.h.bh = 14;
+			int86(0x10, &regs, &regs);
+		}
+		else
+		{
+			// set border color to cyan:
+			regs.h.ah = 0x10;
+			regs.h.al = 1;
+			regs.h.bh = 3;
+			int86(0x10, &regs, &regs);
+		}
+	}
+}
