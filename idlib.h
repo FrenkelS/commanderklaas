@@ -466,7 +466,7 @@ typedef struct { int width;
 extern char *_extension;
 
 extern unsigned far *mapplane[4];		// points into map
-extern int mapbwide,mapwwide,mapwidthextra,mapheight;
+extern int mapwwide,mapheight;
 
 
 //

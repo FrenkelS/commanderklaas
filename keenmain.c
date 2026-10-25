@@ -30,11 +30,12 @@ static Sint16 coverlist[600], *coverlistptr;
 Sint16 oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 Uint16 far *mapplane[4];		// points into map
-Sint16 mapbwide,mapwwide,mapwidthextra,mapheight;
+Sint16 mapwwide,mapheight;
 
 drawtype spritelist[500];
 static drawtype *spritelistptr;
-drawtype piclist[10], *piclistptr;
+drawtype piclist[10];
+static drawtype *piclistptr;
 drawtype tilelist[100];
 static drawtype *tilelistptr;
 Uint16 spritesshown, picsshown, tilesshown;
@@ -451,8 +452,6 @@ void ReadLevel(Sint16 number)
 #endif
 	mapwwide = levelheader->width;
 	mapheight = levelheader->height;
-	mapbwide = mapwwide*2;
-	mapwidthextra = mapbwide - 2*PORTTILESWIDE;
 
 	originxmin = 2*TILEGLOBAL;
 	originymin = 2*TILEGLOBAL;
