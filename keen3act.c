@@ -2644,7 +2644,7 @@ void DoFinale(void)
 	TypeText("The End...\n For now!\n");
 	Print("    ");
 	ClearKeys();
-	Get();
+	GetChar();
 
 	// normalize horizontal screen position (for DrawTextScreen/ShowText)
 	TILE_ALIGN(originx);

@@ -1504,7 +1504,7 @@ static void ShowMessage(void)
 	sy = screencentery + 5;
 	PrintC("Press ENTER:");
 	ClearKeys();
-	while ((Get() & 0xFF) != CHAR_ENTER) /* do nothing */ ;
+	while ((GetChar()) != CHAR_ENTER) /* do nothing */ ;
 
 	RF_ForceRefresh();
 	ClearKeys();

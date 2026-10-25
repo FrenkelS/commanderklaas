@@ -410,7 +410,7 @@ void SaveMenu(void)
 		Print("    1-9 or ESC:");
 		do
 		{
-			c = Get() & 0xFF;
+			c = GetChar();
 		} while (c != CHAR_ESCAPE && !(c >= '1' && c <= '9'));
 
 		if (c == CHAR_ESCAPE)
@@ -427,7 +427,7 @@ void SaveMenu(void)
 			Print("Overwrite it?:");
 			do
 			{
-				c = toupper(Get() & 0xFF);
+				c = toupper(GetChar());
 			} while(c != CHAR_ESCAPE && c != 'Y' && c != 'N');
 			
 			if (c == CHAR_ESCAPE)
@@ -458,7 +458,7 @@ void SaveMenu(void)
 	Print("You can continue this game\n");
 	Print("from the Main Menu next time\n");
 	Print("you play. Press a key:");
-	Get();
+	GetChar();
 #endif
 }
 
@@ -498,7 +498,7 @@ boolean RestoreMenu(void)
 #endif
 		do
 		{
-			c = Get() & 0xFF;
+			c = GetChar();
 		} while (!(c >= '1' && c <= '9') && c != CHAR_ESCAPE);
 
 		if (c == CHAR_ESCAPE)
@@ -521,7 +521,7 @@ boolean RestoreMenu(void)
 				Print("  That game hasn't\n");
 				Print("  been saved yet!:");
 #endif
-				Get();
+				GetChar();
 			}
 			else if (size == sizeof(gamestate))
 			{
@@ -538,7 +538,7 @@ boolean RestoreMenu(void)
 				// other strings above.
 				Print("That file is incompatible\n");
 				Print("with this verion of CK:");
-				Get();
+				GetChar();
 			}
 		}
 

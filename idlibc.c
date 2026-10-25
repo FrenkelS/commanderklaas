@@ -307,7 +307,7 @@ void CalibrateKeys (void)
   {
     sx=hx;
     sy=hy;
-    ch=Get() % 256;
+    ch=GetChar();
     if (ch<'0' || ch>'9')
       continue;
     select = ch - '0';
@@ -1112,12 +1112,12 @@ void ExpWinV (int width, int height)
 
 /////////////////////////
 //
-// Get
+// GetChar
 // Flash a cursor at sx,sy and waits for a user NoBiosKey
 //
 /////////////////////////
 
-int Get (void)
+char GetChar(void)
 {
  int cycle,key;
 
@@ -1241,7 +1241,7 @@ int Input(char *string,int max)
 	int count=0,loop;
 
 	do {
-		key=toupper(Get()&0xff);
+		key=toupper(GetChar());
 		if ((key==127 || key==8)&&count>0)
 		{
 			count--;

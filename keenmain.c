@@ -480,7 +480,7 @@ static void AskQuit(void)
 	{
 		ExpWin(12, 1);
 		Print("Quit (Y/N)?");
-		ch = toupper(Get() & 0xFF);
+		ch = toupper(GetChar());
 		if (ch == 'Y')
 		{
 			Quit("");
@@ -491,7 +491,7 @@ static void AskQuit(void)
 		ExpWin(20, 2);
 		Print("Quit to (D)os or\n");
 		Print("(T)itle:");
-		ch = toupper(Get() & 0xFF);
+		ch = toupper(GetChar());
 		if (ch == 'D')
 		{
 			Quit("");
@@ -700,7 +700,7 @@ boolean DoFkeys(void)
 		ClearKeys();
 		ExpWin(13, 1);
 		Print("Sound (Y/N)?");
-		ch = toupper(Get() & 0xFF);
+		ch = toupper(GetChar());
 		if (ch == 'N')
 		{
 			soundmode = off;
@@ -842,7 +842,7 @@ static void DoCheat(void)
 	infoBlockMask = 0;	// doesn't work (ControlMapKeen ALWAYS resets it)
 #endif
 
-	Get();	// wait for a keypress (with animated cursor)
+	GetChar();	// wait for a keypress (with animated cursor)
 
 	RF_ForceRefresh();
 	RF_Refresh();
@@ -1184,7 +1184,7 @@ void HandleUserKeys(void)
 		{
 			Print("God mode disabled");
 		}
-		Get();	// wait for a keypress (with animated cursor)
+		GetChar();	// wait for a keypress (with animated cursor)
 		RF_ForceRefresh();
 		// BUG: timing gets messed up here!
 	}

@@ -431,7 +431,7 @@ extern int MouseSensitivity;
 extern int sx,sy,leftedge, screencenterx ,screencentery, segoffset;
 extern int win_xl,win_yl,win_xh,win_yh;
 
-int Get (void);
+char GetChar(void);
 int Input(char *string,int max);
 void Print (const char *str);
 void PrintC(char *string);

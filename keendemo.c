@@ -283,7 +283,8 @@ Sint16 ErrorHandler(void)
 {
 	enum {IGNORE=0, RETRY, ABORT};
 
-	Sint16 scan, videomode;
+	char scan;
+	Sint16 videomode;
 	Sint32 orgx, orgy;
 	Uint8 palette[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3};
 	union REGS regs;
@@ -314,7 +315,7 @@ Sint16 ErrorHandler(void)
 		regs.x.ax = 0x1002;
 		int86x(0x10, &regs, &regs, &sregs);
 
-		scan = Get();
+		scan = GetChar();
 
 		originx = orgx;
 		originy = orgy;
@@ -349,7 +350,7 @@ Sint16 ErrorHandler(void)
 		hardresume(ABORT);
 	}
 
-	if ((scan & 0xFF) != CHAR_ESCAPE)	// didn't hit Escape?
+	if (scan != CHAR_ESCAPE)	// didn't hit Escape?
 	{
 		hardresume(RETRY);
 	}
