@@ -16,7 +16,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <conio.h>
 #include <dos.h>
 
 #include "keendef.h"
@@ -546,9 +545,6 @@ Sint16 JoyButton(void)
 void DrawPicFile(char *filename)
 {
 	void far *buffer;
-	Sint16 picoff, screenoff;
-	Sint16 y;
-	Sint16 segBlue, segGreen, segRed, segIntensity;
 
 #if VERSION <= VER_100
 	buffer = picbuf;
@@ -561,32 +557,11 @@ void DrawPicFile(char *filename)
 	RLEExpand(buffer, bigbuffer);
 #endif
 
-	segBlue = FP_SEG(buffer);
-	segGreen = segBlue + 0x200;
-	segRed = segGreen + 0x200;
-	segIntensity = segRed + 0x200;
-
-	picoff = 0;
-	screenoff = 4;
 	originx = originy = 0;
 	RF_Clear();
 	RF_Refresh();
 
-	outpw(GC_INDEX, GC_MODE);	// read mode 0
-	for (y=0; y<200; y++)
-	{
-		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segBlue,      picoff), 40);
-		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segGreen,     picoff), 40);
-		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segRed,       picoff), 40);
-		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segIntensity, picoff), 40);
-		picoff += 40;
-		screenoff += SCREENWIDTH;
-	}
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+	DoDrawPicFile(buffer);
 
 	RF_ForceRefresh();
 

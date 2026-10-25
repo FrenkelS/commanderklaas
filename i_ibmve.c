@@ -1049,3 +1049,37 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 		break;
 	}
 }
+
+
+void DoDrawPicFile(void far *buffer)
+{
+	Sint16 y;
+
+	Uint16 segBlue      = FP_SEG(buffer);
+	Uint16 segGreen     = segBlue  + 0x200;
+	Uint16 segRed       = segGreen + 0x200;
+	Uint16 segIntensity = segRed   + 0x200;
+
+	Sint16 picoff    = 0;
+	Sint16 screenoff = 4;
+
+	outpw(GC_INDEX, GC_MODE);	// read mode 0
+	for (y = 0; y < 200; y++)
+	{
+		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segBlue,      picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segGreen,     picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segRed,       picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segIntensity, picoff), 40);
+
+		picoff    += 40;
+		screenoff += SCREENWIDTH;
+	}
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+}

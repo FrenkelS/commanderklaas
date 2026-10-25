@@ -466,6 +466,7 @@ boolean RF_PlaceTile(Sint32 x, Sint32 y, Sint16 tilenum);
 
 void ReadLevel(Sint16 number);
 void DrawPicFile(char *filename);
+void DoDrawPicFile(void far *buffer);
 void SaveScreenshot(void);
 boolean DoFkeys(void);
 void GivePoints(Sint16 toadd);
