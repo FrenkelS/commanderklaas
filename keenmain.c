@@ -26,11 +26,11 @@
 =============================================================================
 */
 
-static Sint16 coverlist[600], *coverlistptr;
-Sint16 oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+static int16_t coverlist[600], *coverlistptr;
+int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 Uint16 far *mapplane[4];		// points into map
-Sint16 mapwwide,mapheight;
+int16_t mapwwide,mapheight;
 
 drawtype spritelist[500];
 static drawtype *spritelistptr;
@@ -45,12 +45,12 @@ uint32_t lasttimecount;
 
 void (*uservect)(void);
 
-Sint16 ox, oy;	// tile origin
+int16_t ox, oy;	// tile origin
 int32_t originx, originy;	// origin in global units
 int32_t monxmax, monymax, originxmin, originymin;
 int32_t playerxmax, playerymax, originxmax, originymax;
 Uint16 EGApage;
-Sint16 cyclespeed;
+int16_t cyclespeed;
 
 boolean SNDstarted,KBDstarted;	// whether int handlers were started
 boolean resetgame;
@@ -67,15 +67,15 @@ void far *picbuf;
 #define bigbuffer ((uint8_t far *)levelheader)
 
 #if VERSION <= VER_120
-Sint16 levelnum;	// for /LEVEL parameter (loaded from TEDLEVEL.CK?)
+int16_t levelnum;	// for /LEVEL parameter (loaded from TEDLEVEL.CK?)
 #endif
 
-Sint16 LevelNumber;
+int16_t LevelNumber;
 int32_t lastextra;
-Sint16 lastdir;
+int16_t lastdir;
 exittype LevelDone;
 
-Sint16 numobj;
+int16_t numobj;
 objtype objlist[MAXOBJECTS];
 
 
@@ -137,7 +137,7 @@ void RF_ForceRefresh(void)
 
 void RF_Refresh(void)
 {
-	register Sint16 *ptr;
+	register int16_t *ptr;
 
 	VidInitDraw();
 	VidRefresh();
@@ -169,10 +169,10 @@ void RF_Refresh(void)
 =====================
 */
 
-boolean RF_PlaceSprite(int32_t x, int32_t y, Sint16 shapenum)
+boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 {
-	Sint16 tx, ty;
-	Sint16 tx_min, tx_max, ty_min, ty_max, px, py, num, tilenum, tiletype;
+	int16_t tx, ty;
+	int16_t tx_min, tx_max, ty_min, ty_max, px, py, num, tilenum, tiletype;
 
 	px = (x/PIXGLOBAL) - ((originx/PIXGLOBAL) & ~15);
 	py = (y/PIXGLOBAL) - ((originy/PIXGLOBAL) & ~15);
@@ -292,10 +292,10 @@ boolean RF_PlaceSprite(int32_t x, int32_t y, Sint16 shapenum)
 =====================
 */
 
-boolean RF_PlaceTile(int32_t x, int32_t y, Sint16 tilenum)
+boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 {
-	Sint16 tx, ty;
-	Sint16 tx_min, tx_max, ty_min, ty_max, px, py;
+	int16_t tx, ty;
+	int16_t tx_min, tx_max, ty_min, ty_max, px, py;
 
 	px = (x/PIXGLOBAL) - ((originx/PIXGLOBAL) & ~15);
 	py = (y/PIXGLOBAL) - ((originy/PIXGLOBAL) & ~15);
@@ -385,14 +385,14 @@ boolean RF_PlaceTile(int32_t x, int32_t y, Sint16 tilenum)
 =====================
 */
 
-void ReadLevel(Sint16 number)
+void ReadLevel(int16_t number)
 {
 	void far *buffPtr;
-	Sint16 i, handle;
+	int16_t i, handle;
 #if BIGBUFFERSIZE > 0x10000
 	int32_t size;
 #else
-	Sint16 size;	// BUG: causes problems with level files larger than 32k
+	int16_t size;	// BUG: causes problems with level files larger than 32k
 #endif
 	char numbuf[4];
 	char filename[12];
@@ -514,7 +514,7 @@ static void AskQuit(void)
 */
 
 #if EPISODE == 3 || (VER_100 <= VERSION && VERSION <= VER_120)
-Sint16 JoyButton(void)
+int16_t JoyButton(void)
 {
 	Uint16 portval;
 
@@ -585,9 +585,9 @@ boolean DoFkeys(void)
 {
 	int32_t oldtime;
 #if VERSION <= VER_120
-	Sint16 key = bioskey(1) / 0x100;
+	int16_t key = bioskey(1) / 0x100;
 #endif
-	Sint16 i = 0;
+	int16_t i = 0;
 
 #if (VERSION >= VER_100) && (VERSION <= VER_120)
 	if (joystickok && playermode[1] != joystick1 && JoyButton())
@@ -716,7 +716,7 @@ boolean DoFkeys(void)
 =====================
 */
 
-void GivePoints(Sint16 toadd)
+void GivePoints(int16_t toadd)
 {
 	gamestate.score += toadd;
 #if VERSION < VER_100
@@ -743,7 +743,7 @@ void GivePoints(Sint16 toadd)
 static void DoCheat(void)
 {
 	int32_t oldtime;
-	Sint16 i;
+	int16_t i;
 
 	oldtime = getTimecount();
 	ClearKeys();
@@ -792,8 +792,8 @@ static void DoCheat(void)
 
 void ShowStatusScreen(void)
 {
-	Sint16 i, y;
-	Sint16 x;
+	int16_t i, y;
+	int16_t x;
 	int32_t oldtime;
 
 	oldtime = getTimecount();
@@ -1143,15 +1143,15 @@ void HandleUserKeys(void)
 #if VERSION == VER_130
 #define MAINARGS void	// v1.3 doesn't use any parameters (neither "/LEVEL" nor "/k")
 #else
-#define MAINARGS Sint16 argc, char **argv
+#define MAINARGS int16_t argc, char **argv
 #endif
 
 cardtype videocard;
 
 int main(MAINARGS)
 {
-	Sint16 i;
-	Sint16 joyX, joyY;
+	int16_t i;
+	int16_t joyX, joyY;
 
 #if VERSION == VER_132
 	{

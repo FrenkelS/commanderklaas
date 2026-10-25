@@ -27,9 +27,9 @@
 =====================
 */
 
-static void LoadLevel(Sint16 number)
+static void LoadLevel(int16_t number)
 {
-	Sint16 x, y, infoval;
+	int16_t x, y, infoval;
 
 	ReadLevel(number);
 
@@ -138,7 +138,7 @@ static void LoadLevel(Sint16 number)
 =====================
 */
 
-void SpawnGrunt(Sint16 x, Sint16 y)
+void SpawnGrunt(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -173,7 +173,7 @@ void SpawnGrunt(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnYouth(Sint16 x, Sint16 y)
+void SpawnYouth(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -208,7 +208,7 @@ void SpawnYouth(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnWoman(Sint16 x, Sint16 y)
+void SpawnWoman(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -243,7 +243,7 @@ void SpawnWoman(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnMeep(Sint16 x, Sint16 y)
+void SpawnMeep(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -278,7 +278,7 @@ void SpawnMeep(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnNinja(Sint16 x, Sint16 y)
+void SpawnNinja(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -313,7 +313,7 @@ void SpawnNinja(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnFoob(Sint16 x, Sint16 y)
+void SpawnFoob(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -348,7 +348,7 @@ void SpawnFoob(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnBall(Sint16 x, Sint16 y)
+void SpawnBall(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -392,7 +392,7 @@ void SpawnBall(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnJack(Sint16 x, Sint16 y)
+void SpawnJack(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -436,7 +436,7 @@ void SpawnJack(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnPlatformX(Sint16 x, Sint16 y)
+void SpawnPlatformX(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -459,7 +459,7 @@ void SpawnPlatformX(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnPlatformY(Sint16 x, Sint16 y)
+void SpawnPlatformY(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -482,7 +482,7 @@ void SpawnPlatformY(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnTurretE(Sint16 x, Sint16 y)
+void SpawnTurretE(int16_t x, int16_t y)
 {
 	pobjtype *pob;
 
@@ -502,7 +502,7 @@ void SpawnTurretE(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnTurretS(Sint16 x, Sint16 y)
+void SpawnTurretS(int16_t x, int16_t y)
 {
 	pobjtype *pob;
 
@@ -522,7 +522,7 @@ void SpawnTurretS(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnSpark(Sint16 x, Sint16 y)
+void SpawnSpark(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -544,7 +544,7 @@ void SpawnSpark(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnHeart(Sint16 x, Sint16 y)
+void SpawnHeart(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -569,7 +569,7 @@ void SpawnHeart(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnArm(Sint16 x, Sint16 y)
+void SpawnArm(int16_t x, int16_t y)
 {
 	pobjtype *pob;
 
@@ -592,7 +592,7 @@ void SpawnArm(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnFoot(Sint16 x, Sint16 y, Sint16 dir)
+void SpawnFoot(int16_t x, int16_t y, int16_t dir)
 {
 	pobjtype *pob;
 
@@ -623,7 +623,7 @@ void SpawnFoot(Sint16 x, Sint16 y, Sint16 dir)
 
 void GruntWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed  > 0)
 	{
@@ -687,7 +687,7 @@ void GruntWalk(void)
 
 void GruntJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: jump sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -790,7 +790,7 @@ void GruntContact(objtype *ob, objtype *hit)
 
 void YouthWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -836,7 +836,7 @@ void YouthWalk(void)
 
 void YouthJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -905,7 +905,7 @@ void YouthContact(objtype *ob, objtype *hit)
 
 void WomanWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 	int32_t oldy;
 
 	if (obon.xspeed > 0)
@@ -958,7 +958,7 @@ void WomanWalk(void)
 
 void WomanShoot(void)
 {
-	Sint16 shotspeed;
+	int16_t shotspeed;
 
 	if (obon.temp3 < 0)
 	{
@@ -1005,7 +1005,7 @@ void WomanShoot(void)
 =====================
 */
 
-void SpawnWomanShot(int32_t x, int32_t y, Sint16 xspeed)
+void SpawnWomanShot(int32_t x, int32_t y, int16_t xspeed)
 {
 	objtype *ob;
 
@@ -1070,7 +1070,7 @@ void SpawnWomanShot(int32_t x, int32_t y, Sint16 xspeed)
 
 void WomanShotThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = obon.temp1 + ((getTimecountAsUint16() >> 3) & 1);
 
@@ -1170,7 +1170,7 @@ void WomanContact(objtype *ob, objtype *hit)
 
 void MeepWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -1362,7 +1362,7 @@ void NinjaStand(void)
 
 void NinjaJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -1428,9 +1428,9 @@ void NinjaContact(objtype *ob, objtype *hit)
 
 void FoobWalk(void)
 {
-	Sint16 tx;
-	Sint16 ty;
-	Sint16 block;
+	int16_t tx;
+	int16_t ty;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -1478,7 +1478,7 @@ void FoobWalk(void)
 
 void FoobRun(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -1573,7 +1573,7 @@ void FoobContact(objtype *ob, objtype *hit)
 
 void JackThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 3) & 3) + JACK1SPR;
 
@@ -1608,7 +1608,7 @@ void JackThink(void)
 
 void BallThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	block = MoveObon();
 
@@ -1649,7 +1649,7 @@ void BallThink(void)
 
 void PlatformThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + PLATFORM1SPR;
 
@@ -1718,7 +1718,7 @@ void PlatformTurn(void)
 
 void TankShotThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	block = MoveObon();
 
@@ -1833,11 +1833,11 @@ void SparkThink(void)
 =====================
 */
 
-static Sint16 sparksgone;
+static int16_t sparksgone;
 
 void SparkContact(objtype *ob, objtype *hit)
 {
-	Sint16 i;
+	int16_t i;
 	pobjtype *pob;
 
 	if (hit->obclass != shotobj)
@@ -1897,7 +1897,7 @@ void HeartThink(void)
 
 void HeartContact(objtype *ob, objtype *hit)
 {
-	Sint16 i;
+	int16_t i;
 	pobjtype *pob;
 
 	if (hit->obclass != shotobj)
@@ -1941,7 +1941,7 @@ void HeartContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile)
+void ExplodeTile(int16_t x, int16_t y, int16_t newtile)
 {
 	objtype *ob;
 
@@ -1977,7 +1977,7 @@ void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile)
 
 void DestroyArms(pobjtype *pob)
 {
-	Sint16 x, y;
+	int16_t x, y;
 
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 >= 30)
@@ -2017,7 +2017,7 @@ void DestroyArms(pobjtype *pob)
 
 void DestroyManglingMachine(pobjtype *pob)
 {
-	Sint16 x, y;
+	int16_t x, y;
 
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 < 20)
@@ -2059,7 +2059,7 @@ void DestroyManglingMachine(pobjtype *pob)
 
 void ArmThink(pobjtype *pob)
 {
-	Sint16 x, y;
+	int16_t x, y;
 
 	x = pob->x;
 	y = pob->y;
@@ -2134,7 +2134,7 @@ void ArmThink(pobjtype *pob)
 
 void FootThink(pobjtype *pob)
 {
-	Sint16 x, y;
+	int16_t x, y;
 
 	x = pob->x;
 	y = pob->y;
@@ -2319,9 +2319,9 @@ void ShowMessage(void)
 =====================
 */
 
-void KeenWindow(Sint16 width, Sint16 height)
+void KeenWindow(int16_t width, int16_t height)
 {
-	Sint16 xl, yl;
+	int16_t xl, yl;
 
 	xl = screencenterx - width/2;
 	yl = 20 - height/2;
@@ -2337,9 +2337,9 @@ void KeenWindow(Sint16 width, Sint16 height)
 =====================
 */
 
-void MortWindow(Sint16 width, Sint16 height)
+void MortWindow(int16_t width, int16_t height)
 {
-	Sint16 xl, yl;
+	int16_t xl, yl;
 
 	xl = screencenterx - width/2;
 	yl = 18 - height/2;
@@ -2355,9 +2355,9 @@ void MortWindow(Sint16 width, Sint16 height)
 =====================
 */
 
-boolean BossDelay(Sint16 vbls)
+boolean BossDelay(int16_t vbls)
 {
-	Sint16 i, key;
+	int16_t i, key;
 
 	for (i = 0; i < vbls; i++)
 	{
@@ -2388,7 +2388,7 @@ boolean BossTypeText(char *text)
 {
 	char str[2];
 	Uint16 i;
-	Sint16 key;
+	int16_t key;
 
 	str[1] = 0;	// terminating 0
 	for (i = 0; strlen(text) > i; i++)

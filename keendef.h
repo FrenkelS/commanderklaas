@@ -58,7 +58,6 @@
 
 //SDL-style integer types - just to make future SDL ports easier
 typedef unsigned int Uint16;
-typedef signed int Sint16;
 //Note: only the game code (KEEN*.C) uses these!
 
 
@@ -74,8 +73,8 @@ the correct base type for your compiler.
 */
 VERIFY_SIZE(uint8_t,  1);
 VERIFY_SIZE( int8_t,  1);
-VERIFY_SIZE(Uint16, 2);
-VERIFY_SIZE(Sint16, 2);
+VERIFY_SIZE(uint16_t, 2);
+VERIFY_SIZE( int16_t, 2);
 VERIFY_SIZE(uint32_t, 4);
 VERIFY_SIZE( int32_t, 4);
 
@@ -126,8 +125,8 @@ VERIFY_SIZE(grheadtype, 0x30);
 
 typedef struct
 {
-	Sint16 x, y;
-	Sint16 num;
+	int16_t x, y;
+	int16_t num;
 } drawtype;
 
 /*
@@ -221,11 +220,11 @@ typedef struct objstruct
 	boolean active;
 	int32_t x, y;
 	int32_t left, top, right, bottom;
-	Sint16 xmove, ymove;
-	Sint16 xspeed, yspeed;
-	Sint16 health;
-	Sint16 baseshape, shapenum;
-	Sint16 temp1, temp2, temp3, temp4;
+	int16_t xmove, ymove;
+	int16_t xspeed, yspeed;
+	int16_t health;
+	int16_t baseshape, shapenum;
+	int16_t temp1, temp2, temp3, temp4;
 	void (*think)(void);
 	void (*contact)(struct objstruct*, struct objstruct*);
 } objtype;
@@ -262,7 +261,7 @@ typedef struct pobjstruct
 {
 	int32_t x, y;
 	pobjclass type;
-	Sint16 temp1, temp2, temp3, temp4, temp5, temp6,
+	int16_t temp1, temp2, temp3, temp4, temp5, temp6,
 		temp7, temp8, temp9, temp10, temp11, temp12;
 	void (*think)(struct pobjstruct*);
 } pobjtype;
@@ -289,31 +288,31 @@ enum
 
 typedef struct
 {
-	Sint16 x, y;
-	Sint16 type;
+	int16_t x, y;
+	int16_t type;
 } entrancetype;
 
 typedef struct
 {
 	int32_t x, y;
-	Sint16 tag;
+	int16_t tag;
 } warptype;
 
 #define NUMKEYS 4
 
 typedef struct
 {
-	Sint16 gotJoystick, gotVacuum, gotEverclear, gotPogo, gotBattery;
-	Sint16 keys[NUMKEYS];
-	Sint16 leveldone[NUMLEVELS];
-	Sint16 lives;
-	Sint16 ammo;
+	int16_t gotJoystick, gotVacuum, gotEverclear, gotPogo, gotBattery;
+	int16_t keys[NUMKEYS];
+	int16_t leveldone[NUMLEVELS];
+	int16_t lives;
+	int16_t ammo;
 	int32_t score;
 	int32_t worldx, worldy;
 	int32_t worldoriginx, worldoriginy;
-	Sint16 citySaved[NUMCITIES];
+	int16_t citySaved[NUMCITIES];
 #if VERSION >= VER_100
-	Sint16 _unused;
+	int16_t _unused;
 #endif
 } gametype;
 
@@ -322,13 +321,13 @@ typedef struct
 typedef struct
 {
 	int32_t scores[HIGHSCORE_NUMENTRIES];
-	Sint16 gotJoystick[HIGHSCORE_NUMENTRIES];
-	Sint16 gotBattery[HIGHSCORE_NUMENTRIES];
-	Sint16 gotEverclear[HIGHSCORE_NUMENTRIES];
-	Sint16 gotVacuum[HIGHSCORE_NUMENTRIES];
+	int16_t gotJoystick[HIGHSCORE_NUMENTRIES];
+	int16_t gotBattery[HIGHSCORE_NUMENTRIES];
+	int16_t gotEverclear[HIGHSCORE_NUMENTRIES];
+	int16_t gotVacuum[HIGHSCORE_NUMENTRIES];
 #if VERSION >= VER_100
-	Sint16 citiesSaved[HIGHSCORE_NUMENTRIES];
-	Sint16 _unused[HIGHSCORE_NUMENTRIES];
+	int16_t citiesSaved[HIGHSCORE_NUMENTRIES];
+	int16_t _unused[HIGHSCORE_NUMENTRIES];
 #endif
 	char names[HIGHSCORE_NUMENTRIES][HIGHSCORE_NAMELENGTH+1];
 } highscoretype;
@@ -356,14 +355,14 @@ typedef struct
 typedef struct
 {
 	boolean used;
-	Sint16 x, y;
-	Sint16 speed;
-	Sint16 animdelay;
-	Sint16 shapenums[4];
-	Sint16 dirptr;	// actually a (near) pointer to int8_t, but treated as a number 
-	Sint16 dirindex;
-	Sint16 frame;
-	Sint16 ID;
+	int16_t x, y;
+	int16_t speed;
+	int16_t animdelay;
+	int16_t shapenums[4];
+	int16_t dirptr;	// actually a (near) pointer to int8_t, but treated as a number 
+	int16_t dirindex;
+	int16_t frame;
+	int16_t ID;
 } animtype;
 
 
@@ -392,7 +391,7 @@ extern int nexttile[], intile[],
 extern uint32_t lasttimecount;
 extern int32_t monxmax, monymax, originxmin, originymin;
 extern int32_t playerxmax, playerymax, originxmax, originymax;
-extern Sint16 ox, oy;	// tile origin
+extern int16_t ox, oy;	// tile origin
 extern int32_t originx, originy;	// origin in global units
 extern Uint16 tilesshown;
 
@@ -402,20 +401,20 @@ extern boolean cheatmode;
 extern int32_t lastextra;
 extern boolean resetgame;
 extern exittype LevelDone;
-extern Sint16 cyclespeed;
+extern int16_t cyclespeed;
 extern Uint16 tics;
 extern objtype obon;
 
-extern Sint16 numobj;
+extern int16_t numobj;
 extern objtype objlist[MAXOBJECTS];
-extern Sint16 pobjcount;
+extern int16_t pobjcount;
 extern pobjtype pobjlist[MAXPOBJECTS];
 
 extern boolean lightson;
-extern Sint16 lastdir;
+extern int16_t lastdir;
 extern ControlStruct ctrl, ctrl2;
-extern Sint16 ankhtime;
-extern Sint16 levelnum;
+extern int16_t ankhtime;
+extern int16_t levelnum;
 
 extern boolean SNDstarted,KBDstarted;	// whether int handlers were started
 
@@ -431,17 +430,17 @@ extern warptype warps[];
 #endif
 #if (EPISODE == 3)
 extern int32_t messiexmove, messieymove, messiex, messiey;
-extern Sint16 messiecount, messieshape, messiecooldown;
-extern Sint16 messieoldtilex, messieoldtiley, messiestate;
+extern int16_t messiecount, messieshape, messiecooldown;
+extern int16_t messieoldtilex, messieoldtiley, messiestate;
 #endif
 
 extern boolean restoredGame, forcemenu;
-extern Sint16 LevelNumber;
-extern Sint16 infoBlockMask;
+extern int16_t LevelNumber;
+extern int16_t infoBlockMask;
 
 extern linetype *textLineOffsets;
 extern char huge *textdataPtr;
-extern Sint16 textWindowX, textWindowMinY, textVisibleLines, textWindowMaxY;
+extern int16_t textWindowX, textWindowMinY, textVisibleLines, textWindowMaxY;
 
 extern warptype warpspots[];
 
@@ -457,15 +456,15 @@ extern highscoretype highscores;
 
 void RF_Clear(void);
 void RF_Refresh(void);
-boolean RF_PlaceSprite(int32_t x, int32_t y, Sint16 shapenum);
-boolean RF_PlaceTile(int32_t x, int32_t y, Sint16 tilenum);
+boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum);
+boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum);
 
-void ReadLevel(Sint16 number);
+void ReadLevel(int16_t number);
 void DrawPicFile(char *filename);
 void DoDrawPicFile(void far *buffer);
 void SaveScreenshot(void);
 boolean DoFkeys(void);
-void GivePoints(Sint16 toadd);
+void GivePoints(int16_t toadd);
 void ShowStatusScreen(void);
 void HandleUserKeys(void);
 void Quit(char *error, ...);
@@ -480,13 +479,13 @@ void Quit(char *error, ...);
 
 #if (EPISODE == 2)
 
-void SpawnGrunt(Sint16 x, Sint16 y);
-void SpawnYouth(Sint16 x, Sint16 y);
-void SpawnElite(Sint16 x, Sint16 y);
-void SpawnScrub(Sint16 x, Sint16 y);
-void SpawnGuard(Sint16 x, Sint16 y);
-void SpawnPlatformX(Sint16 x, Sint16 y);
-void SpawnSpark(Sint16 x, Sint16 y);
+void SpawnGrunt(int16_t x, int16_t y);
+void SpawnYouth(int16_t x, int16_t y);
+void SpawnElite(int16_t x, int16_t y);
+void SpawnScrub(int16_t x, int16_t y);
+void SpawnGuard(int16_t x, int16_t y);
+void SpawnPlatformX(int16_t x, int16_t y);
+void SpawnSpark(int16_t x, int16_t y);
 void GruntWalk(void);
 void GruntJump(void);
 void GruntStand(void);
@@ -512,7 +511,7 @@ void PlatformMove(void);
 void PlatformTurn(void);
 void SparkThink(void);
 void SparkContact(objtype *ob, objtype *hit);
-void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile);
+void ExplodeTile(int16_t x, int16_t y, int16_t newtile);
 void TantalusExplode(pobjtype *pob);
 void KeenFrozen(void);
 void ShowMessage(void);
@@ -520,22 +519,22 @@ void TheEarthExplodes(void);
 
 #elif (EPISODE == 3)
 
-void SpawnGrunt(Sint16 x, Sint16 y);
-void SpawnYouth(Sint16 x, Sint16 y);
-void SpawnWoman(Sint16 x, Sint16 y);
-void SpawnMeep(Sint16 x, Sint16 y);
-void SpawnNinja(Sint16 x, Sint16 y);
-void SpawnFoob(Sint16 x, Sint16 y);
-void SpawnBall(Sint16 x, Sint16 y);
-void SpawnJack(Sint16 x, Sint16 y);
-void SpawnPlatformX(Sint16 x, Sint16 y);
-void SpawnPlatformY(Sint16 x, Sint16 y);
-void SpawnTurretE(Sint16 x, Sint16 y);
-void SpawnTurretS(Sint16 x, Sint16 y);
-void SpawnSpark(Sint16 x, Sint16 y);
-void SpawnHeart(Sint16 x, Sint16 y);
-void SpawnArm(Sint16 x, Sint16 y);
-void SpawnFoot(Sint16 x, Sint16 y, Sint16 dir);
+void SpawnGrunt(int16_t x, int16_t y);
+void SpawnYouth(int16_t x, int16_t y);
+void SpawnWoman(int16_t x, int16_t y);
+void SpawnMeep(int16_t x, int16_t y);
+void SpawnNinja(int16_t x, int16_t y);
+void SpawnFoob(int16_t x, int16_t y);
+void SpawnBall(int16_t x, int16_t y);
+void SpawnJack(int16_t x, int16_t y);
+void SpawnPlatformX(int16_t x, int16_t y);
+void SpawnPlatformY(int16_t x, int16_t y);
+void SpawnTurretE(int16_t x, int16_t y);
+void SpawnTurretS(int16_t x, int16_t y);
+void SpawnSpark(int16_t x, int16_t y);
+void SpawnHeart(int16_t x, int16_t y);
+void SpawnArm(int16_t x, int16_t y);
+void SpawnFoot(int16_t x, int16_t y, int16_t dir);
 void GruntWalk(void);
 void GruntJump(void);
 void GruntStand(void);
@@ -545,7 +544,7 @@ void YouthJump(void);
 void YouthContact(objtype *ob, objtype *hit);
 void WomanWalk(void);
 void WomanShoot(void);
-void SpawnWomanShot(int32_t x, int32_t y, Sint16 xspeed);
+void SpawnWomanShot(int32_t x, int32_t y, int16_t xspeed);
 void WomanShotThink(void);
 void WomanShotContact(objtype *ob, objtype *hit);
 void WomanContact(objtype *ob, objtype *hit);
@@ -571,7 +570,7 @@ void SparkThink(void);
 void SparkContact(objtype *ob, objtype *hit);
 void HeartThink(void);
 void HeartContact(objtype *ob, objtype *hit);
-void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile);
+void ExplodeTile(int16_t x, int16_t y, int16_t newtile);
 void DestroyArms(pobjtype *pob);
 void DestroyManglingMachine(pobjtype *pob);
 void ArmThink(pobjtype *pob);
@@ -579,9 +578,9 @@ void FootThink(pobjtype *pob);
 void FootIdle(pobjtype *pob);
 void KeenFrozen(void);
 void ShowMessage(void);
-void KeenWindow(Sint16 width, Sint16 height);
-void MortWindow(Sint16 width, Sint16 height);
-boolean BossDelay(Sint16 vbls);
+void KeenWindow(int16_t width, int16_t height);
+void MortWindow(int16_t width, int16_t height);
+boolean BossDelay(int16_t vbls);
 boolean BossTypeText(char *text);
 void BossLevelIntro(void);
 void PhotoFlash(void);
@@ -598,11 +597,11 @@ pobjtype *FindFreePObj(void);
 boolean ObjectsCollide(objtype *ob1, objtype *ob2);
 void UpdateObonHitbox(void);
 void UpdateObjHitbox(objtype *ob);
-void AccelerateX(Sint16 amount);
-void AccelerateY(Sint16 max, Sint16 amount);
+void AccelerateX(int16_t amount);
+void AccelerateY(int16_t max, int16_t amount);
 void DoGravity(void);
-Sint16 MoveObon(void);
-Sint16 ClipMoveObon(void);
+int16_t MoveObon(void);
+int16_t ClipMoveObon(void);
 void RideObj(objtype *ob, objtype *plat);
 void PushObj(objtype *ob, objtype *solid);
 boolean RemoveInactive(void);
@@ -630,12 +629,12 @@ void ShotThink(void);
 void ShotContact(objtype *ob, objtype *hit);
 void DeadThink(void);
 void DyingThink(void);
-void SpawnEnemyShot(int32_t x, int32_t y, Sint16 xspeed);
+void SpawnEnemyShot(int32_t x, int32_t y, int16_t xspeed);
 void EnemyShotContact(objtype *ob, objtype *hit);
 void BorderFlash(pobjtype *pob);
 void BridgeCreate(pobjtype *pob);
 void BridgeRemove(pobjtype *pob);
-exittype LevelLoop(Sint16 currentlevel);
+exittype LevelLoop(int16_t currentlevel);
 
 #define NullContact	((objcontact)NullThink)
 #define NullPThink	((pobjthink)NullThink)
@@ -648,10 +647,10 @@ exittype LevelLoop(Sint16 currentlevel);
 =============================================================================
 */
 
-extern Sint16 storyanim[];
+extern int16_t storyanim[];
 
 void DemoLoop(void);
-Sint16 ErrorHandler(void);
+int ErrorHandler(void);
 void WorldMap(void);
 void ScanWorldMap(void);
 void EraseWindow(void);
@@ -662,7 +661,7 @@ void CheckHighScore(void);
 void ShowLives(void);
 void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal);
 void MenuLoop(void);
-boolean MainMenuLoop(Sint16 screen);
+boolean MainMenuLoop(int16_t screen);
 void DrawMainMenu(void);
 void DrawMainMenuScreen(void);
 
@@ -687,10 +686,10 @@ void SaveMenu(void);
 boolean RestoreMenu(void);
 void ShowStoryText(void);
 void ShowHelpText(void);
-void DrawTextEx(boolean useGrey, Sint16 x, Sint16 y, char *text);
+void DrawTextEx(boolean useGrey, int16_t x, int16_t y, char *text);
 void DrawTextWindow(void);
-void DrawTextScreen(char huge *textPtr, Sint16 minY, Sint16 maxY);
-void ShowText(char huge *textPtr, Sint16 minY, Sint16 maxY);
+void DrawTextScreen(char huge *textPtr, int16_t minY, int16_t maxY);
+void ShowText(char huge *textPtr, int16_t minY, int16_t maxY);
 void DrawApogeePic(void);
 void DrawIntroPics(void);
 void ShowApogeeIntro(void);
@@ -709,7 +708,7 @@ void PrintGrey(char *text);
 
 boolean ClipMapKeen(objtype *ob);
 void ControlMapKeen(ControlStruct ctrl, objtype *ob);
-boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY);
+boolean CheckMapKeenTiles(int16_t num, objtype *ob, int16_t spotX, int16_t spotY);
 void Ack(void);
 
 /*
@@ -720,11 +719,11 @@ void Ack(void);
 =============================================================================
 */
 
-void DrawTextLines(Sint16 x, Sint16 y, char huge *textPtr, linetype *lineoffs, Uint16 numlines);
+void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, Uint16 numlines);
 void PrepareText(char huge *textPtr);
 Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint16 maxlines);
-void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir);
+void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir);
 
-void PlayAnimation(Sint16 *data);
+void PlayAnimation(int16_t *data);
 
 #endif

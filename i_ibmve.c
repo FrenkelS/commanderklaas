@@ -534,7 +534,7 @@ static void DrawTile16(unsigned int si, unsigned int di)
 }
 
 
-extern Sint16 oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 static unsigned int far *viewporttoplefttile;
 static unsigned int *animtable;
@@ -546,7 +546,7 @@ static void DrawPage(void)
 	int w;
 	int _tileoff = 0;
 	int _drawoff = 0;
-	Sint16 *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
+	int16_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -1006,7 +1006,7 @@ void FadeOut(void)
 // Note: This routine scrolls the full width of the video buffer up or down 
 // by one character (8 pixels), so it's important to make sure the text window
 // always fills the entire width of the displayed screen area.
-void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
+void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
 	unsigned char far *src;
 	unsigned char far *dst;
@@ -1049,15 +1049,15 @@ void ScrollTextWindow(Sint16 minY, Sint16 maxY, Sint16 dir)
 
 void DoDrawPicFile(void far *buffer)
 {
-	Sint16 y;
+	int16_t y;
 
 	Uint16 segBlue      = FP_SEG(buffer);
 	Uint16 segGreen     = segBlue  + 0x200;
 	Uint16 segRed       = segGreen + 0x200;
 	Uint16 segIntensity = segRed   + 0x200;
 
-	Sint16 picoff    = 0;
-	Sint16 screenoff = 4;
+	int16_t picoff    = 0;
+	int16_t screenoff = 4;
 
 	outpw(GC_INDEX, GC_MODE);	// read mode 0
 	for (y = 0; y < 200; y++)
@@ -1187,7 +1187,7 @@ void BorderFlash(pobjtype *pob)
 #if VER_100 <= VERSION && VERSION <= VER_120
 void SaveScreenshot(void)
 {
-	Sint16 y;
+	int16_t y;
 
 #if VERSION <= VER_100
 #define BUFFER picbuf

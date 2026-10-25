@@ -63,15 +63,15 @@ int8_t movenorthwest[] = {northwest, nodir+1};
 
 #define ID 16
 
-Sint16 storyanim[] =
+int16_t storyanim[] =
 {
-	1, 330, 145, 4, 2, VORTLEFT1SPR, VORTLEFT2SPR, VORTLEFT3SPR, VORTLEFT4SPR, (Sint16)&movewest, ID,
+	1, 330, 145, 4, 2, VORTLEFT1SPR, VORTLEFT2SPR, VORTLEFT3SPR, VORTLEFT4SPR, (int16_t)&movewest, ID,
 	3, 30,	// animate and move for 30 frames
 	2, 5, ID, 4, VORTSTAND1SPR,
 	2, 5, ID, 5, VORTSTAND2SPR,
 	2, 5, ID, 6, VORTSTAND1SPR,
 	2, 5, ID, 7, VORTSTAND2SPR,
-	2, 5, ID, 8, (Sint16)&dontmove,
+	2, 5, ID, 8, (int16_t)&dontmove,
 	2, 3, 30,	// wait 30 frames
 	3, 30,	// animate and move for 30 frames
 	2, 3, 30,	// wait 30 frames
@@ -79,7 +79,7 @@ Sint16 storyanim[] =
 	2, 5, ID, 5, VORTLEFT2SPR,
 	2, 5, ID, 6, VORTLEFT3SPR,
 	2, 5, ID, 7, VORTLEFT4SPR,
-	2, 5, ID, 8, (Sint16)&movewest,
+	2, 5, ID, 8, (int16_t)&movewest,
 	3, 85,	// animate and move for 85 frames
 	2, 0, 6, 8, 347,	// replace tile at X=6, Y=8 with tile 347
 	2, 4, GOTITEMSND,
@@ -97,7 +97,7 @@ Sint16 storyanim[] =
 	2, 4, GOTITEMSND,
 	2, 3, 30,	// wait 30 frames
 	2, 5, ID, 2, 6,	// set speed to 6
-	2, 5, ID, 8, (Sint16)&movenorthwest,
+	2, 5, ID, 8, (int16_t)&movenorthwest,
 	3, 40,	// animate and move for 40 frames
 	2, 3, 50,	// wait 50 frames
 	0	// end of animation
@@ -116,13 +116,13 @@ Sint16 storyanim[] =
 */
 
 
-Sint16 infoBlockMask;
+int16_t infoBlockMask;
 linetype *textLineOffsets;
 char huge *textdataPtr;
-Sint16 textWindowX;
-Sint16 textWindowMinY;
-Sint16 textVisibleLines;
-Sint16 textWindowMaxY;
+int16_t textWindowX;
+int16_t textWindowMinY;
+int16_t textVisibleLines;
+int16_t textWindowMaxY;
 
 #if (EPISODE == 3)
 int32_t messiexmove, messieymove;
@@ -138,7 +138,7 @@ int32_t worldCamX, worldCamY;
 char huge *storytxtPtr;
 
 #if (EPISODE == 3)
-Sint16 messiecount;
+int16_t messiecount;
 #endif
 
 static entrancetype entrances[NUMLEVELS];
@@ -147,7 +147,7 @@ boolean restoredGame;
 char huge *helptextPtr;
 
 #if (EPISODE == 3)
-Sint16 messieshape, messiecooldown;
+int16_t messieshape, messiecooldown;
 #endif
 
 gametype gamestate;
@@ -155,8 +155,8 @@ gametype gamestate;
 #if (EPISODE == 3)
 
 warptype warps[NUMWARPS];
-Sint16 messieoldtilex, messieoldtiley;
-Sint16 messiestate;
+int16_t messieoldtilex, messieoldtiley;
+int16_t messiestate;
 
 #endif
 
@@ -195,7 +195,7 @@ void DemoLoop(void)
 {
 	char scorefile[13] = "SCORES.";
 	char names[3][15] = {"Yorpy","Gargile","Zzapp!"};
-	Sint16 i;
+	int16_t i;
 
 	strcat(scorefile, _extension);
 	strcat(helpfile, _extension);
@@ -291,12 +291,12 @@ void WorldMap(void)
 {
 
 	objtype *ob;
-	Sint16 i;
-	Sint16 exitcode;
+	int16_t i;
+	int16_t exitcode;
 #if EPISODE == 2
-	Sint16 saved;
+	int16_t saved;
 #elif EPISODE == 3
-	Sint16 y;
+	int16_t y;
 #endif
 	ControlStruct ctrl;
 
@@ -363,7 +363,7 @@ void WorldMap(void)
 		// for all completed levels: place "done" tiles on the map and remove info values:
 		for (i = 0; i < NUMLEVELS; i++)
 		{
-			Sint16 x, y;
+			int16_t x, y;
 
 			x = entrances[i].x;
 			y = entrances[i].y;
@@ -453,7 +453,7 @@ void WorldMap(void)
 
 			do
 			{
-				Sint16 anim = 0;	// only used in Keen 3
+				int16_t anim = 0;	// only used in Keen 3
 
 				RF_Clear();
 #if (EPISODE == 3)
@@ -628,27 +628,27 @@ void WorldMap(void)
 
 void UpdateMessie(objtype *keen)
 {
-	Sint16 x, y, tx, ty, infoval, done;
+	int16_t x, y, tx, ty, infoval, done;
 	ControlStruct ctrl;
-	Sint16 xspeeds[9] =
+	int16_t xspeeds[9] =
 	{
 		-MESSIESPEED, 0, MESSIESPEED,
 		-MESSIESPEED, 0, MESSIESPEED,
 		-MESSIESPEED, 0, MESSIESPEED
 	};
-	Sint16 yspeeds[9] =
+	int16_t yspeeds[9] =
 	{
 		-MESSIESPEED, -MESSIESPEED, -MESSIESPEED,
 		0, 0, 0,
 		MESSIESPEED,  MESSIESPEED, MESSIESPEED
 	};
-	Sint16 messieshapes[9] =	// just Messie
+	int16_t messieshapes[9] =	// just Messie
 	{
 		MESSIEUL1SPR, MESSIEUL1SPR, MESSIEUR1SPR,
 		MESSIELD1SPR, MESSIELD1SPR, MESSIERD1SPR,
 		MESSIELD1SPR, MESSIERD1SPR, MESSIERD1SPR
 	};
-	Sint16 kessieshapes[9] =	// Keen riding on Messie's back
+	int16_t kessieshapes[9] =	// Keen riding on Messie's back
 	{
 		KESSIEUL1SPR, KESSIEUL1SPR, KESSIEUR1SPR,
 		KESSIELD1SPR, KESSIELD1SPR, KESSIERD1SPR,
@@ -745,8 +745,8 @@ void UpdateMessie(objtype *keen)
 	// if Keen is riding Messie:
 	if (messiestate != 0)
 	{
-		Sint16 dirtilex[8] = {0, 1, 1, 1, 0, -1, -1, -1};
-		Sint16 dirtiley[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+		int16_t dirtilex[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+		int16_t dirtiley[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
 
 		ctrl = ControlPlayer(1);
 		// check if there is a shore in the direction the player is trying to move to:
@@ -809,7 +809,7 @@ void UpdateMessie(objtype *keen)
 
 void ScanWorldMap(void)
 {
-	Sint16 i, x, y, infoval;
+	int16_t i, x, y, infoval;
 
 	// "clear" entrance array:
 	for (i = 0; i < NUMLEVELS; i++)
@@ -841,7 +841,7 @@ void ScanWorldMap(void)
 #if (EPISODE == 3)
 			if ((infoval & 0xF00) == 0xF00)
 			{
-				Sint16 index;
+				int16_t index;
 
 				index = (infoval & 0xF0) >> 4;
 				warps[index].tag = infoval & 0xF;	// Note: this value is set but never used in Keen 3
@@ -950,10 +950,10 @@ void DoFinale(void)
 	
 	typedef struct
 	{
-		Sint16 x, y;
+		int16_t x, y;
 	} vector;
 
-	Sint16 i;
+	int16_t i;
 	int32_t shipx, shipy;
 	int32_t oldx, oldy;
 	vector shipspeeds1[15] =	// leaving Mars
@@ -1099,8 +1099,8 @@ void DoFinale(void)
 	shipy = 80*PIXGLOBAL;
 	do
 	{
-		shipx += shipspeeds1[i].x*(Sint16)PIXGLOBAL;
-		shipy += shipspeeds1[i].y*(Sint16)PIXGLOBAL;
+		shipx += shipspeeds1[i].x*(int16_t)PIXGLOBAL;
+		shipy += shipspeeds1[i].y*(int16_t)PIXGLOBAL;
 		RF_Clear();
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP1SPR);
 		RF_Refresh();
@@ -1180,8 +1180,8 @@ void DoFinale(void)
 	do
 	{
 		RF_Clear();
-		shipx += shipspeeds3[i].x*(Sint16)PIXGLOBAL;
-		shipy += shipspeeds3[i].y*(Sint16)PIXGLOBAL;
+		shipx += shipspeeds3[i].x*(int16_t)PIXGLOBAL;
+		shipy += shipspeeds3[i].y*(int16_t)PIXGLOBAL;
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP1SPR);
 		RF_Refresh();
 		i++;
@@ -1288,8 +1288,8 @@ void DoFinale(void)
 	do
 	{
 		RF_Clear();
-		shipx += shipspeeds2[i].x*(Sint16)PIXGLOBAL;
-		shipy += shipspeeds2[i].y*(Sint16)PIXGLOBAL;
+		shipx += shipspeeds2[i].x*(int16_t)PIXGLOBAL;
+		shipy += shipspeeds2[i].y*(int16_t)PIXGLOBAL;
 		RF_PlaceSprite(shipx, shipy, SMALLSHIP2SPR);
 		RF_Refresh();
 		i++;
@@ -1338,9 +1338,9 @@ void WarpToSecretLevel(void)
 {
 #if (EPISODE == 1)
 	objtype *ob;
-	Sint16 i;
-	Sint16 tx, ty, tile;
-	Sint16 anim = 0;
+	int16_t i;
+	int16_t tx, ty, tile;
+	int16_t anim = 0;
 	ControlStruct ctrl;
 
 	ReadLevel(WORLDMAP);
@@ -1423,9 +1423,9 @@ void WarpToSecretLevel(void)
 
 void CheckHighScore(void)
 {
-	Sint16 i, rank;
+	int16_t i, rank;
 	ControlStruct ctrl;
-	Sint16 x, y, towait, saved;
+	int16_t x, y, towait, saved;
 	char buf[10];
 	char scorefile[13] = "SCORES.";
 	char numberstrings[7][7] = {"first", "second", "third", "fourth", "fifth", "sixth", "last"};
@@ -1499,7 +1499,7 @@ void CheckHighScore(void)
 		}
 #elif (EPISODE == 2)
 		{
-			Sint16 numsaved;
+			int16_t numsaved;
 
 			for (numsaved = i = 0; i < NUMCITIES; i++)
 			{
@@ -1644,7 +1644,7 @@ void CheckHighScore(void)
 
 void ShowLives(void)
 {
-	Sint16 i, x, keens;
+	int16_t i, x, keens;
 
 	ExpWin(16, 4);
 	x = sx;
@@ -1672,7 +1672,7 @@ void ShowLives(void)
 
 void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal)
 {
-	Sint16 x, y, info;
+	int16_t x, y, info;
 
 	for (y = 0; y < mapheight; y++)
 	{
@@ -1727,8 +1727,8 @@ enum
 void MenuLoop(void)
 {
 	ControlStruct ctrl;
-	Sint16 screen, towait;
-	Sint16 i;
+	int16_t screen, towait;
+	int16_t i;
 	boolean startgame;
 
 	// always start with a clean gamestate:
@@ -1912,12 +1912,12 @@ void MenuLoop(void)
 =====================
 */
 
-boolean MainMenuLoop(Sint16 screen)
+boolean MainMenuLoop(int16_t screen)
 {
-	Sint16 i, anim;
-	Sint16 menupos;
+	int16_t i, anim;
+	int16_t menupos;
 	boolean startgame;
-	Sint16 c, delay;
+	int16_t c, delay;
 	ControlStruct ctrl;
 
 #if VERSION >= VER_100

@@ -28,22 +28,22 @@
 ==============================================================================
 */
 
-static const Sint16 itemScores[] = {500, 100, 200, 1000, 5000};
+static const int16_t itemScores[] = {500, 100, 200, 1000, 5000};
 
 objtype obon;
 
 ControlStruct ctrl, ctrl2;
 
 pobjtype pobjlist[MAXPOBJECTS];
-Sint16 pobjcount;
+int16_t pobjcount;
 
-static Sint16 switchxtile, switchytile;
+static int16_t switchxtile, switchytile;
 boolean lightson;
 
 objtype obon;
 
 #if VERSION > VER_100
-Sint16 ankhtime;
+int16_t ankhtime;
 #endif
 
 static boolean buttontouched;
@@ -67,7 +67,7 @@ static boolean buttontouched;
 
 static void DoorThink(pobjtype *pob)
 {
-	Sint16 y;
+	int16_t y;
 
 	pob->temp1 = pob->temp1 + tics;
 
@@ -79,8 +79,8 @@ static void DoorThink(pobjtype *pob)
 	}
 
 	// draw the sinking door tiles:
-	RF_PlaceTile(pob->x, pob->y + y*(Sint16)PIXGLOBAL, pob->temp4);
-	RF_PlaceTile(pob->x, pob->y + y*(Sint16)PIXGLOBAL + TILEGLOBAL, pob->temp4 + 1);
+	RF_PlaceTile(pob->x, pob->y + y*(int16_t)PIXGLOBAL, pob->temp4);
+	RF_PlaceTile(pob->x, pob->y + y*(int16_t)PIXGLOBAL + TILEGLOBAL, pob->temp4 + 1);
 	// draw the two tiles below the door as foreground tiles:
 	RF_PlaceTile(pob->x, pob->y + 2*TILEGLOBAL, pob->temp3);
 	RF_PlaceTile(pob->x, pob->y + 3*TILEGLOBAL, pob->temp2);
@@ -95,11 +95,11 @@ static void DoorThink(pobjtype *pob)
 =====================
 */
 
-static void OpenDoor(Sint16 x, Sint16 y)
+static void OpenDoor(int16_t x, int16_t y)
 {
 	pobjtype *pob;
-	Sint16 ty;
-	Sint16 tiletype1, tiletype2;
+	int16_t ty;
+	int16_t tiletype1, tiletype2;
 
 	PlaySound(DOOROPENSND);
 
@@ -196,7 +196,7 @@ void BadContact(objtype *ob, objtype *hit)
 
 objtype *FindFreeObj(void)
 {
-	Sint16 i;
+	int16_t i;
 	objtype *ob;
 
 	i = 1;
@@ -238,7 +238,7 @@ objtype *FindFreeObj(void)
 
 pobjtype *FindFreePObj(void)
 {
-	Sint16 i;
+	int16_t i;
 	pobjtype *pob;
 
 	i = 0;
@@ -314,7 +314,7 @@ boolean ObjectsCollide(objtype *ob1, objtype *ob2)
 
 void UpdateObonHitbox(void)
 {
-	Sint16 spr;
+	int16_t spr;
 
 	spr = obon.shapenum*4 + (obon.x >> (G_P_SHIFT+1)) % 4;
 	image = spritetable[spr];
@@ -336,7 +336,7 @@ void UpdateObonHitbox(void)
 
 void UpdateObjHitbox(objtype *ob)
 {
-	Sint16 spr;
+	int16_t spr;
 
 	spr = ob->shapenum*4 + (ob->x >> (G_P_SHIFT+1)) % 4;
 	image = spritetable[spr];
@@ -356,7 +356,7 @@ void UpdateObjHitbox(objtype *ob)
 =====================
 */
 
-void AccelerateX(Sint16 amount)
+void AccelerateX(int16_t amount)
 {
 	Uint16 i;
 
@@ -388,7 +388,7 @@ void AccelerateX(Sint16 amount)
 =====================
 */
 
-void AccelerateY(Sint16 max, Sint16 amount)
+void AccelerateY(int16_t max, int16_t amount)
 {
 	Uint16 i;
 
@@ -537,7 +537,7 @@ void DoGravity(void)
 =====================
 */
 
-Sint16 MoveObon(void)
+int16_t MoveObon(void)
 {
 #if VERSION < VER_100
 	obon.xmove = obon.xmove + obon.xspeed*tics;
@@ -574,11 +574,11 @@ Sint16 MoveObon(void)
 =====================
 */
 
-Sint16 ClipMoveObon(void)
+int16_t ClipMoveObon(void)
 {
-	Sint16 x, y, extra;
-	Sint16 tileleft, tileright, tiletop, tilebottom;
-	Sint16 result;
+	int16_t x, y, extra;
+	int16_t tileleft, tileright, tiletop, tilebottom;
+	int16_t result;
 
 	result = BLOCK_NONE;
 
@@ -719,8 +719,8 @@ Sint16 ClipMoveObon(void)
 #if EPISODE == 2 || EPISODE == 3
 void RideObj(objtype *ob, objtype *plat)
 {
-	Sint16 yinto;
-	Sint16 dxmove, dymove, xinto;
+	int16_t yinto;
+	int16_t dxmove, dymove, xinto;
 
 	obon = *ob;
 	if (plat->x < obon.x)
@@ -876,7 +876,7 @@ void PushObj(objtype *ob, objtype *solid)
 
 boolean RemoveInactive(void)
 {
-	Sint16 tx, ty;
+	int16_t tx, ty;
 
 #if VERSION <= VER_110
 
@@ -1038,7 +1038,7 @@ void PlayerCheckMapBorders(void)
 void ScrollScreen(void)
 {
 	int32_t x, y;
-	Sint16 xmove, ymove;
+	int16_t xmove, ymove;
 
 	if (objlist[0].think == KeenExit || objlist[0].think == KeenDead)
 	{
@@ -1096,11 +1096,11 @@ void ScrollScreen(void)
 
 void ToggleSwitch(void)
 {
-	Sint16 i;
+	int16_t i;
 	pobjtype *pob;
 	Uint16 infoval;
-	Sint16 tile;
-	Sint16 tx, ty, x;
+	int16_t tile;
+	int16_t tx, ty, x;
 	int32_t orgx, orgy;
 
 	PlaySound(CLICKSND);
@@ -1114,8 +1114,8 @@ void ToggleSwitch(void)
 		for (i=1; i<80; i++)
 		{
 			RF_Clear();
-			originx = orgx - (Rnd(64)-32)*(Sint16)PIXGLOBAL;
-			originy = orgy - (Rnd(64)-32)*(Sint16)PIXGLOBAL;
+			originx = orgx - (Rnd(64)-32)*(int16_t)PIXGLOBAL;
+			originy = orgy - (Rnd(64)-32)*(int16_t)PIXGLOBAL;
 			RF_PlaceSprite(obon.x, obon.y, obon.shapenum);
 			RF_Refresh();
 		}
@@ -1221,8 +1221,8 @@ void ToggleSwitch(void)
 void KeenWalk(void)
 {
 #if VERSION < VER_100
-	Sint16 floor, block;
-	Sint16 tx, ty;
+	int16_t floor, block;
+	int16_t tx, ty;
 	
 	tx = GLOBAL_TO_TILE((obon.right-obon.left)/2 + obon.left);
 	ty = GLOBAL_TO_TILE(obon.bottom);
@@ -1236,11 +1236,11 @@ void KeenWalk(void)
 		floor = northwall[GETTILE(tx,ty+1,0)];
 	}
 #else
-	Sint16 x;
-	Sint16 floor;
-	Sint16 block;
-	Sint16 tileleft, tileright, tilebottom;
-	Sint16 blockDown;
+	int16_t x;
+	int16_t floor;
+	int16_t block;
+	int16_t tileleft, tileright, tilebottom;
+	int16_t blockDown;
 
 	if (obon.temp4)
 	{
@@ -1557,7 +1557,7 @@ void KeenStartJump(void)
 
 void KeenJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	switch (ctrl.dir)
 	{
@@ -1737,7 +1737,7 @@ void KeenShoot(void)
 
 void KeenPogoAir(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	ctrl = ControlPlayer(1);	// why read the controls here? seems odd...
 
@@ -2030,9 +2030,9 @@ void KillKeen(void)
 
 void PlayerCheckTiles(void)
 {
-	Sint16 x, y;
-	Sint16 tileleft, tiletop, tileright, tilebottom;
-	Sint16 tiletype, tile;
+	int16_t x, y;
+	int16_t tileleft, tiletop, tileright, tilebottom;
+	int16_t tiletype, tile;
 
 	if (objlist[0].think == KeenDead)
 	{
@@ -2492,7 +2492,7 @@ void ShotSplash(void)
 
 void ShotThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	block = MoveObon();
 	if (block)
@@ -2595,7 +2595,7 @@ void DyingThink(void)
 =====================
 */
 
-void SpawnEnemyShot(int32_t x, int32_t y, Sint16 xspeed)
+void SpawnEnemyShot(int32_t x, int32_t y, int16_t xspeed)
 {
 	objtype *ob;
 
@@ -2709,7 +2709,7 @@ void EnemyShotContact(objtype *ob, objtype *hit)
 
 void BridgeCreate(pobjtype *pob)
 {
-	Sint16 x;
+	int16_t x;
 
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 < 12)
@@ -2741,7 +2741,7 @@ void BridgeCreate(pobjtype *pob)
 
 void BridgeRemove(pobjtype *pob)
 {
-	Sint16 x;
+	int16_t x;
 
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 < 12)
@@ -2771,12 +2771,12 @@ void BridgeRemove(pobjtype *pob)
 =====================
 */
 
-exittype LevelLoop(Sint16 currentlevel)
+exittype LevelLoop(int16_t currentlevel)
 {
 #if EPISODE == 3
 	boolean showbossintro;
 #endif
-	Sint16 tx, ty, i, i2;
+	int16_t tx, ty, i, i2;
 	objtype *ob, *ob2;
 	pobjtype *pob;
 

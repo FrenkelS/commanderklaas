@@ -19,13 +19,13 @@
 #include "keendef.h"
 
 
-static void SpawnTank(Sint16 x, Sint16 y);
-static void SpawnButler(Sint16 x, Sint16 y);
-static void SpawnVorticon(Sint16 x, Sint16 y);
-static void SpawnGarg(Sint16 x, Sint16 y);
-static void SpawnYorp(Sint16 x, Sint16 y);
-static void SpawnChain(Sint16 x, Sint16 y);
-static void SpawnCannon(Sint16 x, Sint16 y, Sint16 num);
+static void SpawnTank(int16_t x, int16_t y);
+static void SpawnButler(int16_t x, int16_t y);
+static void SpawnVorticon(int16_t x, int16_t y);
+static void SpawnGarg(int16_t x, int16_t y);
+static void SpawnYorp(int16_t x, int16_t y);
+static void SpawnChain(int16_t x, int16_t y);
+static void SpawnCannon(int16_t x, int16_t y, int16_t num);
 static void YorpWalk(void);
 static void YorpStand(void);
 static void YorpStunned(void);
@@ -46,7 +46,7 @@ static void TankStand(void);
 static void TankFire(void);
 static void TankContact(objtype *ob, objtype *hit);
 static void CannonThink(pobjtype *pob);
-static void SpawnIceball(int32_t x, int32_t y, Sint16 direction);
+static void SpawnIceball(int32_t x, int32_t y, int16_t direction);
 static void IcechunkThink(void);
 static void IceballThink(void);
 static void IceballContact(objtype *ob, objtype *hit);
@@ -64,9 +64,9 @@ static void KeenFrozen(void);
 =====================
 */
 
-static void LoadLevel(Sint16 number)
+static void LoadLevel(int16_t number)
 {
-	Sint16 x, y, infoval;
+	int16_t x, y, infoval;
 
 	ReadLevel(number);
 
@@ -144,7 +144,7 @@ static void LoadLevel(Sint16 number)
 =====================
 */
 
-static void SpawnTank(Sint16 x, Sint16 y)
+static void SpawnTank(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -179,7 +179,7 @@ static void SpawnTank(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnButler(Sint16 x, Sint16 y)
+static void SpawnButler(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -210,7 +210,7 @@ static void SpawnButler(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnVorticon(Sint16 x, Sint16 y)
+static void SpawnVorticon(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -249,7 +249,7 @@ static void SpawnVorticon(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnGarg(Sint16 x, Sint16 y)
+static void SpawnGarg(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -271,7 +271,7 @@ static void SpawnGarg(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnYorp(Sint16 x, Sint16 y)
+static void SpawnYorp(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -305,7 +305,7 @@ static void SpawnYorp(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnChain(Sint16 x, Sint16 y)
+static void SpawnChain(int16_t x, int16_t y)
 {
 	objtype *ob;
 	
@@ -327,7 +327,7 @@ static void SpawnChain(Sint16 x, Sint16 y)
 =====================
 */
 
-static void SpawnCannon(Sint16 x, Sint16 y, Sint16 num)
+static void SpawnCannon(int16_t x, int16_t y, int16_t num)
 {
 	pobjtype *pob;
 
@@ -358,7 +358,7 @@ static void SpawnCannon(Sint16 x, Sint16 y, Sint16 num)
 
 static void YorpWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.yspeed == 0)	// neither jumping nor falling?
 	{
@@ -494,7 +494,7 @@ static void YorpContact(objtype *ob, objtype *hit)
 
 static void GargWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// if neither jumping nor falling nor running
 	// then randomly start standing still
@@ -617,7 +617,7 @@ static void GargContact(objtype *ob, objtype *hit)
 
 static void VorticonWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -679,7 +679,7 @@ static void VorticonWalk(void)
 
 static void VorticonJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -786,7 +786,7 @@ static void VorticonContact(objtype *ob, objtype *hit)
 
 static void ButlerWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: Butler sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -835,7 +835,7 @@ static void ButlerWalk(void)
 static void ButlerStand(void)
 {
 #if VERSION < VER_100
-	Sint16 block;
+	int16_t block;
 #endif
 
 	obon.temp1 = obon.temp1 + tics;
@@ -889,7 +889,7 @@ static void ButlerContact(objtype *ob, objtype *hit)
 
 static void TankMove(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: Tank sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -981,7 +981,7 @@ static void TankMove(void)
 #if VERSION >= VER_100
 static void TankFall(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	DoGravity();
 	block = MoveObon();
@@ -1004,7 +1004,7 @@ static void TankFall(void)
 static void TankStand(void)
 {
 #if VERSION < VER_100
-	Sint16 block;
+	int16_t block;
 	
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp1 > 50)
@@ -1040,7 +1040,7 @@ static void TankStand(void)
 
 static void TankFire(void)
 {
-	Sint16 speed;
+	int16_t speed;
 
 	obon.temp1 = obon.temp1 + tics;
 	if (obon.temp2 == 0 && obon.temp1 > 80)
@@ -1112,7 +1112,7 @@ static void TankContact(objtype *ob, objtype *hit)
 
 static void CannonThink(pobjtype *pob)
 {
-	Sint16 x, y;
+	int16_t x, y;
 
 	if (getTimecountAsUint16() >> 7 != pob->temp2)
 	{
@@ -1137,7 +1137,7 @@ static void CannonThink(pobjtype *pob)
 =====================
 */
 
-static void SpawnIceball(int32_t x, int32_t y, Sint16 direction)
+static void SpawnIceball(int32_t x, int32_t y, int16_t direction)
 {
 	objtype *ob;
 
@@ -1211,7 +1211,7 @@ static void IcechunkThink(void)
 
 static void IceballThink(void)
 {
-	Sint16 block;
+	int16_t block;
 	objtype *ob;
 
 	block = MoveObon();
@@ -1359,7 +1359,7 @@ static void ChainContact(objtype *ob, objtype *hit)
 
 static void BlockFall(pobjtype *pob)
 {
-	Sint16 x;
+	int16_t x;
 
 	if (getTimecountAsUint16()/32 == pob->temp2)
 	{

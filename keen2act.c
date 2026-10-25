@@ -27,9 +27,9 @@
 =====================
 */
 
-static void LoadLevel(Sint16 number)
+static void LoadLevel(int16_t number)
 {
-	Sint16 x, y, infoval;
+	int16_t x, y, infoval;
 
 	ReadLevel(number);
 
@@ -94,7 +94,7 @@ static void LoadLevel(Sint16 number)
 =====================
 */
 
-void SpawnGrunt(Sint16 x, Sint16 y)
+void SpawnGrunt(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -129,7 +129,7 @@ void SpawnGrunt(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnYouth(Sint16 x, Sint16 y)
+void SpawnYouth(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -164,7 +164,7 @@ void SpawnYouth(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnElite(Sint16 x, Sint16 y)
+void SpawnElite(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -199,7 +199,7 @@ void SpawnElite(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnScrub(Sint16 x, Sint16 y)
+void SpawnScrub(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -221,7 +221,7 @@ void SpawnScrub(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnGuard(Sint16 x, Sint16 y)
+void SpawnGuard(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -245,7 +245,7 @@ void SpawnGuard(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnPlatformX(Sint16 x, Sint16 y)
+void SpawnPlatformX(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -268,7 +268,7 @@ void SpawnPlatformX(Sint16 x, Sint16 y)
 =====================
 */
 
-void SpawnSpark(Sint16 x, Sint16 y)
+void SpawnSpark(int16_t x, int16_t y)
 {
 	objtype *ob;
 
@@ -300,7 +300,7 @@ void SpawnSpark(Sint16 x, Sint16 y)
 
 void GruntWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -367,7 +367,7 @@ void GruntWalk(void)
 
 void GruntJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: jump sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -471,7 +471,7 @@ void GruntContact(objtype *ob, objtype *hit)
 
 void YouthWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -516,7 +516,7 @@ void YouthWalk(void)
 
 void YouthJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -585,7 +585,7 @@ void YouthContact(objtype *ob, objtype *hit)
 
 void EliteWalk(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	if (obon.xspeed > 0)
 	{
@@ -652,7 +652,7 @@ void EliteWalk(void)
 
 void EliteShoot(void)
 {
-	Sint16 shotspeed;
+	int16_t shotspeed;
 
 	if (obon.xspeed < 0)
 	{
@@ -697,7 +697,7 @@ void EliteShoot(void)
 
 void EliteJump(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: jump sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -772,7 +772,7 @@ void EliteContact(objtype *ob, objtype *hit)
 
 void ScrubWalkLeft(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBL1SPR;
 	obon.xspeed = -80;
@@ -821,7 +821,7 @@ void ScrubWalkLeft(void)
 
 void ScrubWalkDown(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBD1SPR;
 	obon.xspeed = 80;
@@ -870,7 +870,7 @@ void ScrubWalkDown(void)
 
 void ScrubWalkRight(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBR1SPR;
 	obon.xspeed = 80;
@@ -919,7 +919,7 @@ void ScrubWalkRight(void)
 
 void ScrubWalkUp(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBU1SPR;
 	obon.xspeed = -80;
@@ -968,7 +968,7 @@ void ScrubWalkUp(void)
 
 void ScrubFall(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + SCRUBL1SPR;
 	obon.xspeed = 0;
@@ -1023,7 +1023,7 @@ void ScrubContact(objtype *ob, objtype *hit)
 
 void GuardMove(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	// Note: Guard sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -1069,7 +1069,7 @@ void GuardMove(void)
 
 void GuardShoot(void)
 {
-	Sint16 shotspeed;
+	int16_t shotspeed;
 
 	// Note: Guard sprites are mislabeled (left and right sprites are swapped)!
 	if (obon.xspeed > 0)
@@ -1161,7 +1161,7 @@ void GuardContact(objtype *ob, objtype *hit)
 
 void PlatformMove(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 5) & 1) + PLATFORM1SPR;
 
@@ -1219,7 +1219,7 @@ void PlatformTurn(void)
 
 void SparkThink(void)
 {
-	Sint16 block;
+	int16_t block;
 
 	obon.shapenum = ((getTimecountAsUint16() >> 3) & 3) + SPARK1SPR;
 
@@ -1311,7 +1311,7 @@ void SparkContact(objtype *ob, objtype *hit)
 =====================
 */
 
-void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile)
+void ExplodeTile(int16_t x, int16_t y, int16_t newtile)
 {
 	objtype *ob;
 
@@ -1347,7 +1347,7 @@ void ExplodeTile(Sint16 x, Sint16 y, Sint16 newtile)
 
 void TantalusExplode(pobjtype *pob)
 {
-	Sint16 x, y, ix, iy;
+	int16_t x, y, ix, iy;
 
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 < 40)
@@ -1548,7 +1548,7 @@ void ShowMessage(void)
 void TheEarthExplodes(void)
 {
 	// frames of the explosion animation:
-	static Sint16 explFrames[] =	// relative to FIREARTH1SPR (-1 means draw nothing)
+	static int16_t explFrames[] =	// relative to FIREARTH1SPR (-1 means draw nothing)
 	{
 		 0,  0,  1,  1,  2,  2,  3,  3,  2,  2,
 		 3,  3,  2,  2,  3,  3,  2,  2,  1,  1,
@@ -1562,10 +1562,10 @@ void TheEarthExplodes(void)
 	};
 	// we'll have 9 spots where an explosion sprite should appear:
 	// x/y position of each explosion (in half-tile units a.k.a. 8 pixels)
-	static Sint16 explX[9] = {2, 1, 3, 1, 3, 0, 2, 2, 4};
-	static Sint16 explY[9] = {2, 1, 1, 3, 3, 2, 0, 4, 2};
+	static int16_t explX[9] = {2, 1, 3, 1, 3, 0, 2, 2, 4};
+	static int16_t explY[9] = {2, 1, 1, 3, 3, 2, 0, 4, 2};
 	// delay before each explosion (only first 9 entries used):
-	static Sint16 explDelays[] =
+	static int16_t explDelays[] =
 	{
 		0, 2, 4, 6, 8, 10,
 		12, 14, 16, 18, 20,
@@ -1573,7 +1573,7 @@ void TheEarthExplodes(void)
 		32, 34, 36, 38, 40
 	};
 
-	Sint16 tx, ty, i, n, frame, stage;
+	int16_t tx, ty, i, n, frame, stage;
 	int32_t earthX, earthY, shotX, shotY, delta;
 
 	ReadLevel(ENDINGMAP);	// space level
@@ -1687,7 +1687,7 @@ void EraseWin(void)
 
 void DoFinale(void)
 {
-	Sint16 i;
+	int16_t i;
 	int32_t lameX, lameY, shipX, shipY;
 
 	ReadLevel(ENDINGMAP);	// space level

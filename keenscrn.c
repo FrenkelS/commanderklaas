@@ -201,7 +201,7 @@ void DrawAboutId(void)
 		"the PC market with great software."
 #endif
 	};
-	Sint16 i;
+	int16_t i;
 
 	DrawPic(17, 23, IDLOGOPIC);
 	sx = leftedge = 7;
@@ -253,7 +253,7 @@ void DrawIdScreen(void)
 
 void DrawHighscores(void)
 {
-	Sint16 tx, ty, anim, i;
+	int16_t tx, ty, anim, i;
 	char scorestr[12];
 
 // Keen 3 doesn't show parts or cities saved, so names and scores are moved
@@ -386,7 +386,7 @@ void ShowScoreScreen(void)
 
 void SaveMenu(void)
 {
-	Sint16 save = 0;
+	int16_t save = 0;
 	char c;
 	char filename[13] = "SAVED?.";
 
@@ -611,9 +611,9 @@ void ShowHelpText(void)
 =====================
 */
 
-void DrawTextEx(boolean useGrey, Sint16 x, Sint16 y, char *text)
+void DrawTextEx(boolean useGrey, int16_t x, int16_t y, char *text)
 {
-	Sint16 oldsx, oldsy;
+	int16_t oldsx, oldsy;
 
 	// save cursor position:
 	oldsx = sx;
@@ -649,7 +649,7 @@ void DrawTextEx(boolean useGrey, Sint16 x, Sint16 y, char *text)
 
 void DrawTextWindow(void)
 {
-	Sint16 x;
+	int16_t x;
 
 	DrawWindow(4, textWindowMinY, 43, textWindowMaxY);
 
@@ -678,9 +678,9 @@ void DrawTextWindow(void)
 */
 
 #if (VERSION >= VER_120) && (EPISODE == 2 || EPISODE == 3)
-void DrawTextScreen(char huge *textPtr, Sint16 minY, Sint16 maxY)
+void DrawTextScreen(char huge *textPtr, int16_t minY, int16_t maxY)
 {
-	Sint16 lines, height;
+	int16_t lines, height;
 
 	height = maxY - minY - 1;
 	lines = GetLineOffsets(textPtr, line_offsets, 38, MAXTEXTLINES);
@@ -707,10 +707,10 @@ void DrawTextScreen(char huge *textPtr, Sint16 minY, Sint16 maxY)
 =====================
 */
 
-void ShowText(char huge *textPtr, Sint16 minY, Sint16 maxY)
+void ShowText(char huge *textPtr, int16_t minY, int16_t maxY)
 {
 	ControlStruct ctrl;
-	Sint16 lines, line, height;
+	int16_t lines, line, height;
 
 	height = maxY - minY - 1;
 	lines = GetLineOffsets(textPtr, line_offsets, 38, MAXTEXTLINES);
@@ -872,10 +872,10 @@ void DrawIntroPics(void)
 
 void ShowApogeeIntro(void)
 {
-	Sint16 state, y;
+	int16_t state, y;
 	ControlStruct ctrl;
-	Sint16 towait;
-	Sint16 n;
+	int16_t towait;
+	int16_t n;
 
 	originx = X_APOGEE;
 	originy = Y_APOGEE;
@@ -964,16 +964,16 @@ void ShowOrderingScreen(boolean timed)
 #define SWAPDELAY 500
 #endif
 
-	register Sint16 frame, spr;
+	register int16_t frame, spr;
 	ControlStruct ctrl;
-	Sint16 sprites[2] = {YORPSTAND1SPR, GARGSTAND1SPR};
+	int16_t sprites[2] = {YORPSTAND1SPR, GARGSTAND1SPR};
 #if VERSION <= VER_120
 	int32_t screenys[2] = {159*PIXGLOBAL, 151*PIXGLOBAL};
 #else
 	int32_t screenys[2] = {151*PIXGLOBAL, 143*PIXGLOBAL};
 #endif
 	int32_t screenxs[2] = {144*PIXGLOBAL, 141*PIXGLOBAL};
-	Sint16 n, towait, counter;
+	int16_t n, towait, counter;
 
 	frame = 0;
 	n = 0;
@@ -1032,13 +1032,13 @@ void ShowOrderingScreen(boolean timed)
 
 #elif (EPISODE == 2) //-------------------------------------------------------
 
-	Sint16 baseshape, towait;
+	int16_t baseshape, towait;
 	ControlStruct ctrl;
-	Sint16 shapes[] = {SCRUBR1SPR, SCRUBD1SPR, SCRUBL1SPR, SCRUBU1SPR};
+	int16_t shapes[] = {SCRUBR1SPR, SCRUBD1SPR, SCRUBL1SPR, SCRUBU1SPR};
 	int32_t scruby = 4, scrubx = 0, xspeed = 2, yspeed = 0;
-	Sint16 frame = 0;
-	Sint16 var_22 = 0, var_24 = 0;	//never used!
-	Sint16 counter = 0;
+	int16_t frame = 0;
+	int16_t var_22 = 0, var_24 = 0;	//never used!
+	int16_t counter = 0;
 
 	DrawOrderingScreen();
 	FadeIn();
@@ -1127,11 +1127,11 @@ void ShowOrderingScreen(boolean timed)
 
 	ControlStruct ctrl;
 	int32_t foobx, xspeed;
-	register Sint16 hidetics = 100;
-	register Sint16 movetics = 0;
-	Sint16 var_10 = 0, var_12 = 0, var_14 = 0;	// never used!
-	Sint16 towait;
-	Sint16 counter = 0;
+	register int16_t hidetics = 100;
+	register int16_t movetics = 0;
+	int16_t var_10 = 0, var_12 = 0, var_14 = 0;	// never used!
+	int16_t towait;
+	int16_t counter = 0;
 
 
 	DrawOrderingScreen();
@@ -1439,8 +1439,8 @@ static objtype mapkeen;
 
 boolean ClipMapKeen(objtype *ob)
 {
-	Sint16 extra;
-	Sint16 x, y, tileleft, tileright, tiletop, tilebottom;
+	int16_t extra;
+	int16_t x, y, tileleft, tileright, tiletop, tilebottom;
 	boolean result;
 
 #if VERSION > VER_100
@@ -1572,8 +1572,8 @@ boolean ClipMapKeen(objtype *ob)
 
 void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 {
-	Sint16 x, y, tileleft, tiletop, tileright, tilebottom;
-	Sint16 spotX, spotY, move, anim;
+	int16_t x, y, tileleft, tiletop, tileright, tilebottom;
+	int16_t spotX, spotY, move, anim;
 	boolean blocked;
 
 #if (EPISODE == 3)
@@ -1752,7 +1752,7 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 	{
 		if (messiecooldown == 0)
 		{
-			Sint16 w, h;
+			int16_t w, h;
 
 			// check if Keen is touching the Messie sprite (assumes all Messie sprites have the same size):
 			w = spritetable[MESSIELD1SPR*4].width;	// width is in bytes (8 pixels per byte)
@@ -1795,14 +1795,14 @@ void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 =====================
 */
 
-boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
+boolean CheckMapKeenTiles(int16_t num, objtype *ob, int16_t spotX, int16_t spotY)
 {
 #if (EPISODE == 1) //---------------------------------------------------------
 
-	Sint16 i;
+	int16_t i;
 	ControlStruct ctrl;
-	Sint16 t1, t2, basetile, x, y;
-	Sint16 anim = 0;
+	int16_t t1, t2, basetile, x, y;
+	int16_t anim = 0;
 
 	if (num == 20)
 	{
@@ -1953,7 +1953,7 @@ boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
 
 	if (num == 20)
 	{
-		Sint16 message, y;
+		int16_t message, y;
 
 		message = Rnd(3);
 		ExpWin(32, 6);
@@ -2012,7 +2012,7 @@ boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
 
 	if ((num & 0xF00) == 0xF00)
 	{
-		Sint16 i, index, anim, tilenum;
+		int16_t i, index, anim, tilenum;
 
 		// decode source teleporter index:
 		index = (num & 0xF0) >> 4;
@@ -2101,7 +2101,7 @@ boolean CheckMapKeenTiles(Sint16 num, objtype *ob, Sint16 spotX, Sint16 spotY)
 void Ack(void)
 {
 	ControlStruct c;
-	Sint16 done, anim;
+	int16_t done, anim;
 
 	anim = 0;
 	done = false;
@@ -2126,7 +2126,7 @@ void Ack(void)
 	// animate cursor and wait for a key or button press:
 	do
 	{
-		Sint16 i;
+		int16_t i;
 		
 		DrawChar(sx, sy*8, anim+9);
 		for (i = 0; i < 6; i++)
@@ -2172,7 +2172,7 @@ void Ack(void)
 =====================
 */
 
-void DrawTextLines(Sint16 x, Sint16 y, char huge *textPtr, linetype *lineoffs, Uint16 numlines)
+void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, Uint16 numlines)
 {
 	Uint16 i, line, off, len, fontoff;
 
@@ -2366,10 +2366,10 @@ Uint16 GetLineOffsets(char huge *textPtr, linetype *lineoffs, Uint16 width, Uint
 */
 
 #if VERSION < VER_100
-void PlayAnimation(Sint16 *data)
+void PlayAnimation(int16_t *data)
 {
 	animtype anims[MAXANIMS];
-	Sint16 i;
+	int16_t i;
 	
 	for (i=0; i<MAXANIMS; i++)
 	{
@@ -2411,7 +2411,7 @@ void PlayAnimation(Sint16 *data)
 			{
 			case 0:
 				{
-					Sint16 tx, ty, tile;
+					int16_t tx, ty, tile;
 					
 					tx = *data++ + originx / TILEGLOBAL;
 					ty = *data++ + originy / TILEGLOBAL;
@@ -2432,7 +2432,7 @@ void PlayAnimation(Sint16 *data)
 				
 			case 3:
 				{
-					Sint16 count = *data++;
+					int16_t count = *data++;
 					
 					while (count--)
 					{
@@ -2447,7 +2447,7 @@ void PlayAnimation(Sint16 *data)
 				
 			case 5:
 				{
-					Sint16 ID = *data++, temp;
+					int16_t ID = *data++, temp;
 					
 					for (temp=0; temp<MAXANIMS; temp++)
 					{
@@ -2505,11 +2505,11 @@ void PlayAnimation(Sint16 *data)
 			
 		case 3:
 			{
-				Sint16 frames = *data++;
+				int16_t frames = *data++;
 				
 				while (frames-- && !bioskey(1))
 				{
-					Sint16 temp;
+					int16_t temp;
 					
 					RF_Clear();
 					for (temp = 0; temp < MAXANIMS; temp++)
@@ -2517,7 +2517,7 @@ void PlayAnimation(Sint16 *data)
 						if (anims[temp].used)
 						{
 							int8_t *dirptr;
-							Sint16 dirindex, screenx, screeny, shapenum, speed;
+							int16_t dirindex, screenx, screeny, shapenum, speed;
 							
 							dirptr = (int8_t*)(anims[temp].dirptr);
 							dirindex = anims[temp].dirindex;

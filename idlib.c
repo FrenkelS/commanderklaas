@@ -77,8 +77,8 @@ static void ExpWinV(int width, int height);
 
 void CalibrateJoy (int joynum)
 {
-	int x,y;
-	int stage,dx,dy,xl,yl,xh,yh;
+	int16_t x,y;
+	int16_t stage,dx,dy,xl,yl,xh,yh;
 	ControlStruct ctr;
 
 #if VERSION < VER_100
@@ -396,7 +396,7 @@ static ControlStruct ControlKBD ()
 
 static ControlStruct ControlJoystick (int joynum)
 {
- int joyx = 0,joyy = 0,		/* resistance in joystick */
+ int16_t joyx = 0,joyy = 0,		/* resistance in joystick */
      xmove = 0,
      ymove = 0,
      buttons;

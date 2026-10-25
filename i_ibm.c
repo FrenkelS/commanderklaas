@@ -460,7 +460,7 @@ ControlStruct ControlMouse ()
 ===============================
 */
 
-void ReadJoystick (int joynum,int *xcount,int *ycount)
+void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount)
 {
  int portval,a1,a2,xbit,ybit;
 
@@ -613,12 +613,12 @@ unsigned long GetSystemTime(void)
 */
 
 #if VERSION >= VER_100
-Sint16 ErrorHandler(void)
+int ErrorHandler(void)
 {
 	enum {IGNORE=0, RETRY, ABORT};
 
 	char scan;
-	Sint16 videomode;
+	int16_t videomode;
 	int32_t orgx, orgy;
 	uint8_t palette[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3};
 	union REGS regs;

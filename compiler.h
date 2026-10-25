@@ -41,7 +41,7 @@ typedef   signed long   int32_t;
 #include <stdint.h>
 
 void harderr(int (*handler)());
-void hardresume (int __axret);
+void hardresume(int __axret);
 #endif
 
 
@@ -56,7 +56,7 @@ void hardresume (int __axret);
 #include <stdint.h>
 
 void harderr(int (*handler)());
-void hardresume (int __axret);
+void hardresume(int __axret);
 
 #define _chain_intr(func) func()
 

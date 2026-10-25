@@ -138,7 +138,7 @@ extern inputtype playermode[3];	// 1&2 are used, 0 is just space
 extern unsigned char		key[8];	// scan codes for key control
 
 
-void ReadJoystick (int joynum,int *xcount,int *ycount);
+void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount);
 int GetJoystickButtons(void);
 
 int JoyButton (void);
@@ -421,7 +421,7 @@ typedef struct { int width;
 extern char *_extension;
 
 extern unsigned int far *mapplane[4];		// points into map
-extern int mapwwide,mapheight;
+extern int16_t mapwwide,mapheight;
 
 
 //
