@@ -631,7 +631,6 @@ int ErrorHandler(void)
 	int32_t orgx, orgy;
 	uint8_t palette[17] = {0, 1, 2, 3, 4, 5, 6, 7, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 3};
 	union REGS regs;
-	struct SREGS sregs;
 
 	orgx = originx;
 	orgy = originy;
@@ -653,10 +652,7 @@ int ErrorHandler(void)
 		Print("to retry, or ESC to abort:");
 
 		// apply palette (in case screen was faded out):
-		sregs.es  = MY_FP_SEG(&palette);
-		regs.x.dx = MY_FP_OFF(&palette);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&palette[0]);
 
 		scan = GetChar();
 

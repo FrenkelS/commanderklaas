@@ -123,6 +123,18 @@ static void EGAplane(int plane)
 }
 
 
+void SetPalette(uint8_t far *pal)
+{
+	union REGS regs;
+	struct SREGS sregs;
+
+	sregs.es  = MY_FP_SEG(pal);
+	regs.x.dx = MY_FP_OFF(pal);
+	regs.x.ax = 0x1002;
+	int86x(0x10, &regs, &regs, &sregs);
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -146,7 +158,6 @@ void LoadGraphics(void)
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
 	union REGS regs;
-	struct SREGS sregs;
 	volatile char far *ptr;
 	unsigned char far *src;
 	unsigned char far *dst;
@@ -196,10 +207,7 @@ void LoadGraphics(void)
 	int86(0x10, &regs, &regs);
 
 	// set default colors
-	sregs.es  = MY_FP_SEG(&colors[3]);
-	regs.x.dx = MY_FP_OFF(&colors[3]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+	SetPalette(&colors[3][0]);
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
@@ -904,29 +912,17 @@ void FadeIn(void)
 	}
 	else
 	{
-		union REGS regs;
-		struct SREGS sregs;
-
 		WaitVBL(1);
 
-		sregs.es  = MY_FP_SEG(&colors[0]);
-		regs.x.dx = MY_FP_OFF(&colors[0]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[0][0]);
 
 		WaitVBL(8);
 
-		sregs.es  = MY_FP_SEG(&colors[1]);
-		regs.x.dx = MY_FP_OFF(&colors[1]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[1][0]);
 
 		WaitVBL(8);
 
-		sregs.es  = MY_FP_SEG(&colors[3]);
-		regs.x.dx = MY_FP_OFF(&colors[3]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[3][0]);
 	}
 }
 
@@ -969,34 +965,19 @@ void FadeOut(void)
 	}
 	else
 	{
-		union REGS regs;
-		struct SREGS sregs;
-
-		sregs.es  = MY_FP_SEG(&colors[3]);
-		regs.x.dx = MY_FP_OFF(&colors[3]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[3][0]);
 
 		WaitVBL(8);
 
-		sregs.es  = MY_FP_SEG(&colors[2]);
-		regs.x.dx = MY_FP_OFF(&colors[2]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[2][0]);
 
 		WaitVBL(8);
 
-		sregs.es  = MY_FP_SEG(&colors[1]);
-		regs.x.dx = MY_FP_OFF(&colors[1]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[1][0]);
 
 		WaitVBL(8);
 
-		sregs.es  = MY_FP_SEG(&colors[0]);
-		regs.x.dx = MY_FP_OFF(&colors[0]);
-		regs.x.ax = 0x1002;
-		int86x(0x10, &regs, &regs, &sregs);
+		SetPalette(&colors[0][0]);
 	}
 }
 
@@ -1097,17 +1078,10 @@ void DoDrawPicFile(void far *buffer)
 
 void TurnLightsOn(void)
 {
-	union REGS regs;
-	struct SREGS sregs;
-
 	lightson = true;
 	WaitVBL(1);
 
-	// set palette:
-	sregs.es  = MY_FP_SEG(&colors[3]);
-	regs.x.dx = MY_FP_OFF(&colors[3]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+	SetPalette(&colors[3][0]);
 }
 
 
@@ -1121,17 +1095,10 @@ void TurnLightsOn(void)
 
 void TurnLightsOff(void)
 {
-	union REGS regs;
-	struct SREGS sregs;
-
 	lightson = false;
 	WaitVBL(1);
 
-	// set palette:
-	sregs.es  = MY_FP_SEG(&colors[1]);
-	regs.x.dx = MY_FP_OFF(&colors[1]);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
+	SetPalette(&colors[1][0]);
 }
 
 
