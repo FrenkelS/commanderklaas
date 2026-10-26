@@ -186,7 +186,7 @@ void LoadGraphics(void)
 	grhead = (grheadtype far*)bloadin(filename);
 	compression = grhead->compression;
 	numtiles = grhead->numTile16s;
-	spritetable = MY_FP(MY_FP_SEG(grhead) + grhead->sprinfoStart/16, MY_FP_OFF(grhead));
+	spritetable = MY_FP(MY_FP_SEG(grhead) + grhead->sprinfoStart/16, 0);
 
 	spriteplanesize = 0;
 	for (i = 0; i < grhead->numSprites*4; i++)
@@ -252,7 +252,7 @@ void LoadGraphics(void)
 	charseg  = grhead->offTile8s  / 16 + 0xA700;
 	tileseg  = grhead->offTile16s / 16 + 0xA700;
 	picseg   = grhead->offPics    / 16 + 0xA700;
-	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, MY_FP_OFF(grhead));
+	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, 0);
 
 	// latch buffer is no longer needed:
 	Z_Free(latchbufferstart);
