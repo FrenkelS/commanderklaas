@@ -337,13 +337,14 @@ typedef PACKEDATTR_PRE struct
 	int16_t orgx, orgy;	// never used, could also be 4 extra chars for name
 } PACKEDATTR_POST spritetype;
 
-typedef PACKEDATTR_PRE struct
+typedef struct
 {
 	int16_t width;
 	int16_t height;
-	void far *shapeptr;
+	uint16_t shapeoff;
+	uint16_t shapeseg; // never used
 	char name[8];
-} PACKEDATTR_POST pictype;
+} pictype;
 
 
 extern int numtiles;

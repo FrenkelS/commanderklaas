@@ -69,7 +69,7 @@ static int screenpan;
 static void huge *charptr;		// 8*8 tileset
 static void huge *tileptr;		// 16*16 tileset
 static pictype huge *pictable;
-static void huge *picptr;		// any size picture set
+static uint16_t picseg;		// any size picture set
 static unsigned int egasprites[5];	// spriteptr for each plane
 
 static unsigned int screenseg;
@@ -232,9 +232,9 @@ void LoadGraphics(void)
 		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
-	charptr = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
-	tileptr = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
-	picptr = MY_FP(grhead->offPics/16 + 0xA700, 0);
+	charptr  = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
+	tileptr  = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
+	picseg   = grhead->offPics / 16 + 0xA700;
 	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, MY_FP_OFF(grhead));
 
 	// latch buffer is no longer needed:
@@ -489,7 +489,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	int picheight = pictable[picnum].height;
 	int picxcoord = xcoord;
 
-	char far *src = MY_FP(MY_FP_SEG(picptr), MY_FP_OFF(pictable[picnum].shapeptr));
+	char far *src = MY_FP(picseg, pictable[picnum].shapeoff);
 
 	// write to all planes
 	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
