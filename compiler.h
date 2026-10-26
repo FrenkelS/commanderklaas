@@ -6,6 +6,8 @@
 =====================
 */
 #if defined __TURBOC__
+#define _M_I86 1
+
 typedef unsigned char  uint8_t;
 typedef   signed char   int8_t;
 typedef unsigned short uint16_t;
@@ -106,13 +108,18 @@ void hardresume(int __axret);
 #if defined __DJGPP__
 #include <dpmi.h>
 #include <go32.h>
+#include <unistd.h>
 #include <sys/nearptr.h>
+
+#define _M_I386 1
 
 //DJGPP doesn't inline inp, outp and outpw,
 //but it does inline inportb, outportb and outportw
 #define inp(port)			inportb(port)
 #define outp(port,data)		outportb(port,data)
 #define outpw(port,data)	outportw(port,data)
+
+#define ltoa itoa
 
 #define interrupt
 
@@ -157,7 +164,7 @@ _dos_setvect(vector, handler)
 =
 =====================
 */
-#if defined _M_I86 || defined __TURBOC__
+#if defined _M_I86
 // The MK_FP macro breaks when seg is a long int or a far pointer, here's a workaround:
 #define MY_FP(seg, ofs) MK_FP((unsigned int)(seg), (ofs))
 
