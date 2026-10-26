@@ -116,7 +116,7 @@ int16_t storyanim[] =
 */
 
 
-int16_t infoBlockMask;
+uint16_t infoBlockMask;
 linetype *textLineOffsets;
 char huge *textdataPtr;
 int16_t textWindowX;

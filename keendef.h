@@ -431,7 +431,7 @@ extern int16_t messieoldtilex, messieoldtiley, messiestate;
 
 extern boolean restoredGame, forcemenu;
 extern int16_t LevelNumber;
-extern int16_t infoBlockMask;
+extern uint16_t infoBlockMask;
 
 extern linetype *textLineOffsets;
 extern char huge *textdataPtr;
