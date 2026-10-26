@@ -433,7 +433,7 @@ extern int16_t mapwwide,mapheight;
 void LoadCtrls (void);
 void SaveCtrls (void);
 
-void SetPalette(uint8_t far *pal);
+void SetPalette(const uint8_t far *pal);
 void LoadGraphics (void);
 
 /*

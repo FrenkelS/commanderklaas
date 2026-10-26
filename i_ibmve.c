@@ -4,14 +4,14 @@
 #include "keendef.h"
 
 
-static const char colors[4][17]=
+static const uint8_t colors[4][17]=
 {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
  {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
  {0,0,0,0,0,0,0,0,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3},
  {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
 
 
-static const char palette[3 * 16]=
+static const uint8_t palette[3 * 16]=
 {0x00, 0x00, 0x00,
  0x00, 0x00, 0x2a,
  0x00, 0x2a, 0x00,
@@ -123,7 +123,7 @@ static void EGAplane(int plane)
 }
 
 
-void SetPalette(uint8_t far *pal)
+void SetPalette(const uint8_t far *pal)
 {
 	union REGS regs;
 	struct SREGS sregs;
