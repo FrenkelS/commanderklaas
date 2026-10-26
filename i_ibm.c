@@ -589,16 +589,24 @@ void huge *paralloc (long size)
 
 char huge *increaseHugePointer(char huge *ptr)
 {
+#if defined _M_I386
+	return ptr + 1;
+#else
 	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	linearAddress++;
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
+#endif
 }
 
 
 char far *normalizeFarPointer(char far *ptr)
 {
+#if defined _M_I386
+	return ptr;
+#else
 	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
+#endif
 }
 
 
