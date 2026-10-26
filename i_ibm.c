@@ -410,12 +410,20 @@ ControlStruct ControlMouse ()
  ControlStruct action;
  union REGS regs;
 
- regs.x.ax = 3;
+ regs.h.ah = 0;
+ regs.h.al = 3;
  int86(0x33, &regs, &regs);		/* mouse status */
+#if defined __TURBOC__
  newx = regs.x.cx;
  newy = regs.x.dx;
  action.button1 =  regs.x.bx & 1;
  action.button2 = (regs.x.bx & 2) >> 1;
+#else
+ newx = regs.w.cx;
+ newy = regs.w.dx;
+ action.button1 =  regs.w.bx & 1;
+ action.button2 = (regs.w.bx & 2) >> 1;
+#endif
 
  if ((newx-320)/2>MouseSensitivity)
  {
@@ -438,9 +446,15 @@ ControlStruct ControlMouse ()
    newy = newy + MouseSensitivity;
  }
 
-  regs.x.ax = 4;
+  regs.h.ah = 0;
+  regs.h.al = 4;
+#if defined __TURBOC__
   regs.x.cx = newx;
   regs.x.dx = newy;
+#else
+  regs.w.cx = newx;
+  regs.w.dx = newy;
+#endif
   int86(0x33, &regs, &regs);		/* set mouse status */
 
  switch (ymove*3+xmove)
@@ -613,11 +627,20 @@ char far *normalizeFarPointer(char far *ptr)
 unsigned long GetSystemTime(void)
 {
 	union REGS regs;
+	uint32_t hour;
+	uint32_t minute;
+	uint32_t second;
+	uint32_t centisecond;
 
 	regs.h.ah = 0x2c;
-	int86(0x21, &regs, &regs); // GetSystemTime
+	int86(0x21, &regs, &regs);
 
-	return ((unsigned long)regs.x.cx << 16) | regs.x.dx;
+	hour        = regs.h.ch;
+	minute      = regs.h.cl;
+	second      = regs.h.dh;
+	centisecond = regs.h.dl;
+
+	return (hour << 24) | (minute << 16) | (second << 8) | centisecond;
 }
 
 
@@ -704,7 +727,8 @@ int ErrorHandler(void)
 	else
 	{
 		// change to text mode (and clear screen):
-		regs.x.ax = 3;
+		regs.h.ah = 0;
+		regs.h.al = 3;
 		int86(0x10, &regs, &regs);
 
 #if VERSION <= VER_100
@@ -747,7 +771,8 @@ void Quit(char *error, ...)
 	union REGS regs;
 
 	// change to text mode (and clear the screen):
-	regs.x.ax = 3;
+	regs.h.ah = 0;
+	regs.h.al = 3;
 	int86(0x10, &regs, &regs);
 
 	if (!*error)

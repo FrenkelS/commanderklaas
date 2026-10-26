@@ -129,8 +129,13 @@ void SetPalette(const uint8_t far *pal)
 	struct SREGS sregs;
 
 	sregs.es  = MY_FP_SEG(pal);
+#if defined __TURBOC__
 	regs.x.dx = MY_FP_OFF(pal);
-	regs.x.ax = 0x1002;
+#else
+	regs.w.dx = MY_FP_OFF(pal);
+#endif
+	regs.h.ah = 0x10;
+	regs.h.al = 0x02;
 	int86x(0x10, &regs, &regs, &sregs);
 }
 
@@ -203,7 +208,8 @@ void LoadGraphics(void)
 	latchbufferstart = getLastparalloc();
 
 	// start graphics mode:
-	regs.x.ax = 0xD;
+	regs.h.ah = 0;
+	regs.h.al = 0xD;
 	int86(0x10, &regs, &regs);
 
 	// set default colors
@@ -853,13 +859,15 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 cardtype VideoID(void)
 {
 	union REGS regs;
-	regs.x.ax = 0x1200;
+	regs.h.ah = 0x12;
+	regs.h.al = 0x00;
 	regs.h.bl = 0x32;
 	int86(0x10, &regs, &regs);
 
 	if (regs.h.al == 0x12)
 	{
-		regs.x.ax = 0x1a00;
+		regs.h.ah = 0x1a;
+		regs.h.al = 0x00;
 		regs.h.bl = 0;
 		int86(0x10, &regs, &regs);
 		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
