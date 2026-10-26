@@ -327,15 +327,16 @@ typedef PACKEDATTR_PRE struct
 	int16_t compression;
 } PACKEDATTR_POST grheadtype;
 
-typedef PACKEDATTR_PRE struct
+typedef struct
 {
 	int16_t width;
 	int16_t height;
-	void far *shapeptr;		// reletive to spriteptr
+	uint16_t shapeoff;		// reletive to spriteptr
+	uint16_t shapeseg;
 	int16_t xl,yl,xh,yh;		// death box pixel offsets
 	char name[12];
 	int16_t orgx, orgy;	// never used, could also be 4 extra chars for name
-} PACKEDATTR_POST spritetype;
+} spritetype;
 
 typedef struct
 {
