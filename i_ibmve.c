@@ -128,15 +128,17 @@ void SetPalette(const uint8_t far *pal)
 	union REGS regs;
 	struct SREGS sregs;
 
-	sregs.es  = MY_FP_SEG(pal);
-#if defined __TURBOC__
-	regs.x.dx = MY_FP_OFF(pal);
+#if defined __WATCOMC__ && defined _M_I386
+	sregs.es  = FP_SEG(pal);
+	regs.w.dx = FP_OFF(pal);
+	regs.w.ax = 0x1002;
+	int386x(0x10, &regs, &regs, &sregs);
 #else
-	regs.w.dx = MY_FP_OFF(pal);
-#endif
-	regs.h.ah = 0x10;
-	regs.h.al = 0x02;
+	sregs.es  = MY_FP_SEG(pal);
+	regs.x.dx = MY_FP_OFF(pal);
+	regs.x.ax = 0x1002;
 	int86x(0x10, &regs, &regs, &sregs);
+#endif
 }
 
 
