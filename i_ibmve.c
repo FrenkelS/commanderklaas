@@ -67,7 +67,7 @@ static unsigned int drawseg;
 static unsigned int screenstart;
 static int screenpan;
 static uint16_t charseg;		// 8*8 tileset
-static void huge *tileptr;		// 16*16 tileset
+static uint16_t tileseg;		// 16*16 tileset
 static pictype huge *pictable;
 static uint16_t picseg;		// any size picture set
 static unsigned int egasprites[5];	// spriteptr for each plane
@@ -232,9 +232,9 @@ void LoadGraphics(void)
 		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
-	charseg  = grhead->offTile8s / 16 + 0xA700;
-	tileptr  = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
-	picseg   = grhead->offPics / 16 + 0xA700;
+	charseg  = grhead->offTile8s  / 16 + 0xA700;
+	tileseg  = grhead->offTile16s / 16 + 0xA700;
+	picseg   = grhead->offPics    / 16 + 0xA700;
 	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, MY_FP_OFF(grhead));
 
 	// latch buffer is no longer needed:
@@ -519,7 +519,7 @@ unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], t
 static void DrawTile16(unsigned int si, unsigned int di)
 {
 	int i;
-	unsigned char far *src = MY_FP(MY_FP_SEG(tileptr), si);
+	unsigned char far *src = MY_FP(tileseg, si);
 	unsigned char far *dst = MY_FP(drawseg, di);
 
 	for (i = 0; i < 16; i++)
@@ -743,7 +743,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int i;
 		volatile unsigned char al;
 
-		unsigned char far *src = MY_FP(MY_FP_SEG(tileptr), animtable[tilenum]); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = MY_FP(tileseg, animtable[tilenum]); // convert tile number to memory address (and handle animation)
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
 		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
