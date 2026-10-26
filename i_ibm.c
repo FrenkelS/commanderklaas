@@ -555,7 +555,7 @@ void far *getLastparalloc(void)
 
 void far *Z_Malloc(long size)
 {
-	unsigned int seg;
+	segment_t seg;
 	int r = _dos_allocmem((size + 15) / 16, &seg);
 	if (r == 0)
 		return MY_FP(seg, 0);
@@ -580,7 +580,7 @@ void freelastparalloc(void)
 
 void huge *paralloc (long size)
 {
-	unsigned int seg;
+	segment_t seg;
 
 /* allocate a block with extra space */
 	int r = _dos_allocmem((size + 15) / 16, &seg);

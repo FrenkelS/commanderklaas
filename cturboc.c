@@ -7,7 +7,7 @@
 
 
 #if __TURBOC__ < 0x0297
-int _dos_allocmem(unsigned int size, unsigned int* seg)
+int _dos_allocmem(unsigned int size, segment_t* seg)
 {
 	int r = allocmem(size, seg);
 	if (r == -1)

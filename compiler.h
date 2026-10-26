@@ -28,7 +28,7 @@ typedef   signed long   int32_t;
 #define outpw outport
 
 #define _dos_freemem freemem
-int _dos_allocmem(unsigned int size, unsigned int* seg);
+int _dos_allocmem(unsigned int size, segment_t* seg);
 
 void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
 #endif

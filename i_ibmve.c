@@ -63,16 +63,16 @@ static const unsigned int ylookup[264] =
 spritetype image;
 spritetype huge *spritetable;
 int numtiles;
-static unsigned int drawseg;
+static segment_t drawseg;
 static unsigned int screenstart;
 static int screenpan;
-static uint16_t charseg;		// 8*8 tileset
-static uint16_t tileseg;		// 16*16 tileset
+static segment_t charseg;		// 8*8 tileset
+static segment_t tileseg;		// 16*16 tileset
 static pictype huge *pictable;
-static uint16_t picseg;		// any size picture set
-static unsigned int egasprites[5];	// spriteptr for each plane
+static segment_t picseg;		// any size picture set
+static segment_t egasprites[5];	// spriteptr for each plane
 
-static unsigned int screenseg;
+static segment_t screenseg;
 
 
 //====================
@@ -611,7 +611,7 @@ static unsigned int *animtabletable[4] =
 void VidRefresh(void)
 {
 	unsigned int i;
-	unsigned int oldscreenseg;
+	segment_t oldscreenseg;
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
 

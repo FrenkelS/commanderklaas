@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
+typedef unsigned int segment_t;
 
 #include "compiler.h"
 
