@@ -66,7 +66,7 @@ int numtiles;
 static unsigned int drawseg;
 static unsigned int screenstart;
 static int screenpan;
-static void huge *charptr;		// 8*8 tileset
+static uint16_t charseg;		// 8*8 tileset
 static void huge *tileptr;		// 16*16 tileset
 static pictype huge *pictable;
 static uint16_t picseg;		// any size picture set
@@ -232,7 +232,7 @@ void LoadGraphics(void)
 		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
-	charptr  = MY_FP(grhead->offTile8s/16 + 0xA700, 0);
+	charseg  = grhead->offTile8s / 16 + 0xA700;
 	tileptr  = MY_FP(grhead->offTile16s/16 + 0xA700, 0);
 	picseg   = grhead->offPics / 16 + 0xA700;
 	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, MY_FP_OFF(grhead));
@@ -690,7 +690,7 @@ void VidRefresh(void)
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	volatile unsigned char al;
-	unsigned char far *src = MY_FP(MY_FP_SEG(charptr), charnum * 8); // segment for all tile8s
+	unsigned char far *src = MY_FP(charseg, charnum * 8); // segment for all tile8s
 	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
