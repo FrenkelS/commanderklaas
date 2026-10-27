@@ -44,7 +44,7 @@ static volatile int intcount; // counter for extraints, call OldInt8 at 0
 
 static void interrupt far Int9Isr(void)
 {
-	unsigned char k = inp(0x60); // get the key pressed
+	uint8_t k = inp(0x60); // get the key pressed
 
 	if (k & 0x80)
 	{
@@ -90,7 +90,7 @@ void StartupKbd(void)
 
 static void ShutdownKbd(void)
 {
-	int far *flags = MY_FP(0x40, 0x17);
+	uint16_t far *flags = MY_FP(0x40, 0x17);
 
 	restoreInterrupt(9, oldint9, newint9);
 
@@ -104,7 +104,7 @@ static void ShutdownKbd(void)
 //
 //========
 
-static const unsigned char scanascii[128] =
+static const uint8_t scanascii[128] =
 {
 	0,27,49,50,51,52,53,54,55,56,57,48,45,61,8,9,113, // 'q'
 	119,101,114,116,121,117,105,111,112,91,93,13,0,97,115, // 's'

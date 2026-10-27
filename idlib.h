@@ -133,7 +133,7 @@ typedef enum {keyboard,mouse,joystick1,joystick2} inputtype;
 
 extern inputtype playermode[3];	// 1&2 are used, 0 is just space
 
-extern unsigned char		key[8];	// scan codes for key control
+extern uint8_t		key[8];	// scan codes for key control
 
 
 void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount);
@@ -156,24 +156,17 @@ void interrupt Int9ISR ();
 #else
 extern volatile char	keydown[128];
 extern volatile int	NBKscan;
-extern int	lastkey;
 extern boolean passtobios;
 // NOTES:
-// - lastkey is actually a 1-byte variable, not a 2-byte int. This doesn't
-//   cause any big problems, since the lastkey variable is only used once in
-//   the C code. Writing to lastkey overwrites the low byte of NBKscan, but
-//   since the only place where lastkey is written to is in ClearKeys, where
-//   lastkey and NBKscan are all set to 0, this minor corruption
-//   doesn't matter -- all bytes of all three variables get set to 0 anyway.
-// - lastkey only exists in version 1.3, passtobios only exists in version 1.31
+// - passtobios only exists in version 1.31
 //   and above. It's okay to have extern declarations for variables that don't
 //   actually exist, as long as the variables aren't used anywhere in the code.
 //   Wrapping the variables in #if checks would just make this file even harder
 //   to read. There are far more extern declarations for variables that don't
 //   actually exist in the compiled executable in this file.
 
-void StartupKbd (void);                                         /* ASM */
-int NoBiosKey(int parm);                                        /* ASM */
+void StartupKbd (void);
+int NoBiosKey(int parm);
 #endif
 
 /*
@@ -372,7 +365,7 @@ void RF_ForceRefresh(void);
 void VidInitDraw(void);
 void VidRefresh(void);
 
-extern int			MouseSensitivity;
+extern int16_t			MouseSensitivity;
 
 /*
 ============================================================================

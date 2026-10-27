@@ -74,14 +74,14 @@ VERIFY_SIZE(uint32_t, 4);
 VERIFY_SIZE( int32_t, 4);
 
 // size checks for IDLIB.H structures:
-VERIFY_SIZE(spritetype, 0x20);
-VERIFY_SIZE(pictype, 0x10);
+VERIFY_SIZE(spritetype, 32);
+VERIFY_SIZE(pictype, 16);
 #if VERSION >= VER_132
-VERIFY_SIZE(grheadtype, 0x36);
+VERIFY_SIZE(grheadtype, 54);
 #else
-VERIFY_SIZE(grheadtype, 0x30);
+VERIFY_SIZE(grheadtype, 48);
 #endif
-VERIFY_SIZE(LevelDef, 0x10);
+VERIFY_SIZE(LevelDef, 16);
 
 /*
 =============================================================================
@@ -296,7 +296,7 @@ typedef struct
 
 #define NUMKEYS 4
 
-typedef struct
+typedef PACKEDATTR_PRE struct
 {
 	int16_t gotJoystick, gotVacuum, gotEverclear, gotPogo, gotBattery;
 	int16_t keys[NUMKEYS];
@@ -310,7 +310,10 @@ typedef struct
 #if VERSION >= VER_100
 	int16_t _unused;
 #endif
-} gametype;
+} PACKEDATTR_POST gametype;
+
+VERIFY_SIZE(gametype, 92);
+
 
 #define HIGHSCORE_NUMENTRIES 7
 #define HIGHSCORE_NAMELENGTH 12
@@ -327,6 +330,9 @@ typedef struct
 #endif
 	char names[HIGHSCORE_NUMENTRIES][HIGHSCORE_NAMELENGTH+1];
 } highscoretype;
+
+VERIFY_SIZE(highscoretype, 204);
+
 
 typedef enum
 {

@@ -42,12 +42,12 @@ inputtype playermode[3];
 volatile boolean		keydown[128];
 #endif
 
-static int JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
+static int16_t JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
 
-int MouseSensitivity;
+int16_t MouseSensitivity;
 
-unsigned char key[8];
-static unsigned char keyB1,keyB2;
+uint8_t key[8];
+static uint8_t keyB1,keyB2;
 
 #ifdef OLDKEYBOARD
 void interrupt far (*oldint9)(void) = NULL;
@@ -501,7 +501,7 @@ void ClearKeys (void)
     keydown [i]=0;
 #else
 #if VERSION == VER_130
-	NBKscan=lastkey=0;
+	NBKscan=0;
 #else
   NBKscan=0;
 #endif
@@ -947,8 +947,8 @@ char *_extension = "PCR";
 void LoadCtrls (void)
 {
   int handle;
-  int tmpenum;
-  int tmpenums[3];
+  int16_t tmpenum;
+  int16_t tmpenums[3];
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
@@ -1002,8 +1002,8 @@ void LoadCtrls (void)
 void SaveCtrls (void)
 {
   int handle;
-  int tmpenum;
-  int tmpenums[3];
+  int16_t tmpenum;
+  int16_t tmpenums[3];
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
