@@ -125,17 +125,26 @@ static void EGAplane(int plane)
 
 void SetPalette(const uint8_t far *pal)
 {
+#if defined __DJGPP__
+	__dpmi_regs regs;
+
+	dosmemput(pal, 17, __tb);
+	regs.x.es = __tb >> 4;
+	regs.x.dx = __tb & 0x0f;
+	regs.x.ax = 0x1002;
+	__dpmi_int(0x10, &regs);
+#elif defined __WATCOMC__ && defined _M_I386
 	union REGS regs;
 	struct SREGS sregs;
 
-#if defined __WATCOMC__ && defined _M_I386
 	sregs.es   = FP_SEG(pal);
 	regs.x.edx = FP_OFF(pal);
 	regs.w.ax  = 0x1002;
 	int386x(0x10, &regs, &regs, &sregs);
-#elif defined __DJGPP__
-	// TODO implement DJGPP SetPalette
 #else
+	union REGS regs;
+	struct SREGS sregs;
+
 	sregs.es  = MY_FP_SEG(pal);
 	regs.x.dx = MY_FP_OFF(pal);
 	regs.x.ax = 0x1002;

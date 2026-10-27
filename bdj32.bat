@@ -1,8 +1,9 @@
 if "%DJDIR%" == "" goto error
 
 set CFLAGS=-march=i386
-set CFLAGS=%CFLAGS% -g
+@rem set CFLAGS=%CFLAGS% -g
 @rem set CFLAGS=%CFLAGS% -Ofast -flto -fwhole-program -fomit-frame-pointer -funroll-loops -fgcse-sm -fgcse-las -fipa-pta -mpreferred-stack-boundary=2 -Wno-attributes -Wpedantic
+set CFLAGS=%CFLAGS% -O0 -flto -fwhole-program -fomit-frame-pointer -funroll-loops -fgcse-sm -fgcse-las -fipa-pta -mpreferred-stack-boundary=2 -Wno-attributes -Wpedantic
 @rem set CFLAGS=%CFLAGS% -Wall -Wextra
 
 @set GLOBOBJS=
@@ -18,7 +19,7 @@ set CFLAGS=%CFLAGS% -g
 @set GLOBOBJS=%GLOBOBJS% cgcc.c
 
 gcc %GLOBOBJS% %CFLAGS% -o rck1/RCK1DJ.EXE
-@rem strip -s rck1/RCK1DJ.EXE
+strip -s rck1/RCK1DJ.EXE
 stubedit rck1/RCK1DJ.EXE dpmi=CWSDPR0.EXE
 
 goto end
