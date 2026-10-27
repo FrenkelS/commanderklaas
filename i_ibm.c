@@ -632,24 +632,25 @@ void huge *paralloc (long size)
 }
 
 
-char huge *increaseHugePointer(char huge *ptr)
+void huge *increaseHugePointer(void huge *ptr)
 {
 #if defined _M_I386
-	return ptr + 1;
+	uint8_t *p = ptr;
+	return p + 1;
 #else
-	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
+	uint32_t linearAddress = ((uint32_t)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	linearAddress++;
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
 #endif
 }
 
 
-char far *normalizeFarPointer(char far *ptr)
+void far *normalizeFarPointer(void far *ptr)
 {
 #if defined _M_I386
 	return ptr;
 #else
-	unsigned long linearAddress = ((unsigned long)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
+	uint32_t linearAddress = ((uint32_t)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
 	return MY_FP(linearAddress >> 4, linearAddress & 15);
 #endif
 }
