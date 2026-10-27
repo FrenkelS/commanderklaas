@@ -408,14 +408,14 @@ void ExpWin (int width, int height);
 
 extern int level;
 
-typedef struct { int width;
-		 int height;
-		 int planes;
-		 int screenx;
-		 int screeny;
-		 int screenw;
-		 int screenh;
-		 unsigned int planesize;
+typedef struct { int16_t width;
+		 int16_t height;
+		 int16_t planes;
+		 int16_t screenx;
+		 int16_t screeny;
+		 int16_t screenw;
+		 int16_t screenh;
+		 uint16_t planesize;
 	       } LevelDef;
 
 extern char *_extension;

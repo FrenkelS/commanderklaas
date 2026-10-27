@@ -81,6 +81,7 @@ VERIFY_SIZE(grheadtype, 0x36);
 #else
 VERIFY_SIZE(grheadtype, 0x30);
 #endif
+VERIFY_SIZE(LevelDef, 0x10);
 
 /*
 =============================================================================
