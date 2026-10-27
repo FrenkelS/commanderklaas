@@ -174,7 +174,7 @@ void LoadGraphics(void)
 	unsigned char newcarry;
 	uint16_t spriteSourceOff;
 	uint16_t spriteSourceSeg;
-	char far *spriteDestOffset;
+	uint16_t spriteDestOff;
 
 #if VERSION >= VER_134
 	long latchsize;
@@ -278,14 +278,13 @@ void LoadGraphics(void)
 		spritebuffer = bloadin(filename);
 	spritebufferstart = getLastparalloc();
 
-	spriteDestOffset = 0;
+	spriteDestOff = 0;
 	for (i = 0; i < grhead->numSprites; i++)
 	{
 		size = spritetable[i*4].width * spritetable[i*4].height;
 		spriteSourceOff = spritetable[i*4].shapeoff;
 		spriteSourceSeg = spritetable[i*4].shapeseg;
-		spritetable[i*4].shapeoff = MY_FP_OFF(spriteDestOffset);
-		spritetable[i*4].shapeseg = MY_FP_SEG(spriteDestOffset);
+		spritetable[i*4].shapeoff = spriteDestOff;
 
 		//
 		// copy the unshifted sprite data:
@@ -293,21 +292,20 @@ void LoadGraphics(void)
 		for (plane = 0; plane < 5; plane++)
 		{
 			planesrc[plane] = MY_FP(spriteSourceSeg + MY_FP_SEG(spritebuffer) + (grhead->spritesize * plane) / 16, spriteSourceOff);
-			planedst[plane] = MY_FP(MY_FP_SEG(spriteDestOffset)+egasprites[plane], MY_FP_OFF(spriteDestOffset));
+			planedst[plane] = MY_FP(egasprites[plane], spriteDestOff);
 
 			_fmemcpy(planedst[plane], planesrc[plane], size);
 		}
-		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
+		spriteDestOff += size;
 
 		//
 		// create 1st shifted copy of the sprite:
 		//
 		size = (spritetable+i*4)[1].width * (spritetable+i*4)[1].height;
-		(spritetable+i*4)[1].shapeoff = MY_FP_OFF(spriteDestOffset);
-		(spritetable+i*4)[1].shapeseg = MY_FP_SEG(spriteDestOffset);
+		(spritetable+i*4)[1].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = spritetable[i*4].width;
 			height = spritetable[i*4].height;
@@ -362,17 +360,16 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
-		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
+		spriteDestOff += size;
 
 		//
 		// create 2nd shifted copy of the sprite:
 		//
 		size = (spritetable+i*4)[2].width * (spritetable+i*4)[2].height;
-		(spritetable+i*4)[2].shapeoff = MY_FP_OFF(spriteDestOffset);
-		(spritetable+i*4)[2].shapeseg = MY_FP_SEG(spriteDestOffset);
+		(spritetable+i*4)[2].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = (spritetable+i*4)[2].width;
 			height = (spritetable+i*4)[2].height;
@@ -426,17 +423,16 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
 		}
-		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
+		spriteDestOff += size;
 
 		//
 		// create 3rd shifted copy of the sprite:
 		//
 		size = (spritetable+i*4)[3].width * (spritetable+i*4)[3].height;
-		(spritetable+i*4)[3].shapeoff = MY_FP_OFF(spriteDestOffset);
-		(spritetable+i*4)[3].shapeseg = MY_FP_SEG(spriteDestOffset);
+		(spritetable+i*4)[3].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(MY_FP_SEG((void far*)spriteDestOffset)+egasprites[p], MY_FP_OFF(spriteDestOffset));
+			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = (spritetable+i*4)[3].width;
 			height = (spritetable+i*4)[3].height;
@@ -490,7 +486,7 @@ void LoadGraphics(void)
 
 			planesrc[p] = planedst[p];	// not actually required here...
 		}
-		spriteDestOffset = MY_FP(MY_FP_SEG(spriteDestOffset), MY_FP_OFF(spriteDestOffset) + size);
+		spriteDestOff += size;
 	}
 
 	Z_Free(spritebufferstart);
