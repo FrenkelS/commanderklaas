@@ -74,6 +74,7 @@ VERIFY_SIZE(uint32_t, 4);
 VERIFY_SIZE( int32_t, 4);
 
 // size checks for IDLIB.H structures:
+VERIFY_SIZE(spksndtype, 16);
 VERIFY_SIZE(spritetype, 32);
 VERIFY_SIZE(pictype, 16);
 #if VERSION >= VER_132

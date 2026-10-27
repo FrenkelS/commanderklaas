@@ -68,7 +68,7 @@ extern char ch,str[80];		// scratch variables
 
 typedef enum {off,spkr} soundtype;
 
-typedef struct {unsigned int start;
+typedef struct {uint16_t start;
 		byte priority;
 		byte samplerate;
 		char name[12];} spksndtype;
@@ -81,7 +81,7 @@ typedef struct {char id[4];
 
 
 extern soundtype soundmode;
-extern char huge *SoundData;
+extern uint8_t huge *SoundData;
 
 long getTimecount(void);
 unsigned int getTimecountAsUint16_t(void);

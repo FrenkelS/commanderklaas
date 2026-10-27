@@ -17,12 +17,12 @@ static void interrupt far (*oldint9)(void);
 
 
 soundtype soundmode;
-char huge *SoundData;
-static int far * volatile sndPtr; // Pointer to frequency of current sound
-static volatile unsigned char sndPriority; // current sound's priority
+uint8_t huge *SoundData;
+static int16_t far * volatile sndPtr; // Pointer to frequency of current sound
+static volatile uint8_t sndPriority; // current sound's priority
 
-static int far *pausesndPtr;
-static unsigned char pausepriority;
+static int16_t far *pausesndPtr;
+static uint8_t pausepriority;
 static int pauseintcount;
 
 #if defined __DJGPP__ 
@@ -189,7 +189,7 @@ static void interrupt far UpdateSPKR(void)
 	}
 	else
 	{
-		int frequency = *sndPtr++;
+		int16_t frequency = *sndPtr++;
 		if (frequency == 0)
 		{
 			// a zero frequency is no sound, but don't stop
@@ -301,20 +301,19 @@ static void ShutdownSound(void)
 //
 //===========
 
-#define snd_start    0
-#define snd_priority 2
-
 void PlaySound(int sound)
 {
-	unsigned char prio = (unsigned char)SoundData[(sound << 4) + snd_priority];
+	spksndtype far *sndData = (spksndtype far*)SoundData;
+
+	uint8_t prio = sndData[sound].priority;
 	if (prio >= sndPriority)
 	{
-		char far *ptr = &SoundData[*(unsigned int far*)&SoundData[(sound << 4) + snd_start]];
-		sndPriority   = prio;
+		uint8_t far *ptr = &SoundData[sndData[sound].start];
+		sndPriority = prio;
 
 		_disable();
 
-		sndPtr = (int far*)ptr;
+		sndPtr = (int16_t far*)ptr;
 
 		_enable();
 	}
@@ -330,7 +329,7 @@ void PlaySound(int sound)
 void PauseSound(void)
 {
 	// save off the current values
-	pausesndPtr   = (int far*)sndPtr;
+	pausesndPtr   = (int16_t far*)sndPtr;
 	pausepriority = sndPriority;
 	pauseintcount = intcount;
 
