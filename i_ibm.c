@@ -170,7 +170,11 @@ unsigned int getTimecountAsUint16_t(void)
 
 void setTimecount(long tc)
 {
+	_disable();
+
 	timecount = tc;
+
+	_enable();
 }
 
 
