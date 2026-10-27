@@ -560,14 +560,17 @@ void far *getLastparalloc(void)
 #if defined _M_I386
 static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 {
-	uint8_t *ptr = malloc(__size + 15);
+	uint8_t *ptr = malloc(__size * 16 + 15);
 
 	// align ptr
-	uint32_t m = (uint32_t) ptr;
+	uint32_t m = (uint32_t)ptr;
 	if ((m & 15) != 0)
 	{
 		while ((m & 15) != 0)
-			m = (uint32_t) ++ptr;
+		{
+			ptr++;
+			m = (uint32_t)ptr;
+		}
 	}
 
 	*__seg = MY_FP_SEG(ptr);
@@ -592,6 +595,7 @@ void Z_Free(void far *ptr)
 {
 #if defined _M_I386
 	// TODO fix memory leak
+	UNUSED(ptr);
 #else
 	_dos_freemem(MY_FP_SEG(ptr));
 #endif

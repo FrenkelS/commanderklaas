@@ -1043,7 +1043,8 @@ void SaveCtrls (void)
 #define LZW_STACKSIZE 4002
 
 static unsigned long lzw_bitbuffer;
-static int lzw_codelen, lzw_maxcodelen, lzw_bitsavail;
+static int lzw_codelen, lzw_bitsavail;
+static int16_t lzw_maxcodelen;
 static unsigned int lzw_maxcode, lzw_tablesize;
 static char huge *lzw_dest;
 static char huge *lzw_compbuf;

@@ -160,7 +160,7 @@ void LoadGraphics(void)
 	void huge *latchbuffer;
 	void far *spritebufferstart;
 	void far *latchbufferstart;
-	unsigned int bufseg;
+	segment_t bufseg;
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
