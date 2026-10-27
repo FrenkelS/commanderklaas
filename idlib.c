@@ -1283,8 +1283,6 @@ void RLEExpand(unsigned char far *src, unsigned char far *dst)
 				*dst++ = al;
 			}
 		}
-		src = normalizeFarPointer(src);
-		dst = normalizeFarPointer(dst);
 	}
 }
 

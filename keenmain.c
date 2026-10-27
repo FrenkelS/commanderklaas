@@ -550,7 +550,7 @@ void DrawPicFile(char *filename)
 	buffer = paralloc(0x8000);
 	RLEExpand(picbuf, buffer);
 #else
-	buffer = bigbuffer + 0x8000;
+	buffer = normalizeFarPointer(bigbuffer + 0x8000);
 	LoadFile(filename, buffer);
 	RLEExpand(buffer, bigbuffer);
 #endif
@@ -559,7 +559,7 @@ void DrawPicFile(char *filename)
 	RF_Clear();
 	RF_Refresh();
 
-	DoDrawPicFile(buffer);
+	DoDrawPicFile(bigbuffer);
 
 	RF_ForceRefresh();
 

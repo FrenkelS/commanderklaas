@@ -1042,15 +1042,15 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 
 void DoDrawPicFile(void far *buffer)
 {
-	int16_t y;
+	int y;
 
-	uint16_t segBlue      = MY_FP_SEG(buffer);
-	uint16_t segGreen     = segBlue  + 0x200;
-	uint16_t segRed       = segGreen + 0x200;
-	uint16_t segIntensity = segRed   + 0x200;
+	segment_t segBlue      = MY_FP_SEG(buffer);
+	segment_t segGreen     = segBlue  + 0x200;
+	segment_t segRed       = segGreen + 0x200;
+	segment_t segIntensity = segRed   + 0x200;
 
-	int16_t picoff    = 0;
-	int16_t screenoff = 4;
+	int picoff    = 0;
+	int screenoff = 4;
 
 	outpw(GC_INDEX, GC_MODE);	// read mode 0
 	for (y = 0; y < 200; y++)
