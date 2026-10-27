@@ -133,6 +133,8 @@ void SetPalette(const uint8_t far *pal)
 	regs.x.edx = FP_OFF(pal);
 	regs.w.ax  = 0x1002;
 	int386x(0x10, &regs, &regs, &sregs);
+#elif defined __DJGPP__
+	// TODO implement DJGPP SetPalette
 #else
 	sregs.es  = MY_FP_SEG(pal);
 	regs.x.dx = MY_FP_OFF(pal);
@@ -217,9 +219,11 @@ void LoadGraphics(void)
 	// set default colors
 	SetPalette(&colors[3][0]);
 
+	__djgpp_nearptr_enable();
+
 	screenseg = 0xA000;
 #if VERSION >= VER_100
-	ptr = MY_FP(screenseg, 0x2000);
+	ptr = MY_FP(screenseg, 0x2000 + __djgpp_conventional_base);
 	for (i = 0; i < 4; i++)
 	{
 		EGAplane(i);
@@ -246,7 +250,7 @@ void LoadGraphics(void)
 		bufseg = MY_FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
 		outp(SC_INDEX, SC_MAPMASK);	// write to EGA plane i
 		outp(SC_INDEX + 1, 1 << i);
-		_fmemcpy(MY_FP(0xA700, 0), MY_FP(bufseg, 0), LATCHSIZE);
+		_fmemcpy(MY_FP(0xA700, 0 + __djgpp_conventional_base), MY_FP(bufseg, 0), LATCHSIZE);
 	}
 
 	charseg  = grhead->offTile8s  / 16 + 0xA700;
@@ -507,7 +511,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	int picheight = pictable[picnum].height;
 	int picxcoord = xcoord;
 
-	char far *src = MY_FP(picseg, pictable[picnum].shapeoff);
+	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
 
 	// write to all planes
 	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
@@ -517,7 +521,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 	while (picheight--)
 	{
-		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord);
+		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
 		int cx = picwidth;
 		while (cx--)
 		{
@@ -537,8 +541,8 @@ unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], t
 static void DrawTile16(unsigned int si, unsigned int di)
 {
 	int i;
-	unsigned char far *src = MY_FP(tileseg, si);
-	unsigned char far *dst = MY_FP(drawseg, di);
+	unsigned char far *src = MY_FP(tileseg, si + __djgpp_conventional_base);
+	unsigned char far *dst = MY_FP(drawseg, di + __djgpp_conventional_base);
 
 	for (i = 0; i < 16; i++)
 	{
@@ -708,8 +712,8 @@ void VidRefresh(void)
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	volatile unsigned char al;
-	unsigned char far *src = MY_FP(charseg, charnum * 8); // segment for all tile8s
-	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
+	unsigned char far *src = MY_FP(charseg, charnum * 8 + __djgpp_conventional_base); // segment for all tile8s
+	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
 
@@ -749,7 +753,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord); // screen destination
+	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
 
 	if (tilenum & 0x8000)
 	{
@@ -761,7 +765,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int i;
 		volatile unsigned char al;
 
-		unsigned char far *src = MY_FP(tileseg, animtable[tilenum]); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
 		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
@@ -791,7 +795,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int plane = 0;
 
-	unsigned char far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord);
+	unsigned char far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
 	unsigned char far *m = MY_FP(egasprites[4], spritetable[spritenum].shapeoff);
 
 	outpw(GC_INDEX, GC_MODE); // write mode 0
@@ -1013,8 +1017,8 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 		minY *= SCREENWIDTH*8;
 
-		src = MY_FP(screenseg, minY + SCREENWIDTH * 8);
-		dst = MY_FP(screenseg, minY);
+		src = MY_FP(screenseg, minY + SCREENWIDTH * 8 + __djgpp_conventional_base);
+		dst = MY_FP(screenseg, minY + __djgpp_conventional_base);
 		while (blocksize--)
 		{
 			volatile unsigned char al = *src++;
@@ -1028,8 +1032,8 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-		src = MY_FP(screenseg, maxY - SCREENWIDTH * 8);
-		dst = MY_FP(screenseg, maxY);
+		src = MY_FP(screenseg, maxY - SCREENWIDTH * 8 + __djgpp_conventional_base);
+		dst = MY_FP(screenseg, maxY + __djgpp_conventional_base);
 		while (blocksize--)
 		{
 			volatile unsigned char al = *src--;
@@ -1056,16 +1060,16 @@ void DoDrawPicFile(void far *buffer)
 	for (y = 0; y < 200; y++)
 	{
 		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segBlue,      picoff), 40);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segGreen,     picoff), 40);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segRed,       picoff), 40);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff), MY_FP(segIntensity, picoff), 40);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
 
 		picoff    += 40;
 		screenoff += SCREENWIDTH;
@@ -1178,22 +1182,22 @@ void SaveScreenshot(void)
 	outpw(GC_INDEX, GC_READMAP);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40         ), MY_FP(screenseg, y*48+4 + __djgpp_conventional_base, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 1 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x2000), MY_FP(screenseg, y*48+4 + __djgpp_conventional_base, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 2 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x4000), MY_FP(screenseg, y*48+4 + __djgpp_conventional_base, 40);
 	}
 	outpw(GC_INDEX, GC_READMAP + 3 * 256);
 	for (y=0; y<200; y++)
 	{
-		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4, 40);
+		_fmemcpy(MY_FP(MY_FP_SEG(BUFFER), y*40 + 0x6000), MY_FP(screenseg, y*48+4 + __djgpp_conventional_base, 40);
 	}
 	SaveFile("KEENSCRN.PIC", BUFFER, 0x8000);
 #undef BUFFER

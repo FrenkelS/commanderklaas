@@ -1159,7 +1159,7 @@ int main(MAINARGS)
 
 		union REGS regs;
 
-		_fmemcpy(MY_FP(0xB800, 0), &introscn[7], 4000);
+		_fmemcpy(MY_FP(0xB800, 0 + __djgpp_conventional_base), &introscn[7], 4000);
 
 		regs.h.ah = 2;
 		regs.h.bh = 0;

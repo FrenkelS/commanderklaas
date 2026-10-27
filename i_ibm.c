@@ -90,7 +90,7 @@ void StartupKbd(void)
 
 static void ShutdownKbd(void)
 {
-	uint16_t far *flags = MY_FP(0x40, 0x17);
+	uint16_t far *flags = MY_FP(0x40, 0x17 + __djgpp_conventional_base);
 
 	restoreInterrupt(9, oldint9, newint9);
 
@@ -832,7 +832,7 @@ void Quit(char *error, ...)
 	if (!*error)
 	{
 		clrscr();
-		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
+		_fmemcpy(MY_FP(0xB800, 0 + __djgpp_conventional_base), endscreen, 4000);
 
 		regs.h.ah = 2;
 		regs.h.bh = 0;
@@ -853,7 +853,7 @@ void Quit(char *error, ...)
 	if (!*error)
 #endif
 	{
-		_fmemcpy(MY_FP(0xB800, 0), endscreen, 4000);
+		_fmemcpy(MY_FP(0xB800, 0 + __djgpp_conventional_base), endscreen, 4000);
 	}
 
 	regs.h.ah = 2;
