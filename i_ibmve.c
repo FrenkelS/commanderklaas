@@ -129,9 +129,9 @@ void SetPalette(const uint8_t far *pal)
 	struct SREGS sregs;
 
 #if defined __WATCOMC__ && defined _M_I386
-	sregs.es  = FP_SEG(pal);
-	regs.w.dx = FP_OFF(pal);
-	regs.w.ax = 0x1002;
+	sregs.es   = FP_SEG(pal);
+	regs.x.edx = FP_OFF(pal);
+	regs.w.ax  = 0x1002;
 	int386x(0x10, &regs, &regs, &sregs);
 #else
 	sregs.es  = MY_FP_SEG(pal);
