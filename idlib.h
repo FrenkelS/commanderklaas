@@ -147,7 +147,8 @@ ControlStruct ControlMouse (void);
 ControlStruct ControlPlayer (int player);
 
 #ifdef OLDKEYBOARD
-#define NoBiosKey bioskey
+#define NoBiosKey0() bioskey(0)
+#define NoBiosKey1() bioskey(1)
 extern volatile boolean	keydown[128];
 extern void interrupt far (*oldint9)(void);
 
@@ -167,7 +168,8 @@ extern boolean passtobios;
 void StartupKbd (void);
 int GetNBKscan(void);
 void ClearNBKscan(void);
-int NoBiosKey(int parm);
+int NoBiosKey0(void);
+int NoBiosKey1(void);
 #endif
 
 /*

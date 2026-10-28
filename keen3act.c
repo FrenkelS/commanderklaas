@@ -2363,7 +2363,7 @@ boolean BossDelay(int16_t vbls)
 	{
 		WaitVBL(1);
 
-		key = NoBiosKey(1) & 0xFF;
+		key = NoBiosKey1() & 0xFF;
 		if (key == CHAR_ESCAPE || key == ' ' || JoyButton())
 		{
 			ClearKeys();
@@ -2397,7 +2397,7 @@ boolean BossTypeText(char *text)
 		Print(str);
 		WaitVBL(6);
 
-		key = NoBiosKey(1) & 0xFF;
+		key = NoBiosKey1() & 0xFF;
 		if (key == CHAR_ESCAPE || key == ' ' || JoyButton())
 		{
 			ClearKeys();

@@ -97,7 +97,7 @@ void ShowAboutId(void)
 		}
 
 		ctrl = ControlPlayer(1);
-	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey(1));
+	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey1());
 }
 
 
@@ -364,7 +364,7 @@ void ShowScoreScreen(void)
 		}
 
 		ctrl = ControlPlayer(1);
-	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey(1));
+	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey1());
 }
 
 /*
@@ -924,7 +924,7 @@ void ShowApogeeIntro(void)
 		}
 
 		ctrl = ControlPlayer(1);
-		if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+		if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 		{
 			towait = 0;
 #if VERSION >= VER_100
@@ -1021,7 +1021,7 @@ void ShowOrderingScreen(boolean timed)
 			DrawOrderingScreen();
 		}
 
-		if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+		if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 		{
 			towait = 0;
 		}
@@ -1111,7 +1111,7 @@ void ShowOrderingScreen(boolean timed)
 			DrawOrderingScreen();
 		}
 
-		if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+		if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 		{
 			towait = 0;
 		}
@@ -1222,7 +1222,7 @@ void ShowOrderingScreen(boolean timed)
 			DrawOrderingScreen();
 		}
 
-		if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+		if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 		{
 			towait = 0;
 		}
@@ -2133,7 +2133,7 @@ void Ack(void)
 		{
 			WaitVBL(1);
 			c = ControlPlayer(1);
-			if (c.button1 || c.button2 || NoBiosKey(1))
+			if (c.button1 || c.button2 || NoBiosKey1())
 			{
 				done++;
 				break;

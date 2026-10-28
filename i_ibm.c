@@ -127,41 +127,40 @@ static const uint8_t scanascii[128] =
 	0,0,0,0,0,0,0,0
 };
 
-int NoBiosKey(int parm)
+int NoBiosKey1(void)
 {
-	if (parm)
+	// check key ready
+	if (NBKscan & 0x80)
 	{
-		// check key ready
-		if (NBKscan & 0x80)
+		unsigned char NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
+		if (NBKascii == 0)
 		{
-			unsigned char NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
-			if (NBKascii == 0)
-			{
-				// just a modifier key
-				return 0;
-			}
-			else
-			{
-				return ((NBKscan & 0x7f) << 8) | NBKascii;
-			}
+			// just a modifier key
+			return 0;
 		}
 		else
 		{
-			return 0;
+			return ((NBKscan & 0x7f) << 8) | NBKascii;
 		}
 	}
 	else
 	{
-		// read key
-		while (true)
+		return 0;
+	}
+}
+
+
+int NoBiosKey0(void)
+{
+	// read key
+	while (true)
+	{
+		if (NBKscan & 0x80)
 		{
-			if (NBKscan & 0x80)
+			NBKscan &= 0x7f;
+			if (scanascii[NBKscan])
 			{
-				NBKscan &= 0x7f;
-				if (scanascii[NBKscan])
-				{
-					return (NBKscan << 8) | scanascii[NBKscan];
-				}
+				return (NBKscan << 8) | scanascii[NBKscan];
 			}
 		}
 	}

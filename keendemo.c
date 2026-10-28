@@ -440,7 +440,7 @@ void WorldMap(void)
 				{
 					WaitVBL(1);
 					ctrl = ControlPlayer(1);
-					if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+					if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 						break;
 				}
 
@@ -1598,7 +1598,7 @@ void CheckHighScore(void)
 		{
 			WaitVBL(1);
 			ctrl = ControlPlayer(1);
-			if (ctrl.button1 || ctrl.button2 || NoBiosKey(1))
+			if (ctrl.button1 || ctrl.button2 || NoBiosKey1())
 			{
 				break;
 			}
@@ -1631,7 +1631,7 @@ void CheckHighScore(void)
 
 		towait = towait - tics;
 
-	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey(1) && towait > 0);
+	} while (!ctrl.button1 && !ctrl.button2 && !NoBiosKey1() && towait > 0);
 
 	FadeOut();
 #endif
@@ -1862,7 +1862,7 @@ void MenuLoop(void)
 					screen++;
 					ShowOrderingScreen(1);
 					ctrl = ControlPlayer(1);
-					if (NoBiosKey(1) || ctrl.button1 || ctrl.button2)
+					if (NoBiosKey1() || ctrl.button1 || ctrl.button2)
 					{
 						towait = SCREENTIME;
 						continue;
@@ -1889,9 +1889,9 @@ void MenuLoop(void)
 				FadeIn();
 			}
 #if VERSION < VER_100
-		} while (!NoBiosKey(1) && !ctrl.button1 && !ctrl.button2);
+		} while (!NoBiosKey1() && !ctrl.button1 && !ctrl.button2);
 #else
-		} while (!NoBiosKey(1) && !ctrl.button1 && !ctrl.button2	&& !forcemenu);
+		} while (!NoBiosKey1() && !ctrl.button1 && !ctrl.button2	&& !forcemenu);
 
 		forcemenu = false;
 		if (originx != X_TITLE)
@@ -2039,7 +2039,7 @@ boolean MainMenuLoop(int16_t screen)
 				WaitVBL(7);
 			}
 
-			c = NoBiosKey(1) & 0xFF;
+			c = NoBiosKey1() & 0xFF;
 
 			if (c && playermode[1] != keyboard)	// this seems odd
 			{

@@ -789,11 +789,11 @@ char GetChar(void)
 #else
 
 #if VERSION == VER_130
-#define CHECKKEY() NoBiosKey(1)
+#define CHECKKEY() NoBiosKey1()
 #else
-#define CHECKKEY() (NoBiosKey(1) & 0xFF)
+#define CHECKKEY() (NoBiosKey1() & 0xFF)
 #endif
-#define GETKEY() NoBiosKey(0)
+#define GETKEY() NoBiosKey0()
 
 #endif
 

@@ -596,7 +596,7 @@ boolean DoFkeys(void)
 		key = KEY_F4;
 	}
 #elif VERSION > VER_120
-	NoBiosKey(1);
+	NoBiosKey1();
 #endif
 
 	if (key == 0)	//useless in v1.3+ (key is an array, this checks if the address of the array is 0)
@@ -1076,7 +1076,7 @@ void ShowStatusScreen(void)
 #endif //---------------------------------------------------------------------
 
 	ClearKeys();
-	NoBiosKey(0);	// wait for a keypress (no animation)
+	NoBiosKey0();	// wait for a keypress (no animation)
 
 	RF_ForceRefresh();
 	RF_Refresh();
@@ -1268,7 +1268,7 @@ int main(MAINARGS)
 		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
 		puts("anyway (Y = go ahead, N = quit to dos) ?");
 		ClearKeys();
-		i = toupper(NoBiosKey(0) & 0xFF);	//BUG: keyboard services haven't been started yet! (must use bioskey instead of NoBiosKey)
+		i = toupper(NoBiosKey0() & 0xFF);	//BUG: keyboard services haven't been started yet! (must use bioskey(0) instead of NoBiosKey0())
 		if (i != 'Y')
 		{
 			exit(1);	
