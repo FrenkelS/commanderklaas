@@ -47,6 +47,8 @@ void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
 #if defined __WATCOMC__
 #include <stdint.h>
 
+#define bioskey _bios_keybrd
+
 #define PACKEDATTR_PRE	_Packed
 #define PACKEDATTR_POST
 

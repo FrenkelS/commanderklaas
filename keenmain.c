@@ -1146,8 +1146,6 @@ void HandleUserKeys(void)
 #define MAINARGS int argc, char **argv
 #endif
 
-cardtype videocard;
-
 int main(MAINARGS)
 {
 	int16_t i;
@@ -1246,35 +1244,7 @@ int main(MAINARGS)
 	}
 #endif
 
-	videocard = VideoID();
-#if VERSION < VER_100
-	if (videocard != EGAcard && videocard != VGAcard)
-	{
-		puts("Sorry, you need an EGA or VGA graphic card to play Commander Keen.");
-		puts("Buy one!");
-		exit(1);
-	}
-#else
-	if (videocard == EGAcard)
-	{
-		puts("EGA card detected");
-	}
-	else if (videocard == VGAcard)
-	{
-		puts("VGA card detected");
-	}
-	else
-	{
-		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
-		puts("anyway (Y = go ahead, N = quit to dos) ?");
-		ClearKeys();
-		i = toupper(NoBiosKey0() & 0xFF);	//BUG: keyboard services haven't been started yet! (must use bioskey(0) instead of NoBiosKey0())
-		if (i != 'Y')
-		{
-			exit(1);	
-		}
-	}
-#endif
+	CheckGraphicsCard();
 
 #if (VERSION > VER_130) && (defined USE_LZW)
 	puts("Decompressing graphics, this may take some time...");

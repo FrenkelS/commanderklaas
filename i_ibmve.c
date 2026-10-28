@@ -1,3 +1,4 @@
+#include <bios.h>
 #include <conio.h>
 #include <dos.h>
 
@@ -228,8 +229,6 @@ void LoadGraphics(void)
 
 	// set default colors
 	SetPalette(&colors[3][0]);
-
-	__djgpp_nearptr_enable();
 
 	screenseg = 0xA000;
 #if VERSION >= VER_100
@@ -868,9 +867,14 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 //
 //=========================================================
 
-cardtype VideoID(void)
+static cardtype videocard;
+
+static cardtype VideoID(void)
 {
 	union REGS regs;
+
+	__djgpp_nearptr_enable();
+
 	regs.h.ah = 0x12;
 	regs.h.al = 0x00;
 	regs.h.bl = 0x32;
@@ -892,6 +896,41 @@ cardtype VideoID(void)
 		return EGAcard;
 
 	return NOcard;
+}
+
+
+void CheckGraphicsCard(void)
+{
+	videocard = VideoID();
+#if VERSION < VER_100
+	if (videocard != EGAcard && videocard != VGAcard)
+	{
+		puts("Sorry, you need an EGA or VGA graphic card to play Commander Keen.");
+		puts("Buy one!");
+		exit(1);
+	}
+#else
+	if (videocard == EGAcard)
+	{
+		puts("EGA card detected");
+	}
+	else if (videocard == VGAcard)
+	{
+		puts("VGA card detected");
+	}
+	else
+	{
+		int i;
+		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
+		puts("anyway (Y = go ahead, N = quit to dos) ?");
+		ClearKeys();
+		i = toupper(bioskey(0) & 0xFF);
+		if (i != 'Y')
+		{
+			exit(1);
+		}
+	}
+#endif
 }
 
 
@@ -954,8 +993,6 @@ void FadeIn(void)
 ////////////////////////////////////////////////////////////////////
 void FadeOut(void)
 {
-	WaitVBL(1);
-
 	if (videocard == VGAcard)
 	{
 		int i, k;
@@ -985,6 +1022,8 @@ void FadeOut(void)
 	}
 	else
 	{
+		WaitVBL(1);
+
 		SetPalette(&colors[3][0]);
 
 		WaitVBL(8);

@@ -278,15 +278,13 @@ void ClearKeys (void);
 #define EGAMAPMASK(x) asm{cli;mov dx,SC_INDEX;mov ax,SC_MAPMASK+x*256;out dx,ax;sti;}
 
 typedef enum {text,CGAgr,EGAgr,VGAgr} grtype;
-typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
+typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,TGAcard,
 	      HGCcard=0x80,HGCPcard,HICcard} cardtype;
-
-extern cardtype videocard;
 
 
 void WaitVBL (int num);			// waits for no sync, then sync
 
-cardtype VideoID (void);		// returns the display adapter installed
+void CheckGraphicsCard(void);
 
 void FadeOut (void);			// EGA 16 color palette fade
 void FadeIn (void);
