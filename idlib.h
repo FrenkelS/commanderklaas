@@ -169,6 +169,7 @@ void StartupKbd (void);
 int GetNBKscan(void);
 void ClearNBKscan(void);
 int NoBiosKey0(void);
+char NoBiosKey0Lo(void);
 int NoBiosKey1(void);
 #endif
 

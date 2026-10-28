@@ -793,7 +793,7 @@ char GetChar(void)
 #else
 #define CHECKKEY() (NoBiosKey1() & 0xFF)
 #endif
-#define GETKEY() NoBiosKey0()
+#define GETKEY() NoBiosKey0Lo()
 
 #endif
 
