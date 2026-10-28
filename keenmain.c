@@ -608,9 +608,9 @@ boolean DoFkeys(void)
 #if VERSION <= VER_120
 	switch (key)
 #elif VERSION == VER_130
-	switch (NBKscan)
+	switch (GetNBKscan())
 #else
-	switch (NBKscan & 0x7F)
+	switch (GetNBKscan() & 0x7F)
 #endif
 	{
 	case KEY_F1:

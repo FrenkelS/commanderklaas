@@ -155,7 +155,6 @@ void SetupKBD ();
 void interrupt Int9ISR ();
 #else
 extern volatile char	keydown[128];
-extern volatile int	NBKscan;
 extern boolean passtobios;
 // NOTES:
 // - passtobios only exists in version 1.31
@@ -166,6 +165,8 @@ extern boolean passtobios;
 //   actually exist in the compiled executable in this file.
 
 void StartupKbd (void);
+int GetNBKscan(void);
+void ClearNBKscan(void);
 int NoBiosKey(int parm);
 #endif
 

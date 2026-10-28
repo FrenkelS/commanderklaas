@@ -4,7 +4,7 @@
 #include "keendef.h"
 
 
-volatile int NBKscan;
+static volatile int NBKscan;
 volatile char keydown[128];
 boolean passtobios;
 
@@ -95,6 +95,18 @@ static void ShutdownKbd(void)
 	restoreInterrupt(9, oldint9, newint9);
 
 	*flags &= 0xfcf0; // clear ctrl/alt/shift flags
+}
+
+
+int GetNBKscan(void)
+{
+	return NBKscan;
+}
+
+
+void ClearNBKscan(void)
+{
+	NBKscan = 0;
 }
 
 
