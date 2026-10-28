@@ -562,15 +562,7 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 	uint8_t *ptr = malloc(__size * 16 + 15);
 
 	// align ptr
-	uint32_t m = (uint32_t)ptr;
-	if ((m & 15) != 0)
-	{
-		while ((m & 15) != 0)
-		{
-			ptr++;
-			m = (uint32_t)ptr;
-		}
-	}
+	ptr = (uint8_t *)((((uint32_t)ptr) + 15) & ~15);
 
 	*__seg = MY_FP_SEG(ptr);
 
