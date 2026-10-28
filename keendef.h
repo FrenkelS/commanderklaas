@@ -662,7 +662,6 @@ void DoFinale(void);
 void WarpToSecretLevel(void);
 void CheckHighScore(void);
 void ShowLives(void);
-void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal);
 void MenuLoop(void);
 boolean MainMenuLoop(int16_t screen);
 void DrawMainMenu(void);

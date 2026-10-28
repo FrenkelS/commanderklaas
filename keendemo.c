@@ -174,6 +174,10 @@ boolean forcemenu;
 void interrupt (*olderror)();
 #endif
 
+
+static void GetPlayerPosition(void);
+
+
 /*
 ==============================================================================
 
@@ -328,7 +332,7 @@ void WorldMap(void)
 
 	if (!restoredGame)
 	{
-		GetPlayerPosition(&gamestate.worldx, &gamestate.worldy);
+		GetPlayerPosition();
 		gamestate.worldoriginx = gamestate.worldx - 9*TILEGLOBAL;
 		gamestate.worldoriginy = gamestate.worldy - 3*TILEGLOBAL;
 		gamestate.score = 0;
@@ -1670,7 +1674,7 @@ void ShowLives(void)
 =====================
 */
 
-void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal)
+static void GetPlayerPosition(void)
 {
 	int16_t x, y, info;
 
@@ -1681,8 +1685,8 @@ void GetPlayerPosition(int32_t *xglobal, int32_t *yglobal)
 			info = GETTILE(x, y, 1);
 			if (info == 255)
 			{
-				*xglobal = TILE_TO_GLOBAL(x);
-				*yglobal = TILE_TO_GLOBAL(y);
+				gamestate.worldx = TILE_TO_GLOBAL(x);
+				gamestate.worldy = TILE_TO_GLOBAL(y);
 				return;
 			}
 		}
