@@ -129,8 +129,9 @@ void SetPalette(const uint8_t far *pal)
 	__dpmi_regs regs;
 
 	dosmemput(pal, 17, __tb);
-	regs.x.es = __tb >> 4;
-	regs.x.dx = __tb & 0x0f;
+
+	regs.x.es = MY_FP_SEG(__tb);
+	regs.x.dx = MY_FP_OFF(__tb);
 	regs.x.ax = 0x1002;
 	__dpmi_int(0x10, &regs);
 #elif defined __WATCOMC__ && defined _M_I386
