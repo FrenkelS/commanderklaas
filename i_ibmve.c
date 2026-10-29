@@ -142,8 +142,6 @@ static cardtype VideoID(void)
 {
 	union REGS regs;
 
-	__djgpp_nearptr_enable();
-
 	regs.h.ah = 0x12;
 	regs.h.al = 0x00;
 	regs.h.bl = 0x32;
@@ -270,6 +268,8 @@ static void SetGraphicsMode(void)
 	union REGS regs;
 	volatile char far *ptr;
 	int plane;
+
+	__djgpp_nearptr_enable();
 
 	// start graphics mode:
 	regs.h.ah = 0;
