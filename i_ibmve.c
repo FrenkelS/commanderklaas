@@ -5,6 +5,12 @@
 #include "keendef.h"
 
 
+extern uint16_t spritesshown, picsshown, tilesshown;
+extern drawtype spritelist[500], tilelist[100], piclist[10];
+
+extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+
+
 static const uint8_t colors[4][17]=
 {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
  {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
@@ -75,52 +81,104 @@ static segment_t egasprites[5];	// spriteptr for each plane
 
 static segment_t screenseg;
 
+static cardtype videocard;
 
-//====================
-//
-// VidInitDraw
-//
-//====================
+static uint16_t far *viewporttoplefttile;
 
-void VidInitDraw(void)
+#define MAXTILES 700
+unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+
+static unsigned int *animtabletable[4] =
 {
-	screenstart = 4;
-	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
-		screenstart++;
+	tile_anim0, tile_anim1, tile_anim2, tile_anim3
+};
 
-	screenpan = (originx >> 8) & 7;
+static unsigned int *animtable;
 
-	EGApage ^= 1;
-	if (EGApage == 0)
-		drawseg = 0xA000;
-	else
+
+//=========================================================
+//
+// Name:	VideoID
+//
+// Function:	Detects the presence of various video subsystems
+//
+// int VideoID;
+//
+// Subsystem ID values:
+// 	 0  = (none)
+// 	 1  = MDA
+// 	 2  = CGA
+// 	 3  = EGA
+// 	 4  = MCGA
+// 	 5  = VGA
+// 	80h = HGC
+// 	81h = HGC+
+// 	82h = Hercules InColor
+//
+//=========================================================
+
+static cardtype VideoID(void)
+{
+	union REGS regs;
+
+	__djgpp_nearptr_enable();
+
+	regs.h.ah = 0x12;
+	regs.h.al = 0x00;
+	regs.h.bl = 0x32;
+	int86(0x10, &regs, &regs);
+
+	if (regs.h.al == 0x12)
 	{
-		drawseg = 0xA300;
-		screenstart += 0x3000;
+		regs.h.ah = 0x1a;
+		regs.h.al = 0x00;
+		regs.h.bl = 0;
+		int86(0x10, &regs, &regs);
+		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
 	}
 
-	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
-	screenseg = 0xA000 + (screenstart >> 4);
+	regs.h.ah = 0x12;
+	regs.h.bl = 0x10;
+	int86(0x10, &regs, &regs);
+	if (regs.h.bl & 3)
+		return EGAcard;
+
+	return NOcard;
 }
 
 
-//====================
-//
-// EGAplane
-// Sets read/write mode 0 and selects the given plane (0-3)
-// for reading and writing
-//
-//====================
-
-static void EGAplane(int plane)
+void CheckGraphicsCard(void)
 {
-	outpw(GC_INDEX, GC_MODE); // set read / write mode 0
-
-	outp(GC_INDEX, 4); // read map select
-	outp(GC_INDEX + 1, plane); // read from this plane number
-
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 1 << plane); // write to this plane only
+	videocard = VideoID();
+#if VERSION < VER_100
+	if (videocard != EGAcard && videocard != VGAcard)
+	{
+		puts("Sorry, you need an EGA or VGA graphic card to play Commander Keen.");
+		puts("Buy one!");
+		exit(1);
+	}
+#else
+	if (videocard == EGAcard)
+	{
+		puts("EGA card detected");
+	}
+	else if (videocard == VGAcard)
+	{
+		puts("VGA card detected");
+	}
+	else
+	{
+		int i;
+		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
+		puts("anyway (Y = go ahead, N = quit to dos) ?");
+		ClearKeys();
+		i = toupper(bioskey(0) & 0xFF);
+		if (i != 'Y')
+		{
+			exit(1);
+		}
+	}
+#endif
 }
 
 
@@ -155,6 +213,69 @@ void SetPalette(const uint8_t far *pal)
 }
 
 
+static void SetBorderColor(uint8_t borderColor)
+{
+	union REGS regs;
+
+	regs.h.ah = 0x10;
+	regs.h.al = 1;
+	regs.h.bh = borderColor;
+	int86(0x10, &regs, &regs);
+}
+
+
+//====================
+//
+// EGAplane
+// Sets read/write mode 0 and selects the given plane (0-3)
+// for reading and writing
+//
+//====================
+
+static void EGAplane(int plane)
+{
+	outpw(GC_INDEX, GC_MODE); // set read / write mode 0
+
+	outp(GC_INDEX, 4); // read map select
+	outp(GC_INDEX + 1, plane); // read from this plane number
+
+	outp(SC_INDEX, SC_MAPMASK);
+	outp(SC_INDEX + 1, 1 << plane); // write to this plane only
+}
+
+
+static void SetGraphicsMode(void)
+{
+	union REGS regs;
+	volatile char far *ptr;
+	int plane;
+
+	// start graphics mode:
+	regs.h.ah = 0;
+	regs.h.al = 0xD;
+	int86(0x10, &regs, &regs);
+
+	// set default colors
+	SetPalette(&colors[3][0]);
+
+	screenseg = 0xA000;
+#if VERSION >= VER_100
+	ptr = MY_FP(screenseg, 0x2000 + __djgpp_conventional_base);
+	for (plane = 0; plane < 4; plane++)
+	{
+		EGAplane(plane);
+		*ptr = 0;
+	}
+#endif
+
+	// set virtual screen width:
+	outpw(CRTC_INDEX, CRTC_OFFSET + (SCREENWIDTH / 2) * 256);
+
+	// set read/write mode 0:
+	outpw(GC_INDEX, GC_MODE);
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -177,8 +298,6 @@ void LoadGraphics(void)
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
-	union REGS regs;
-	volatile char far *ptr;
 	unsigned char far *src;
 	unsigned char far *dst;
 	unsigned char al;
@@ -222,30 +341,8 @@ void LoadGraphics(void)
 		latchbuffer = bloadin(filename);
 	latchbufferstart = getLastparalloc();
 
-	// start graphics mode:
-	regs.h.ah = 0;
-	regs.h.al = 0xD;
-	int86(0x10, &regs, &regs);
+	SetGraphicsMode();
 
-	// set default colors
-	SetPalette(&colors[3][0]);
-
-	screenseg = 0xA000;
-#if VERSION >= VER_100
-	ptr = MY_FP(screenseg, 0x2000 + __djgpp_conventional_base);
-	for (i = 0; i < 4; i++)
-	{
-		EGAplane(i);
-		*ptr = 0;
-	}
-#endif
-
-	// set virtual screen width:
-	outpw(CRTC_INDEX, CRTC_OFFSET + (SCREENWIDTH / 2) * 256);
-
-	// set read/write mode 0:
-	outpw(GC_INDEX, GC_MODE);
-	
 #if VERSION >= VER_134
 	latchsize = grhead->latchsize;
 #define LATCHSIZE latchsize
@@ -271,10 +368,7 @@ void LoadGraphics(void)
 	Z_Free(latchbufferstart);
 
 	// set border color to (dark) cyan:
-	regs.h.ah = 0x10;
-	regs.h.al = 1;
-	regs.h.bh = 3;
-	int86(0x10, &regs, &regs);
+	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15, 76, ONEMOMENPIC);
@@ -543,8 +637,140 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 }
 
 
-#define MAXTILES 700
-unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+////////////////////////////////////////////////////////////////////
+//
+// Fade EGA screen out
+//
+////////////////////////////////////////////////////////////////////
+
+void FadeOut(void)
+{
+	if (videocard == VGAcard)
+	{
+		int i, k;
+
+		for (k = 0; k < 32 * 3; k += 3)
+		{
+			WaitVBL(1);
+
+			outp(0x3c8, 0);
+			for (i = 0; i < 3 * 8; i++)
+			{
+				int c = palette[i] - k;
+				if (c < 0)
+					c = 0;
+				outp(0x3c9, c);
+			}
+
+			outp(0x3c8, 0x18);
+			for (i = 3 * 8; i < 3 * 16; i++)
+			{
+				int c = palette[i] - k;
+				if (c < 0)
+					c = 0;
+				outp(0x3c9, c);
+			}
+		}
+	}
+	else
+	{
+		WaitVBL(1);
+
+		SetPalette(&colors[3][0]);
+
+		WaitVBL(8);
+
+		SetPalette(&colors[2][0]);
+
+		WaitVBL(8);
+
+		SetPalette(&colors[1][0]);
+
+		WaitVBL(8);
+
+		SetPalette(&colors[0][0]);
+	}
+}
+
+
+////////////////////////////////////////////////////////////////////
+//
+// Fade EGA screen in
+//
+////////////////////////////////////////////////////////////////////
+
+void FadeIn(void)
+{
+	if (videocard == VGAcard)
+	{
+		int i, k;
+
+		for (k = 0; k < 24 * 3; k += 3)
+		{
+			WaitVBL(1);
+
+			outp(0x3c8, 0);
+			for (i = 0; i < 3 * 8; i++)
+			{
+				int c = k;
+				if (c > palette[i])
+					c = palette[i];
+				outp(0x3c9, c);
+			}
+
+			outp(0x3c8, 0x18);
+			for (i = 3 * 8; i < 3 * 16; i++)
+			{
+				int c = k;
+				if (c > palette[i])
+					c = palette[i];
+				outp(0x3c9, c);
+			}
+		}
+	}
+	else
+	{
+		WaitVBL(1);
+
+		SetPalette(&colors[0][0]);
+
+		WaitVBL(8);
+
+		SetPalette(&colors[1][0]);
+
+		WaitVBL(8);
+
+		SetPalette(&colors[3][0]);
+	}
+}
+
+
+//====================
+//
+// VidInitDraw
+//
+//====================
+
+void VidInitDraw(void)
+{
+	screenstart = 4;
+	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
+		screenstart++;
+
+	screenpan = (originx >> 8) & 7;
+
+	EGApage ^= 1;
+	if (EGApage == 0)
+		drawseg = 0xA000;
+	else
+	{
+		drawseg = 0xA300;
+		screenstart += 0x3000;
+	}
+
+	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenseg = 0xA000 + (screenstart >> 4);
+}
 
 
 static void DrawTile16(unsigned int si, unsigned int di)
@@ -563,12 +789,6 @@ static void DrawTile16(unsigned int si, unsigned int di)
 		dst += SCREENWIDTH - 2;
 	}
 }
-
-
-extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
-
-static uint16_t far *viewporttoplefttile;
-static unsigned int *animtable;
 
 
 static void DrawPage(void)
@@ -606,17 +826,6 @@ static void DrawPage(void)
 //
 //====================
 
-extern uint16_t spritesshown, picsshown, tilesshown;
-extern drawtype spritelist[500], tilelist[100], piclist[10];
-
-static unsigned int screenofs; // adjustment for panning and buffers from screenseg for UL corner
-
-static unsigned int *animtabletable[4] =
-{
-	tile_anim0, tile_anim1, tile_anim2, tile_anim3
-};
-
-
 void VidRefresh(void)
 {
 	unsigned int i;
@@ -627,8 +836,6 @@ void VidRefresh(void)
 // Note:
 // The code assumes that SC_MAPMASK is set to 15 (all planes).
 // Might be better to set that here, too, just to be safe.
-
-	screenofs = 0; // screenofs is not used by the unwound refresh
 
 	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
 		
@@ -752,46 +959,6 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 }
 
 
-//=============
-//
-// DrawTile (int xcoord, int ycoord, int charnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//=============
-
-void DrawTile(int xcoord, int ycoord, int tilenum)
-{
-	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
-
-	if (tilenum & 0x8000)
-	{
-		// masked
-		Quit("Implement me: DrawTile masked");
-	}
-	else
-	{
-		int i;
-		volatile unsigned char al;
-
-		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
-
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
-		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
-
-		// start drawing
-		for (i = 0; i < 16; i++)
-		{
-			al = *src++;
-			*dst++ = 0;
-			al = *src++;
-			*dst++ = 0;
-			dst += SCREENWIDTH - 2;
-		}
-	}
-}
-
-
 //============
 //
 // DrawSprite (int xcoord, int ycoord, int spritenum)
@@ -846,198 +1013,113 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 }
 
 
-//=========================================================
+//=============
 //
-// Name:	VideoID
+// DrawTile (int xcoord, int ycoord, int charnum)
 //
-// Function:	Detects the presence of various video subsystems
+// xcoord in bytes, ycoord in pixels
 //
-// int VideoID;
-//
-// Subsystem ID values:
-// 	 0  = (none)
-// 	 1  = MDA
-// 	 2  = CGA
-// 	 3  = EGA
-// 	 4  = MCGA
-// 	 5  = VGA
-// 	80h = HGC
-// 	81h = HGC+
-// 	82h = Hercules InColor
-//
-//=========================================================
+//=============
 
-static cardtype videocard;
-
-static cardtype VideoID(void)
+void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	union REGS regs;
+	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
 
-	__djgpp_nearptr_enable();
-
-	regs.h.ah = 0x12;
-	regs.h.al = 0x00;
-	regs.h.bl = 0x32;
-	int86(0x10, &regs, &regs);
-
-	if (regs.h.al == 0x12)
+	if (tilenum & 0x8000)
 	{
-		regs.h.ah = 0x1a;
-		regs.h.al = 0x00;
-		regs.h.bl = 0;
-		int86(0x10, &regs, &regs);
-		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
-	}
-
-	regs.h.ah = 0x12;
-	regs.h.bl = 0x10;
-	int86(0x10, &regs, &regs);
-	if (regs.h.bl & 3)
-		return EGAcard;
-
-	return NOcard;
-}
-
-
-void CheckGraphicsCard(void)
-{
-	videocard = VideoID();
-#if VERSION < VER_100
-	if (videocard != EGAcard && videocard != VGAcard)
-	{
-		puts("Sorry, you need an EGA or VGA graphic card to play Commander Keen.");
-		puts("Buy one!");
-		exit(1);
-	}
-#else
-	if (videocard == EGAcard)
-	{
-		puts("EGA card detected");
-	}
-	else if (videocard == VGAcard)
-	{
-		puts("VGA card detected");
+		// masked
+		Quit("Implement me: DrawTile masked");
 	}
 	else
 	{
 		int i;
-		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
-		puts("anyway (Y = go ahead, N = quit to dos) ?");
-		ClearKeys();
-		i = toupper(bioskey(0) & 0xFF);
-		if (i != 'Y')
+		volatile unsigned char al;
+
+		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+
+		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
+		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+
+		// start drawing
+		for (i = 0; i < 16; i++)
 		{
-			exit(1);
+			al = *src++;
+			*dst++ = 0;
+			al = *src++;
+			*dst++ = 0;
+			dst += SCREENWIDTH - 2;
 		}
-	}
-#endif
-}
-
-
-////////////////////////////////////////////////////////////////////
-//
-// Fade EGA screen in
-//
-////////////////////////////////////////////////////////////////////
-
-void FadeIn(void)
-{
-	if (videocard == VGAcard)
-	{
-		int i, k;
-
-		for (k = 0; k < 24 * 3; k += 3)
-		{
-			WaitVBL(1);
-
-			outp(0x3c8, 0);
-			for (i = 0; i < 3 * 8; i++)
-			{
-				int c = k;
-				if (c > palette[i])
-					c = palette[i];
-				outp(0x3c9, c);
-			}
-
-			outp(0x3c8, 0x18);
-			for (i = 3 * 8; i < 3 * 16; i++)
-			{
-				int c = k;
-				if (c > palette[i])
-					c = palette[i];
-				outp(0x3c9, c);
-			}
-		}
-	}
-	else
-	{
-		WaitVBL(1);
-
-		SetPalette(&colors[0][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[1][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[3][0]);
 	}
 }
 
 
-////////////////////////////////////////////////////////////////////
-//
-// Fade EGA screen out
-//
-////////////////////////////////////////////////////////////////////
-void FadeOut(void)
+/*
+=====================
+=
+= BorderFlash
+=
+=====================
+*/
+
+void BorderFlash(pobjtype *pob)
 {
-	if (videocard == VGAcard)
+	pob->temp1 = pob->temp1 + tics;
+	if (pob->temp1 > 300)
 	{
-		int i, k;
+		// set border color to cyan:
+		SetBorderColor(3);
 
-		for (k = 0; k < 32 * 3; k += 3)
-		{
-			WaitVBL(1);
-
-			outp(0x3c8, 0);
-			for (i = 0; i < 3 * 8; i++)
-			{
-				int c = palette[i] - k;
-				if (c < 0)
-					c = 0;
-				outp(0x3c9, c);
-			}
-
-			outp(0x3c8, 0x18);
-			for (i = 3 * 8; i < 3 * 16; i++)
-			{
-				int c = palette[i] - k;
-				if (c < 0)
-					c = 0;
-				outp(0x3c9, c);
-			}
-		}
+		// remove flasher object:
+		pob->type = POBJ_NOTHING;
 	}
 	else
 	{
-		WaitVBL(1);
-
-		SetPalette(&colors[3][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[2][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[1][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[0][0]);
+		// flip border color (brown and cyan):
+		if ((getTimecountAsUint16_t() >> 6) & 1)
+		{
+			// set border color to brown:
+			SetBorderColor(14);
+		}
+		else
+		{
+			// set border color to cyan:
+			SetBorderColor(3);
+		}
 	}
+}
+
+
+void DoDrawPicFile(void far *buffer)
+{
+	int y;
+
+	segment_t segBlue      = MY_FP_SEG(buffer);
+	segment_t segGreen     = segBlue  + 0x200;
+	segment_t segRed       = segGreen + 0x200;
+	segment_t segIntensity = segRed   + 0x200;
+
+	int picoff    = 0;
+	int screenoff = 4;
+
+	outpw(GC_INDEX, GC_MODE);	// read mode 0
+	for (y = 0; y < 200; y++)
+	{
+		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
+
+		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
+		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
+
+		picoff    += 40;
+		screenoff += SCREENWIDTH;
+	}
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 }
 
 
@@ -1093,40 +1175,6 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 }
 
 
-void DoDrawPicFile(void far *buffer)
-{
-	int y;
-
-	segment_t segBlue      = MY_FP_SEG(buffer);
-	segment_t segGreen     = segBlue  + 0x200;
-	segment_t segRed       = segGreen + 0x200;
-	segment_t segIntensity = segRed   + 0x200;
-
-	int picoff    = 0;
-	int screenoff = 4;
-
-	outpw(GC_INDEX, GC_MODE);	// read mode 0
-	for (y = 0; y < 200; y++)
-	{
-		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
-
-		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
-
-		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
-
-		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
-
-		picoff    += 40;
-		screenoff += SCREENWIDTH;
-	}
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-}
-
-
 /*
 =====================
 =
@@ -1158,53 +1206,6 @@ void TurnLightsOff(void)
 	WaitVBL(1);
 
 	SetPalette(&colors[1][0]);
-}
-
-
-/*
-=====================
-=
-= BorderFlash
-=
-=====================
-*/
-
-void BorderFlash(pobjtype *pob)
-{
-	union REGS regs;
-
-	pob->temp1 = pob->temp1 + tics;
-	if (pob->temp1 > 300)
-	{
-		// set border color to cyan:
-		regs.h.ah = 0x10;
-		regs.h.al = 1;
-		regs.h.bh = 3;
-		int86(0x10, &regs, &regs);
-
-		// remove flasher object:
-		pob->type = POBJ_NOTHING;
-	}
-	else
-	{
-		// flip border color (brown and cyan):
-		if ((getTimecountAsUint16_t() >> 6) & 1)
-		{
-			// set border color to brown:
-			regs.h.ah = 0x10;
-			regs.h.al = 1;
-			regs.h.bh = 14;
-			int86(0x10, &regs, &regs);
-		}
-		else
-		{
-			// set border color to cyan:
-			regs.h.ah = 0x10;
-			regs.h.al = 1;
-			regs.h.bh = 3;
-			int86(0x10, &regs, &regs);
-		}
-	}
 }
 
 
