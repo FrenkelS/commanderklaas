@@ -18,25 +18,6 @@ static const uint8_t colors[4][17]=
  {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
 
 
-static const uint8_t palette[3 * 16]=
-{0x00, 0x00, 0x00,
- 0x00, 0x00, 0x2a,
- 0x00, 0x2a, 0x00,
- 0x00, 0x2a, 0x2a,
- 0x2a, 0x00, 0x00,
- 0x2a, 0x00, 0x2a,
- 0x2a, 0x15, 0x00,
- 0x2a, 0x2a, 0x2a,
- 0x15, 0x15, 0x15,
- 0x15, 0x15, 0x3f,
- 0x15, 0x3f, 0x15,
- 0x15, 0x3f, 0x3f,
- 0x3f, 0x15, 0x15,
- 0x3f, 0x15, 0x3f,
- 0x3f, 0x3f, 0x15,
- 0x3f, 0x3f, 0x3f};
-
-
 ////////////////////
 //
 // YLOOKUP has the offsets from screen mem of each screen line (multiples of 8)
@@ -81,8 +62,6 @@ static segment_t egasprites[5];	// spriteptr for each plane
 
 static segment_t screenseg;
 
-static cardtype videocard;
-
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
@@ -96,83 +75,35 @@ static unsigned int *animtabletable[4] =
 static unsigned int *animtable;
 
 
-//=========================================================
-//
-// Name:	VideoID
-//
-// Function:	Detects the presence of various video subsystems
-//
-// int VideoID;
-//
-// Subsystem ID values:
-// 	 0  = (none)
-// 	 1  = MDA
-// 	 2  = CGA
-// 	 3  = EGA
-// 	 4  = MCGA
-// 	 5  = VGA
-// 	80h = HGC
-// 	81h = HGC+
-// 	82h = Hercules InColor
-//
-//=========================================================
-
-static cardtype VideoID(void)
+static boolean isTandy(void)
 {
-Quit("Implement me: %i", __LINE__);
-
-	union REGS regs;
+	uint8_t far* fp;
 
 	__djgpp_nearptr_enable();
 
-	regs.h.ah = 0x12;
-	regs.h.al = 0x00;
-	regs.h.bl = 0x32;
-	int86(0x10, &regs, &regs);
+	fp = MY_FP(0xffff, 0x000e + __djgpp_conventional_base);
 
-	if (regs.h.al == 0x12)
+	if (*fp == 0xff)
 	{
-		regs.h.ah = 0x1a;
-		regs.h.al = 0x00;
-		regs.h.bl = 0;
-		int86(0x10, &regs, &regs);
-		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
+		fp = MY_FP(0xfc00, 0 + __djgpp_conventional_base);
+		if (*fp == 0x21)
+			return true;
 	}
 
-	regs.h.ah = 0x12;
-	regs.h.bl = 0x10;
-	int86(0x10, &regs, &regs);
-	if (regs.h.bl & 3)
-		return EGAcard;
-
-	return NOcard;
+	return false;
 }
 
 
 void CheckGraphicsCard(void)
 {
-Quit("Implement me: %i", __LINE__);
-	videocard = VideoID();
-#if VERSION < VER_100
-	if (videocard != EGAcard && videocard != VGAcard)
+	if (isTandy())
 	{
-		puts("Sorry, you need an EGA or VGA graphic card to play Commander Keen.");
-		puts("Buy one!");
-		exit(1);
-	}
-#else
-	if (videocard == EGAcard)
-	{
-		puts("EGA card detected");
-	}
-	else if (videocard == VGAcard)
-	{
-		puts("VGA card detected");
+		puts("Tandy graphics hardware detected");
 	}
 	else
 	{
 		int i;
-		puts("Hey, I don't see an EGA or VGA card here!  Do you want to run the program ");
+		puts("Hey, I don't see Tandy graphics hardware here!  Do you want to run the program ");
 		puts("anyway (Y = go ahead, N = quit to dos) ?");
 		ClearKeys();
 		i = toupper(bioskey(0) & 0xFF);
@@ -181,7 +112,6 @@ Quit("Implement me: %i", __LINE__);
 			exit(1);
 		}
 	}
-#endif
 }
 
 
@@ -655,51 +585,22 @@ Quit("Implement me: %i", __LINE__);
 void FadeOut(void)
 {
 Quit("Implement me: %i", __LINE__);
-	if (videocard == VGAcard)
-	{
-		int i, k;
 
-		for (k = 0; k < 32 * 3; k += 3)
-		{
-			WaitVBL(1);
+	WaitVBL(1);
 
-			outp(0x3c8, 0);
-			for (i = 0; i < 3 * 8; i++)
-			{
-				int c = palette[i] - k;
-				if (c < 0)
-					c = 0;
-				outp(0x3c9, c);
-			}
+	SetPalette(&colors[3][0]);
 
-			outp(0x3c8, 0x18);
-			for (i = 3 * 8; i < 3 * 16; i++)
-			{
-				int c = palette[i] - k;
-				if (c < 0)
-					c = 0;
-				outp(0x3c9, c);
-			}
-		}
-	}
-	else
-	{
-		WaitVBL(1);
+	WaitVBL(8);
 
-		SetPalette(&colors[3][0]);
+	SetPalette(&colors[2][0]);
 
-		WaitVBL(8);
+	WaitVBL(8);
 
-		SetPalette(&colors[2][0]);
+	SetPalette(&colors[1][0]);
 
-		WaitVBL(8);
+	WaitVBL(8);
 
-		SetPalette(&colors[1][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[0][0]);
-	}
+	SetPalette(&colors[0][0]);
 }
 
 
@@ -712,47 +613,18 @@ Quit("Implement me: %i", __LINE__);
 void FadeIn(void)
 {
 Quit("Implement me: %i", __LINE__);
-	if (videocard == VGAcard)
-	{
-		int i, k;
 
-		for (k = 0; k < 24 * 3; k += 3)
-		{
-			WaitVBL(1);
+	WaitVBL(1);
 
-			outp(0x3c8, 0);
-			for (i = 0; i < 3 * 8; i++)
-			{
-				int c = k;
-				if (c > palette[i])
-					c = palette[i];
-				outp(0x3c9, c);
-			}
+	SetPalette(&colors[0][0]);
 
-			outp(0x3c8, 0x18);
-			for (i = 3 * 8; i < 3 * 16; i++)
-			{
-				int c = k;
-				if (c > palette[i])
-					c = palette[i];
-				outp(0x3c9, c);
-			}
-		}
-	}
-	else
-	{
-		WaitVBL(1);
+	WaitVBL(8);
 
-		SetPalette(&colors[0][0]);
+	SetPalette(&colors[1][0]);
 
-		WaitVBL(8);
+	WaitVBL(8);
 
-		SetPalette(&colors[1][0]);
-
-		WaitVBL(8);
-
-		SetPalette(&colors[3][0]);
-	}
+	SetPalette(&colors[3][0]);
 }
 
 
