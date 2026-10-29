@@ -5,6 +5,22 @@
 #include "keendef.h"
 
 
+#define SC_INDEX	0x3C4
+#define SC_MAPMASK	2
+
+#define CRTC_INDEX	0x3D4
+#define CRTC_STARTHIGH	12
+#define CRTC_STARTLOW	13
+#define CRTC_OFFSET	19
+
+#define GC_INDEX	0x3CE
+#define GC_READMAP	4
+#define GC_MODE		5
+
+#define ATR_INDEX	0x3c0
+#define ATR_PELPAN	19
+
+
 extern uint16_t spritesshown, picsshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
