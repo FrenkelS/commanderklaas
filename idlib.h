@@ -278,7 +278,7 @@ void ClearKeys (void);
 #define EGAMAPMASK(x) asm{cli;mov dx,SC_INDEX;mov ax,SC_MAPMASK+x*256;out dx,ax;sti;}
 
 typedef enum {text,CGAgr,EGAgr,VGAgr} grtype;
-typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,TGAcard,
+typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
 	      HGCcard=0x80,HGCPcard,HICcard} cardtype;
 
 
