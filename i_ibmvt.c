@@ -11,7 +11,6 @@
 #define CRTC_INDEX	0x3D4
 #define CRTC_STARTHIGH	12
 #define CRTC_STARTLOW	13
-#define CRTC_OFFSET	19
 
 #define GC_INDEX	0x3CE
 #define GC_READMAP	4
@@ -30,8 +29,8 @@ extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 static const uint8_t colors[4][17]=
 {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3},
  {0,0,0,0,0,0,0,0,0,1,2,3,4,5,6,7,3},
- {0,0,0,0,0,0,0,0,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3},
- {0,1,2,3,4,5,6,7,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e,0x1f,3}};
+ {0,0,0,0,0,0,0,0,8,9,10,11,12,13,14,15,3},
+ {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,3}};
 
 
 ////////////////////
@@ -133,7 +132,6 @@ void CheckGraphicsCard(void)
 
 void SetPalette(const uint8_t far *pal)
 {
-Quit("Implement me: %i", __LINE__);
 #if defined __DJGPP__
 	__dpmi_regs regs;
 
@@ -165,7 +163,6 @@ Quit("Implement me: %i", __LINE__);
 
 static void SetBorderColor(uint8_t borderColor)
 {
-Quit("Implement me: %i", __LINE__);
 	union REGS regs;
 
 	regs.h.ah = 0x10;
@@ -175,57 +172,21 @@ Quit("Implement me: %i", __LINE__);
 }
 
 
-//====================
-//
-// EGAplane
-// Sets read/write mode 0 and selects the given plane (0-3)
-// for reading and writing
-//
-//====================
-
-static void EGAplane(int plane)
-{
-Quit("Implement me: %i", __LINE__);
-	outpw(GC_INDEX, GC_MODE); // set read / write mode 0
-
-	outp(GC_INDEX, 4); // read map select
-	outp(GC_INDEX + 1, plane); // read from this plane number
-
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 1 << plane); // write to this plane only
-}
-
-
 static void SetGraphicsMode(void)
 {
-Quit("Implement me: %i", __LINE__);
 	union REGS regs;
 	volatile char far *ptr;
 	int plane;
 
 	// start graphics mode:
 	regs.h.ah = 0;
-	regs.h.al = 0xD;
+	regs.h.al = 9;
 	int86(0x10, &regs, &regs);
 
 	// set default colors
 	SetPalette(&colors[3][0]);
 
-	screenseg = 0xA000;
-#if VERSION >= VER_100
-	ptr = MY_FP(screenseg, 0x2000 + __djgpp_conventional_base);
-	for (plane = 0; plane < 4; plane++)
-	{
-		EGAplane(plane);
-		*ptr = 0;
-	}
-#endif
-
-	// set virtual screen width:
-	outpw(CRTC_INDEX, CRTC_OFFSET + (SCREENWIDTH / 2) * 256);
-
-	// set read/write mode 0:
-	outpw(GC_INDEX, GC_MODE);
+	screenseg = 0xB800;
 }
 
 
@@ -237,7 +198,6 @@ Quit("Implement me: %i", __LINE__);
 
 void LoadGraphics(void)
 {
-Quit("Implement me: %i", __LINE__);
 	long spriteplanesize;
 	int i, plane, p;
 	boolean compression;
@@ -259,10 +219,6 @@ Quit("Implement me: %i", __LINE__);
 	uint16_t spriteSourceOff;
 	uint16_t spriteSourceSeg;
 	uint16_t spriteDestOff;
-
-#if VERSION >= VER_134
-	long latchsize;
-#endif
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
@@ -294,25 +250,6 @@ Quit("Implement me: %i", __LINE__);
 
 	SetGraphicsMode();
 
-#if VERSION >= VER_134
-	latchsize = grhead->latchsize;
-#define LATCHSIZE latchsize
-#else
-#define LATCHSIZE (grhead->latchsize)
-#endif
-
-	// move EGALATCH data into EGA memory:
-	for (i = 0; i < 4; i++)
-	{
-		bufseg = MY_FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
-		outp(SC_INDEX, SC_MAPMASK);	// write to EGA plane i
-		outp(SC_INDEX + 1, 1 << i);
-		_fmemcpy(MY_FP(0xA700, 0 + __djgpp_conventional_base), MY_FP(bufseg, 0), LATCHSIZE);
-	}
-
-	charseg  = grhead->offTile8s  / 16 + 0xA700;
-	tileseg  = grhead->offTile16s / 16 + 0xA700;
-	picseg   = grhead->offPics    / 16 + 0xA700;
 	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, 0);
 
 	// latch buffer is no longer needed:
@@ -323,7 +260,6 @@ Quit("Implement me: %i", __LINE__);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15, 76, ONEMOMENPIC);
-	outpw(GC_INDEX, GC_MODE);
 
 	strcpy(filename, "EGASPRIT.");
 	strcat(filename, _extension);
@@ -352,196 +288,6 @@ Quit("Implement me: %i", __LINE__);
 			planedst[plane] = MY_FP(egasprites[plane], spriteDestOff);
 
 			_fmemcpy(planedst[plane], planesrc[plane], size);
-		}
-		spriteDestOff += size;
-
-		//
-		// create 1st shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[1].width * (spritetable+i*4)[1].height;
-		(spritetable+i*4)[1].shapeoff = spriteDestOff;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
-
-			width  = spritetable[i*4].width;
-			height = spritetable[i*4].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-				*dst++ = extrabits;
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= (width + 1);
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width + 1;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= (width + 1);
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width + 1;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
-		}
-		spriteDestOff += size;
-
-		//
-		// create 2nd shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[2].width * (spritetable+i*4)[2].height;
-		(spritetable+i*4)[2].shapeoff = spriteDestOff;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
-
-			width  = (spritetable+i*4)[2].width;
-			height = (spritetable+i*4)[2].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
-		}
-		spriteDestOff += size;
-
-		//
-		// create 3rd shifted copy of the sprite:
-		//
-		size = (spritetable+i*4)[3].width * (spritetable+i*4)[3].height;
-		(spritetable+i*4)[3].shapeoff = spriteDestOff;
-		for (p = 0; p < 5; p++)
-		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
-
-			width  = (spritetable+i*4)[3].width;
-			height = (spritetable+i*4)[3].height;
-			extrabits = (p == 4) * 0xFF;
-
-			// create a copy of the image shifted 2 pixels to the right:
-			src = planesrc[p];
-			dst = planedst[p];
-
-			while (height--)
-			{
-				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-
-				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				// shift pixel data another pixel to the right:
-				dst -= width;
-
-				al = (extrabits >> 1) | (carry << 7);
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-			}
-
-			planesrc[p] = planedst[p];	// not actually required here...
 		}
 		spriteDestOff += size;
 	}
