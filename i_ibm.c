@@ -590,17 +590,6 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 #endif
 
 
-void far *Z_Malloc(long size)
-{
-	segment_t seg;
-	int r = _dos_allocmem((size + 15) / 16, &seg);
-	if (r == 0)
-		return MY_FP(seg, 0);
-	else
-		return NULL;
-}
-
-
 void Z_Free(void far *ptr)
 {
 #if defined _M_I386
@@ -612,7 +601,7 @@ void Z_Free(void far *ptr)
 }
 
 
-void huge *paralloc(long size)
+void huge *Z_Malloc(uint32_t size)
 {
 	segment_t seg;
 

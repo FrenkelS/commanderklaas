@@ -624,7 +624,7 @@ void huge *bloadin (char *filename)
    {
     fstat(handle, &fileinfo);
     length = fileinfo.st_size;
-    location = paralloc (length);
+    location = Z_Malloc(length);
     close (handle);
     LoadFile (filename,location);
     return location;
@@ -1072,7 +1072,7 @@ void huge * bloadinLZW(char *filename)
 	read(handle, &lzw_maxcodelen, sizeof(lzw_maxcodelen));
 	close(handle);	// BUG? why close and then re-open the file?
 
-	lzw_dest = paralloc(length);	// this quits if allocation failed
+	lzw_dest = Z_Malloc(length);	// this quits if allocation failed
 	dest = lzw_dest;	// this quits if allocation failed
 
 	handle = open(filename, O_BINARY);	// BUG? result isn't checked!
@@ -1081,10 +1081,6 @@ void huge * bloadinLZW(char *filename)
 	close(handle);
 
 	lzw_compbuf = Z_Malloc(complength);
-#if VERSION > VER_100
-	if (lzw_compbuf == NULL)
-		Quit("Out of memory!  Try unloading your TSRs!");
-#endif
 	buffer = lzw_compbuf;
 
 	LoadFile(filename, lzw_compbuf);
@@ -1103,24 +1099,16 @@ void huge * bloadinLZW(char *filename)
 	}
 	lzw_codelen = 9;
 	lzw_maxcode = (1 << lzw_codelen)-1;
-	lzw_codes = Z_Malloc(lzw_tablesize*sizeof(unsigned int));
-#if VERSION > VER_100
-	if (lzw_codes == NULL)
-		Quit("Out of memory!  Try unloading your TSRs!");
-#endif
+	lzw_codes  = Z_Malloc(lzw_tablesize*sizeof(unsigned int));
 	lzw_values = Z_Malloc(lzw_tablesize);
-#if VERSION > VER_100
-	if (lzw_values == NULL)
-		Quit("Out of memory!  Try unloading your TSRs!");
-#endif
 	lzw_bitsavail = 0;
 	lzw_bitbuffer = 0;
 
 	LZW_Decompress();
 
-	Z_Free((void far *)lzw_codes);
-	Z_Free((void far *)lzw_values);
-	Z_Free((void far *)buffer);
+	Z_Free(lzw_codes);
+	Z_Free(lzw_values);
+	Z_Free(buffer);
 
 	return dest;
 }

@@ -279,7 +279,7 @@ Quit("Implement me: %i", __LINE__);
 	}
 	for (i = 0; i < 5; i++)
 	{
-		egasprites[i] = MY_FP_SEG(paralloc(spriteplanesize));
+		egasprites[i] = MY_FP_SEG(Z_Malloc(spriteplanesize));
 	}
 
 	strcpy(filename, "EGALATCH.");

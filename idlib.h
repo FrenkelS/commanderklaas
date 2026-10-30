@@ -181,9 +181,8 @@ int NoBiosKey1(void);
 ===========================================================================
 */
 
-void far *Z_Malloc(long size);
 void Z_Free(void far *ptr);
-void huge *paralloc (long size);
+void huge *Z_Malloc(uint32_t size);
 void LoadFile(char *filename,char huge *buffer);
 void SaveFile(char *filename, void huge *buffer, long size);
 void huge *bloadin (char *filename);
