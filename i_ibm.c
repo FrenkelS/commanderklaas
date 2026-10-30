@@ -575,15 +575,6 @@ int GetJoystickButtons(void)
 ===========================================
 */
 
-static void far *lastparalloc;	// variable of the last block, so it can be freed right
-
-
-void far *getLastparalloc(void)
-{
-	return lastparalloc;
-}
-
-
 #if defined _M_I386
 static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 {
@@ -621,15 +612,7 @@ void Z_Free(void far *ptr)
 }
 
 
-#if VERSION <= VER_100
-void freelastparalloc(void)
-{
-	Z_Free(lastparalloc);
-}
-#endif
-
-
-void huge *paralloc (long size)
+void huge *paralloc(long size)
 {
 	segment_t seg;
 
@@ -647,8 +630,7 @@ void huge *paralloc (long size)
 #endif
 	}
 
-	lastparalloc = MY_FP(seg, 0);
-	return lastparalloc;
+	return MY_FP(seg, 0);
 }
 
 

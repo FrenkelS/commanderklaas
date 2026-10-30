@@ -181,8 +181,6 @@ int NoBiosKey1(void);
 ===========================================================================
 */
 
-void far *getLastparalloc(void);
-void freelastparalloc(void);
 void far *Z_Malloc(long size);
 void Z_Free(void far *ptr);
 void huge *paralloc (long size);

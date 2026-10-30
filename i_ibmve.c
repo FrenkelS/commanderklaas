@@ -313,8 +313,6 @@ void LoadGraphics(void)
 	grheadtype far *grhead;
 	void huge *spritebuffer;
 	void huge *latchbuffer;
-	void far *spritebufferstart;
-	void far *latchbufferstart;
 	segment_t bufseg;
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
@@ -360,7 +358,6 @@ void LoadGraphics(void)
 	else
 #endif
 		latchbuffer = bloadin(filename);
-	latchbufferstart = getLastparalloc();
 
 	SetGraphicsMode();
 
@@ -386,7 +383,7 @@ void LoadGraphics(void)
 	pictable = MY_FP(MY_FP_SEG(grhead) + grhead->picinfoStart/16, 0);
 
 	// latch buffer is no longer needed:
-	Z_Free(latchbufferstart);
+	Z_Free(latchbuffer);
 
 	// set border color to (dark) cyan:
 	SetBorderColor(3);
@@ -404,7 +401,6 @@ void LoadGraphics(void)
 	else
 #endif
 		spritebuffer = bloadin(filename);
-	spritebufferstart = getLastparalloc();
 
 	spriteDestOff = 0;
 	for (i = 0; i < grhead->numSprites; i++)
@@ -617,7 +613,7 @@ void LoadGraphics(void)
 		spriteDestOff += size;
 	}
 
-	Z_Free(spritebufferstart);
+	Z_Free(spritebuffer);
 }
 
 
