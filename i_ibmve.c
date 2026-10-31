@@ -314,7 +314,7 @@ void LoadGraphics(void)
 	grheadtype far *grhead;
 	void huge *spritebuffer;
 	void huge *latchbuffer;
-	segment_t bufseg;
+	void huge *latchptr;
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
@@ -370,12 +370,13 @@ void LoadGraphics(void)
 #endif
 
 	// move EGALATCH data into EGA memory:
+	latchptr = MY_FP(MY_FP_SEG(latchbuffer), 0);
 	for (i = 0; i < 4; i++)
 	{
-		bufseg = MY_FP_SEG(latchbuffer) + (LATCHSIZE*i)/16;
 		outp(SC_INDEX, SC_MAPMASK);	// write to EGA plane i
 		outp(SC_INDEX + 1, 1 << i);
-		_fmemcpy(MY_FP(0xA700, 0 + __djgpp_conventional_base), MY_FP(bufseg, 0), LATCHSIZE);
+		_fmemcpy(MY_FP(0xA700, 0 + __djgpp_conventional_base), latchptr, LATCHSIZE);
+		latchptr = addHugePointer(latchptr, LATCHSIZE);
 	}
 
 	charseg  = grhead->offTile8s  / 16 + 0xA700;

@@ -189,6 +189,7 @@ void huge *bloadin (char *filename);
 void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
 void huge *increaseHugePointer(void huge *ptr);
+void huge *addHugePointer(void huge *ptr, int32_t size);
 void far *normalizeFarPointer(void far *ptr);
 
 void RLEWExpand(uint16_t far *source, uint16_t far *dest);

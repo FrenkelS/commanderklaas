@@ -636,6 +636,19 @@ void huge *increaseHugePointer(void huge *ptr)
 }
 
 
+void huge *addHugePointer(void huge *ptr, int32_t size)
+{
+#if defined _M_I386
+	uint8_t *p = ptr;
+	return p + size;
+#else
+	uint32_t linearAddress = ((uint32_t)MY_FP_SEG(ptr) << 4) + MY_FP_OFF(ptr);
+	linearAddress += size;
+	return MY_FP(linearAddress >> 4, linearAddress & 15);
+#endif
+}
+
+
 void far *normalizeFarPointer(void far *ptr)
 {
 #if defined _M_I386
