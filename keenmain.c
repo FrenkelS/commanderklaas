@@ -547,7 +547,7 @@ void DrawPicFile(char *filename)
 #if VERSION <= VER_100
 	buffer = picbuf;
 	LoadFile(filename, picbuf);
-	buffer = Z_Malloc(0x8000);
+	buffer = Z_MallocPtr(0x8000);
 	RLEExpand(picbuf, buffer);
 #else
 	buffer = normalizeFarPointer(bigbuffer + 0x8000);
@@ -564,7 +564,7 @@ void DrawPicFile(char *filename)
 	RF_ForceRefresh();
 
 #if VERSION <= VER_100
-	Z_Free(buffer);
+	Z_FreePtr(buffer);
 #endif
 }
 
@@ -1318,9 +1318,9 @@ int main(MAINARGS)
 	LoadCtrls();
 	playermode[1] = keyboard;	// always start in keyboard mode (in case joystick is no longer present, I guess)
 
-	levelheader = (LevelDef far *)Z_Malloc(BIGBUFFERSIZE);
+	levelheader = (LevelDef far *)Z_MallocPtr(BIGBUFFERSIZE);
 #if VERSION <= VER_100
-	picbuf = (uint8_t far *)Z_Malloc(0x8000);
+	picbuf = (uint8_t far *)Z_MallocPtr(0x8000);
 #endif
 	screencenterx = SCREENWIDTH/2-1;
 	cyclespeed = 7;	// this value is never actually used (see MenuLoop and WorldMap)

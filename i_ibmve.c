@@ -347,7 +347,7 @@ void LoadGraphics(void)
 	}
 	for (i = 0; i < 5; i++)
 	{
-		egasprites[i] = MY_FP_SEG(Z_Malloc(spriteplanesize));
+		egasprites[i] = MY_FP_SEG(Z_MallocPtr(spriteplanesize));
 	}
 
 	strcpy(filename, "EGALATCH.");
@@ -385,7 +385,7 @@ void LoadGraphics(void)
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
 	// latch buffer is no longer needed:
-	Z_Free(latchbuffer);
+	Z_FreePtr(latchbuffer);
 
 	// set border color to (dark) cyan:
 	SetBorderColor(3);
@@ -615,7 +615,7 @@ void LoadGraphics(void)
 		spriteDestOff += size;
 	}
 
-	Z_Free(spritebuffer);
+	Z_FreePtr(spritebuffer);
 }
 
 

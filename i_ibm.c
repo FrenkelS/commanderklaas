@@ -590,7 +590,7 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 #endif
 
 
-void Z_Free(void far *ptr)
+void Z_FreePtr(void far *ptr)
 {
 #if defined _M_I386
 	// TODO fix memory leak
@@ -601,7 +601,7 @@ void Z_Free(void far *ptr)
 }
 
 
-void huge *Z_Malloc(uint32_t size)
+void huge *Z_MallocPtr(uint32_t size)
 {
 	segment_t seg;
 
