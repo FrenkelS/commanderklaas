@@ -237,7 +237,7 @@ void LoadGraphics(void)
 	}
 	for (i = 0; i < 5; i++)
 	{
-		egasprites[i] = MY_FP_SEG(Z_MallocPtr(spriteplanesize));
+		egasprites[i] = Z_MallocSeg(spriteplanesize);
 	}
 
 	strcpy(filename, "EGALATCH.");
