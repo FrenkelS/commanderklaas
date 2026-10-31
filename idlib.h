@@ -233,9 +233,6 @@ void FadeIn (void);
 ** PC-Arcade graphic file format stuff
 */
 
-#define NUMPICS 64
-#define NUMSPRITES 10
-
 typedef PACKEDATTR_PRE struct
 {
 	int32_t latchsize;
@@ -257,7 +254,7 @@ typedef PACKEDATTR_PRE struct
 	uint16_t numPics;
 	int32_t offPics;
 	int16_t numSprites;
-	int32_t offSprites;
+	int32_t offSprites;	// never used
 	int16_t compression;
 } PACKEDATTR_POST grheadtype;
 

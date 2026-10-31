@@ -20,6 +20,18 @@
 #define ATR_PELPAN	19
 
 
+typedef struct {
+	int width;
+	int height;
+	uint8_t far *shape;
+} pictypetandy;
+
+static pictypetandy pictabletandy[NUMPICS];
+
+
+static int32_t latchsize;
+
+
 extern uint16_t spritesshown, picsshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
@@ -175,18 +187,50 @@ static void SetBorderColor(uint8_t borderColor)
 static void SetGraphicsMode(void)
 {
 	union REGS regs;
-	volatile char far *ptr;
-	int plane;
 
 	// start graphics mode:
 	regs.h.ah = 0;
 	regs.h.al = 9;
 	int86(0x10, &regs, &regs);
+}
 
-	// set default colors
-	SetPalette(&colors[3][0]);
 
-	screenseg = 0xB800;
+static void planar2chunky(uint8_t far *dst, uint8_t far *src, size_t n)
+{
+	const uint8_t far *bptr = src;
+	const uint8_t far *gptr = addHugePointer(src, latchsize * 1);
+	const uint8_t far *rptr = addHugePointer(src, latchsize * 2);
+	const uint8_t far *iptr = addHugePointer(src, latchsize * 3);
+	size_t j;
+	int tb;
+
+	for (j = 0; j < n; j++)
+	{
+		uint8_t b = *bptr++;
+		uint8_t g = *gptr++;
+		uint8_t r = *rptr++;
+		uint8_t i = *iptr++;
+
+		for (tb = 0; tb < 4; tb++)
+		{
+			uint8_t ch = ((b & 0x80) >> 3)
+			           | ((g & 0x80) >> 2)
+			           | ((r & 0x80) >> 1)
+			           | ((i & 0x80) >> 0);
+
+			uint8_t cl = ((b & 0x40) >> 6)
+			           | ((g & 0x40) >> 5)
+			           | ((r & 0x40) >> 4)
+			           | ((i & 0x40) >> 3);
+
+			*dst++ = ch | cl;
+
+			b <<= 2;
+			g <<= 2;
+			r <<= 2;
+			i <<= 2;
+		}
+	}
 }
 
 
@@ -200,62 +244,44 @@ static void DrawPicDirect(int xcoord, int ycoord, int picnum);
 
 void LoadGraphics(void)
 {
-	long spriteplanesize;
-	int i, plane, p;
-	boolean compression;
-	unsigned int size, width, height;
-	unsigned char extrabits;
+	char filename[13];
 	grheadtype far *grhead;
-	void huge *spritebuffer;
+	int i;
 	void huge *latchbuffer;
-	segment_t bufseg;
-	char filename[13] = "?GAPICS.";
-	unsigned char far *planesrc[5];
-	unsigned char far *planedst[5];
-	unsigned char far *src;
-	unsigned char far *dst;
-	unsigned char al;
-	int cx;
-	unsigned char carry = 0;
-	unsigned char newcarry;
-	uint16_t spriteSourceOff;
-	uint16_t spriteSourceSeg;
-	uint16_t spriteDestOff;
+	void huge *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
 
 	grhead = (grheadtype far*)bloadin(filename);
-	compression = grhead->compression;
-	numtiles = grhead->numTile16s;
+	latchsize = grhead->latchsize;
+	numtiles  = grhead->numTile16s;
 	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
-
-	spriteplanesize = 0;
-	for (i = 0; i < grhead->numSprites*4; i++)
-	{
-		spriteplanesize += spritetable[i].width * spritetable[i].height;
-	}
-	for (i = 0; i < 5; i++)
-	{
-		egasprites[i] = Z_MallocSeg(spriteplanesize);
-	}
 
 	strcpy(filename, "EGALATCH.");
 	strcat(filename, _extension);
 
 #ifdef USE_LZW
-	if (compression)
+	if (grhead->compression)
 		latchbuffer = bloadinLZW(filename);
 	else
 #endif
 		latchbuffer = bloadin(filename);
 
-	SetGraphicsMode();
-
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
+
+	for (i = 0; i < grhead->numPics; i++)
+	{
+		pictabletandy[i].width  = pictable[i].width * 8 / 2;
+		pictabletandy[i].height = pictable[i].height;
+		pictabletandy[i].shape  = Z_MallocPtr(pictabletandy[i].width * pictabletandy[i].height);
+		planar2chunky(pictabletandy[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + grhead->offPics / 16, pictable[i].shapeoff), pictable[i].width * pictable[i].height);
+	}
 
 	// latch buffer is no longer needed:
 	Z_FreePtr(latchbuffer);
+
+	SetGraphicsMode();
 
 	// set border color to (dark) cyan:
 	SetBorderColor(3);
@@ -267,32 +293,11 @@ void LoadGraphics(void)
 	strcat(filename, _extension);
 
 #ifdef USE_LZW
-	if (compression)
+	if (grhead->compression)
 		spritebuffer = bloadinLZW(filename);
 	else
 #endif
 		spritebuffer = bloadin(filename);
-
-	spriteDestOff = 0;
-	for (i = 0; i < grhead->numSprites; i++)
-	{
-		size = spritetable[i*4].width * spritetable[i*4].height;
-		spriteSourceOff = spritetable[i*4].shapeoff;
-		spriteSourceSeg = spritetable[i*4].shapeseg;
-		spritetable[i*4].shapeoff = spriteDestOff;
-
-		//
-		// copy the unshifted sprite data:
-		//
-		for (plane = 0; plane < 5; plane++)
-		{
-			planesrc[plane] = MY_FP(spriteSourceSeg + MY_FP_SEG(spritebuffer) + (grhead->spritesize * plane) / 16, spriteSourceOff);
-			planedst[plane] = MY_FP(egasprites[plane], spriteDestOff);
-
-			_fmemcpy(planedst[plane], planesrc[plane], size);
-		}
-		spriteDestOff += size;
-	}
 
 	Z_FreePtr(spritebuffer);
 }
@@ -338,30 +343,27 @@ Quit("Implement me: %i", __LINE__);
 
 void DrawPicDirect(int xcoord, int ycoord, int picnum)
 {
-Quit("Implement me: %i", __LINE__);
-	int picwidth  = pictable[picnum].width;
-	int picheight = pictable[picnum].height;
-	int picxcoord = xcoord;
+	int h;
+	uint8_t far *src = pictabletandy[picnum].shape;
+	uint8_t far *dst = MY_FP(0xb800, ycoord * 160 / 4 + xcoord * 8/ 2 + __djgpp_conventional_base);
 
-	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
-
-	// write to all planes
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-
-	// set write mode 1
-	outpw(GC_INDEX, GC_MODE + 1 * 256);
-
-	while (picheight--)
+	for (h = 0; h < pictabletandy[picnum].height / 4; h++)
 	{
-		char far *dst = MY_FP(0xA000, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
-		int cx = picwidth;
-		while (cx--)
-		{
-			volatile char al = *src++;
-			*dst++ = 0;
-		}
+		_fmemcpy(dst, src, pictabletandy[picnum].width);
+		dst += 0x2000;
+		src += pictabletandy[picnum].width;
 
-		ycoord++;
+		_fmemcpy(dst, src, pictabletandy[picnum].width);
+		dst += 0x2000;
+		src += pictabletandy[picnum].width;
+
+		_fmemcpy(dst, src, pictabletandy[picnum].width);
+		dst += 0x2000;
+		src += pictabletandy[picnum].width;
+
+		_fmemcpy(dst, src, pictabletandy[picnum].width);
+		dst -= 0x6000 - 160;
+		src += pictabletandy[picnum].width;
 	}
 }
 
@@ -374,8 +376,6 @@ Quit("Implement me: %i", __LINE__);
 
 void FadeOut(void)
 {
-Quit("Implement me: %i", __LINE__);
-
 	WaitVBL(1);
 
 	SetPalette(&colors[3][0]);
@@ -402,8 +402,6 @@ Quit("Implement me: %i", __LINE__);
 
 void FadeIn(void)
 {
-Quit("Implement me: %i", __LINE__);
-
 	WaitVBL(1);
 
 	SetPalette(&colors[0][0]);
