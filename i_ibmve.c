@@ -279,9 +279,8 @@ static void SetGraphicsMode(void)
 	// set default colors
 	SetPalette(&colors[3][0]);
 
-	screenseg = 0xA000;
 #if VERSION >= VER_100
-	ptr = MY_FP(screenseg, 0x2000 + __djgpp_conventional_base);
+	ptr = MY_FP(0xA000, 0x2000 + __djgpp_conventional_base);
 	for (plane = 0; plane < 4; plane++)
 	{
 		EGAplane(plane);
@@ -302,6 +301,8 @@ static void SetGraphicsMode(void)
 // LoadGraphics
 //
 ////////////////////////////////////////////////////////////////////
+
+static void DrawPicDirect(int xcoord, int ycoord, int picnum);
 
 void LoadGraphics(void)
 {
@@ -389,7 +390,7 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPic(15, 76, ONEMOMENPIC);
+	DrawPicDirect(15, 76, ONEMOMENPIC);
 	outpw(GC_INDEX, GC_MODE);
 
 	strcpy(filename, "EGASPRIT.");
@@ -642,6 +643,35 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	while (picheight--)
 	{
 		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
+		int cx = picwidth;
+		while (cx--)
+		{
+			volatile char al = *src++;
+			*dst++ = 0;
+		}
+
+		ycoord++;
+	}
+}
+
+
+static void DrawPicDirect(int xcoord, int ycoord, int picnum)
+{
+	int picwidth  = pictable[picnum].width;
+	int picheight = pictable[picnum].height;
+	int picxcoord = xcoord;
+
+	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
+
+	// write to all planes
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+
+	// set write mode 1
+	outpw(GC_INDEX, GC_MODE + 1 * 256);
+
+	while (picheight--)
+	{
+		char far *dst = MY_FP(0xA000, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
 		int cx = picwidth;
 		while (cx--)
 		{

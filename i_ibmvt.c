@@ -196,6 +196,8 @@ static void SetGraphicsMode(void)
 //
 ////////////////////////////////////////////////////////////////////
 
+static void DrawPicDirect(int xcoord, int ycoord, int picnum);
+
 void LoadGraphics(void)
 {
 	long spriteplanesize;
@@ -259,7 +261,7 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPic(15, 76, ONEMOMENPIC);
+	DrawPicDirect(15, 76, ONEMOMENPIC);
 
 	strcpy(filename, "EGASPRIT.");
 	strcat(filename, _extension);
@@ -322,6 +324,36 @@ Quit("Implement me: %i", __LINE__);
 	while (picheight--)
 	{
 		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
+		int cx = picwidth;
+		while (cx--)
+		{
+			volatile char al = *src++;
+			*dst++ = 0;
+		}
+
+		ycoord++;
+	}
+}
+
+
+void DrawPicDirect(int xcoord, int ycoord, int picnum)
+{
+Quit("Implement me: %i", __LINE__);
+	int picwidth  = pictable[picnum].width;
+	int picheight = pictable[picnum].height;
+	int picxcoord = xcoord;
+
+	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
+
+	// write to all planes
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+
+	// set write mode 1
+	outpw(GC_INDEX, GC_MODE + 1 * 256);
+
+	while (picheight--)
+	{
+		char far *dst = MY_FP(0xA000, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
 		int cx = picwidth;
 		while (cx--)
 		{
