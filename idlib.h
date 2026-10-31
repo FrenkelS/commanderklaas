@@ -237,8 +237,10 @@ typedef PACKEDATTR_PRE struct
 {
 	int32_t latchsize;
 	int32_t spritesize;
-	int32_t picinfoStart;
-	int32_t sprinfoStart;
+	uint16_t picinfoOff;
+	uint16_t picinfoSeg;	// never used
+	uint16_t sprinfoOff;
+	uint16_t sprinfoSeg;	// never used
 	uint16_t numTile8s;
 	int32_t offTile8s;
 	uint16_t field_16;		// never used
