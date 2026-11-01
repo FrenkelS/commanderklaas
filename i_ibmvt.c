@@ -424,7 +424,7 @@ void FadeIn(void)
 
 static void VidInitDraw(void)
 {
-Quit("Implement me: %i", __LINE__);
+// TODO VidInitDraw
 	screenstart = 4;
 	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
 		screenstart++;
@@ -466,7 +466,7 @@ Quit("Implement me: %i", __LINE__);
 
 static void DrawPage(void)
 {
-Quit("Implement me: %i", __LINE__);
+// TODO DrawPage
 	int h;
 	int w;
 	int _tileoff = 0;
@@ -502,20 +502,13 @@ Quit("Implement me: %i", __LINE__);
 
 void VidRefresh(void)
 {
-Quit("Implement me: %i", __LINE__);
 	unsigned int i;
 	segment_t oldscreenseg;
 
 	VidInitDraw();
 
-	outpw(GC_INDEX, GC_MODE + 1 * 256);
-
-// Note:
-// The code assumes that SC_MAPMASK is set to 15 (all planes).
-// Might be better to set that here, too, just to be safe.
-
 	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
-		
+
 	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 
 //
@@ -560,37 +553,18 @@ Quit("Implement me: %i", __LINE__);
 	}
 
 
-// Note: This code is a bit buggy. Since the CRTC start address consists of two
-// bytes that can't be written simultaneously, it is possible that the video
-// card "latches" (i.e., "reads") the start address for the next refresh in
-// between these two port writes, meaning it combines the high byte of the new
-// address with the low byte of the old address, causing the video card to
-// display the wrong memory region for one refresh. Since the start address
-// gets "latched" at the beginning of the vertical retrace, the code should
-// check the status register and wait for an active display signal (no vertical
-// or horizontal retrace bits set) before writing the new CRTC start address.
-// This code will definitely need to be modified if you want to add AdLib music,
-// since the interrupt-driven music playback code could cause this code to
-// "miss" the VBL before the panning register is updated. You will most likely
-// need to have two different versions to handle the delay before/after setting
-// the panning register correctly. Check out the "Foray in the Forest 2.0"
-// source code for my recommended solution.
+//
+// page flip
+//
 
-//
-// set CRTC start
-//
-	outp(CRTC_INDEX, CRTC_STARTHIGH);
-	outp(CRTC_INDEX + 1, screenstart >> 8);
-	outp(CRTC_INDEX, CRTC_STARTLOW);
-	outp(CRTC_INDEX + 1, screenstart & 0xff);
+// TODO page flip 
+	//outp(CRTC_INDEX, CRTC_STARTHIGH);
+	//outp(CRTC_INDEX + 1, screenstart >> 8);
+	//outp(CRTC_INDEX, CRTC_STARTLOW);
+	//outp(CRTC_INDEX + 1, screenstart & 0xff);
 
-	WaitVBL(1);
-
-//
-// set horizontal panning
-//
-	outp(ATR_INDEX, ATR_PELPAN | 0x20);
-	outp(ATR_INDEX, screenpan);
+	//outp(ATR_INDEX, ATR_PELPAN | 0x20);
+	//outp(ATR_INDEX, screenpan);
 }
 
 
