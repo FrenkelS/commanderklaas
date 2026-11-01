@@ -82,12 +82,13 @@ static segment_t drawseg;
 static unsigned int screenstart;
 static int screenpan;
 static segment_t charseg;		// 8*8 tileset
-static segment_t tileseg;		// 16*16 tileset
+static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
 static segment_t screenseg;
+static uint8_t far _s_screen[(320 / 2) * 200];
 
 static uint16_t far *viewporttoplefttile;
 
@@ -268,6 +269,9 @@ void LoadGraphics(void)
 #endif
 		latchbuffer = bloadin(filename);
 
+	tiles = Z_MallocPtr(grhead->numTile16s * (16 / 2) * 16);
+	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->numTile16s * (16 / 2) * 16 / 4);
+
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
 	for (i = 0; i < grhead->numPics; i++)
@@ -313,30 +317,16 @@ void LoadGraphics(void)
 
 void DrawPic(int xcoord, int ycoord, int picnum)
 {
-Quit("Implement me: %i", __LINE__);
-	int picwidth  = pictable[picnum].width;
-	int picheight = pictable[picnum].height;
-	int picxcoord = xcoord;
+// TODO DrawPic
+	int h;
+	uint8_t far *src = pictabletandy[picnum].shape;
+	uint8_t far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2];
 
-	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
-
-	// write to all planes
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-
-	// set write mode 1
-	outpw(GC_INDEX, GC_MODE + 1 * 256);
-
-	while (picheight--)
+	for (h = 0; h < pictabletandy[picnum].height; h++)
 	{
-		char far *dst = MY_FP(screenseg, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
-		int cx = picwidth;
-		while (cx--)
-		{
-			volatile char al = *src++;
-			*dst++ = 0;
-		}
-
-		ycoord++;
+		_fmemcpy(dst, src, pictabletandy[picnum].width);
+		dst += 160;
+		src += pictabletandy[picnum].width;
 	}
 }
 
@@ -345,7 +335,7 @@ void DrawPicDirect(int xcoord, int ycoord, int picnum)
 {
 	int h;
 	uint8_t far *src = pictabletandy[picnum].shape;
-	uint8_t far *dst = MY_FP(0xb800, ycoord * 160 / 4 + xcoord * 8/ 2 + __djgpp_conventional_base);
+	uint8_t far *dst = MY_FP(0xb800, ycoord * 160 / 4 + xcoord * 8 / 2 + __djgpp_conventional_base);
 
 	for (h = 0; h < pictabletandy[picnum].height / 4; h++)
 	{
@@ -447,19 +437,16 @@ static void VidInitDraw(void)
 
 static void DrawTile16(unsigned int si, unsigned int di)
 {
-Quit("Implement me: %i", __LINE__);
-	int i;
-	unsigned char far *src = MY_FP(tileseg, si + __djgpp_conventional_base);
-	unsigned char far *dst = MY_FP(drawseg, di + __djgpp_conventional_base);
+// TODO DrawTile16
+	int h;
+	uint8_t far *src = &tiles[0];//(si / 32) * (16 / 2) * 16];
+	uint8_t far *dst = &_s_screen[0];
 
-	for (i = 0; i < 16; i++)
+	for (h = 0; h < 16; h++)
 	{
-		volatile unsigned char al;
-		al = *src++;
-		*dst++ = 0;
-		al = *src++;
-		*dst++ = 0;
-		dst += SCREENWIDTH - 2;
+		_fmemcpy(dst, src, 16 / 2);
+		dst += 160;
+		src += 16 / 2;
 	}
 }
 
@@ -504,6 +491,8 @@ void VidRefresh(void)
 {
 	unsigned int i;
 	segment_t oldscreenseg;
+	uint8_t far *src;
+	uint8_t far *dst;
 
 	VidInitDraw();
 
@@ -565,6 +554,28 @@ void VidRefresh(void)
 
 	//outp(ATR_INDEX, ATR_PELPAN | 0x20);
 	//outp(ATR_INDEX, screenpan);
+
+	src = &_s_screen[0];
+	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
+
+	for (i = 0; i < 200 / 4; i++)
+	{
+		_fmemcpy(dst, src, 160);
+		dst += 0x2000;
+		src += 160;
+
+		_fmemcpy(dst, src, 160);
+		dst += 0x2000;
+		src += 160;
+
+		_fmemcpy(dst, src, 160);
+		dst += 0x2000;
+		src += 160;
+
+		_fmemcpy(dst, src, 160);
+		dst -= 0x6000 - 160;
+		src += 160;
+	}
 }
 
 
@@ -689,7 +700,7 @@ Quit("Implement me: %i", __LINE__);
 		int i;
 		volatile unsigned char al;
 
-		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = NULL;//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
 		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
