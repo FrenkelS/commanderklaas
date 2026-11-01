@@ -197,10 +197,10 @@ static void SetGraphicsMode(void)
 
 static void planar2chunky(uint8_t far *dst, uint8_t far *src, size_t n)
 {
-	const uint8_t far *bptr = src;
-	const uint8_t far *gptr = addHugePointer(src, latchsize * 1);
-	const uint8_t far *rptr = addHugePointer(src, latchsize * 2);
-	const uint8_t far *iptr = addHugePointer(src, latchsize * 3);
+	uint8_t far *bptr = src;
+	uint8_t far *gptr = addHugePointer(bptr, latchsize);
+	uint8_t far *rptr = addHugePointer(gptr, latchsize);
+	uint8_t far *iptr = addHugePointer(rptr, latchsize);
 	size_t j;
 	int tb;
 
