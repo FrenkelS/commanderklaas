@@ -1073,8 +1073,6 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
-
 	if (tilenum & 0x8000)
 	{
 		// masked
@@ -1086,6 +1084,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		volatile unsigned char al;
 
 		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+		unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
 		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
