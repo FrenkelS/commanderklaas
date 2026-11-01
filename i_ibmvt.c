@@ -81,7 +81,7 @@ int numtiles;
 static segment_t drawseg;
 static unsigned int screenstart;
 static int screenpan;
-static segment_t charseg;		// 8*8 tileset
+static uint8_t far *chars;		// 8*8 tileset
 static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
@@ -268,6 +268,9 @@ void LoadGraphics(void)
 	else
 #endif
 		latchbuffer = bloadin(filename);
+
+	chars = Z_MallocPtr(grhead->numTile8s * (8 / 2) * 8);
+	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->numTile8s * (8 / 2) * 8 / 4);
 
 	tiles = Z_MallocPtr(grhead->numTile16s * (16 / 2) * 16);
 	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->numTile16s * (16 / 2) * 16 / 4);
@@ -589,36 +592,17 @@ void VidRefresh(void)
 
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
-Quit("Implement me: %i", __LINE__);
-	volatile unsigned char al;
-	unsigned char far *src = MY_FP(charseg, charnum * 8 + __djgpp_conventional_base); // segment for all tile8s
-	unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
+// TODO DrawChar
+	int h;
+	uint8_t far *src = &chars[charnum * (8 / 2) * 8];
+	uint8_t far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2];
 
-	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
-
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
-	dst += SCREENWIDTH;
-	al = *src++;
-	*dst = 0;
+	for (h = 0; h < 8; h++)
+	{
+		_fmemcpy(dst, src, 8 / 2);
+		dst += 160;
+		src += 8 / 2;
+	}
 }
 
 
