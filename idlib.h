@@ -299,7 +299,6 @@ extern unsigned int tile_anim0[], tile_anim1[], tile_anim2[], tile_anim3[];
 extern void (*uservect)(void);
 
 void RF_ForceRefresh(void);
-void VidInitDraw(void);
 void VidRefresh(void);
 
 extern int16_t			MouseSensitivity;

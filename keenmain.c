@@ -139,7 +139,6 @@ void RF_Refresh(void)
 {
 	register int16_t *ptr;
 
-	VidInitDraw();
 	VidRefresh();
 	ptr = coverlist;
 	if (EGApage)

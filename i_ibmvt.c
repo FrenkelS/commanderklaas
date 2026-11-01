@@ -422,7 +422,7 @@ void FadeIn(void)
 //
 //====================
 
-void VidInitDraw(void)
+static void VidInitDraw(void)
 {
 Quit("Implement me: %i", __LINE__);
 	screenstart = 4;
@@ -505,6 +505,8 @@ void VidRefresh(void)
 Quit("Implement me: %i", __LINE__);
 	unsigned int i;
 	segment_t oldscreenseg;
+
+	VidInitDraw();
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
 

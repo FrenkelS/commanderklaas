@@ -799,7 +799,7 @@ void FadeIn(void)
 //
 //====================
 
-void VidInitDraw(void)
+static void VidInitDraw(void)
 {
 	screenstart = 4;
 	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
@@ -878,6 +878,8 @@ void VidRefresh(void)
 {
 	unsigned int i;
 	segment_t oldscreenseg;
+
+	VidInitDraw();
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
 
