@@ -77,7 +77,6 @@ static const unsigned int ylookup[264] =
 
 spritetype image;
 spritetype huge *spritetable;
-int numtiles;
 static segment_t drawseg;
 static unsigned int screenstart;
 static int screenpan;
@@ -93,7 +92,7 @@ static uint8_t far _s_screen[(320 / 2) * 200];
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
-unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
 static unsigned int *animtabletable[4] =
 {
@@ -256,7 +255,6 @@ void LoadGraphics(void)
 
 	grhead = (grheadtype far*)bloadin(filename);
 	latchsize = grhead->latchsize;
-	numtiles  = grhead->numTile16s;
 	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
 
 	strcpy(filename, "EGALATCH.");
@@ -307,6 +305,46 @@ void LoadGraphics(void)
 		spritebuffer = bloadin(filename);
 
 	Z_FreePtr(spritebuffer);
+
+	for (i = 0; i < grhead->numTile16s; i++)
+	{
+		switch (nexttile[i])
+		{
+		case 1:
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * 32;
+			break;
+
+		case 2:
+			tile_anim0[i] = tile_anim2[i] = i * 32;
+			tile_anim1[i] = tile_anim3[i] = i * 32 + 32;
+			i++;
+			tile_anim0[i] = tile_anim2[i] = i * 32;
+			tile_anim1[i] = tile_anim3[i] = i * 32 - 32;
+			break;
+
+		case 4:
+			tile_anim0[i] = i * 32;
+			tile_anim1[i] = i * 32 + 32;
+			tile_anim2[i] = i * 32 + 32 * 2;
+			tile_anim3[i] = i * 32 + 32 * 3;
+			i++;
+			tile_anim0[i] = i * 32;
+			tile_anim1[i] = i * 32 + 32;
+			tile_anim2[i] = i * 32 + 32 * 2;
+			tile_anim3[i] = i * 32 - 32;
+			i++;
+			tile_anim0[i] = i * 32;
+			tile_anim1[i] = i * 32 + 32;
+			tile_anim2[i] = i * 32 - 32 * 2;
+			tile_anim3[i] = i * 32 - 32;
+			i++;
+			tile_anim0[i] = i * 32;
+			tile_anim1[i] = i * 32 - 32 * 3;
+			tile_anim2[i] = i * 32 - 32 * 2;
+			tile_anim3[i] = i * 32 - 32;
+			break;
+		}
+	}
 }
 
 

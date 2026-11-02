@@ -85,7 +85,6 @@ static const unsigned int ylookup[264] =
 
 spritetype image;
 spritetype huge *spritetable;
-int numtiles;
 static segment_t drawseg;
 static unsigned int screenstart;
 static int screenpan;
@@ -107,7 +106,7 @@ static cardtype videocard;
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
-unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
 static unsigned int *animtabletable[4] =
 {
@@ -337,7 +336,6 @@ void LoadGraphics(void)
 
 	grhead = (grheadtype far*)bloadin(filename);
 	compression = grhead->compression;
-	numtiles = grhead->numTile16s;
 	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
 
 	spriteplanesize = 0;
@@ -616,6 +614,46 @@ void LoadGraphics(void)
 	}
 
 	Z_FreePtr(spritebuffer);
+
+	for (i = 0; i < grhead->numTile16s; i++)
+	{
+		switch (nexttile[i])
+		{
+		case 1:
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = (i << 5);
+			break;
+
+		case 2:
+			tile_anim0[i] = tile_anim2[i] = (i << 5);
+			tile_anim1[i] = tile_anim3[i] = (i << 5) + 0x20;
+			i++;
+			tile_anim0[i] = tile_anim2[i] = (i << 5);
+			tile_anim1[i] = tile_anim3[i] = (i << 5) - 0x20;
+			break;
+
+		case 4:
+			tile_anim0[i] = (i << 5);
+			tile_anim1[i] = (i << 5) + 0x20;
+			tile_anim2[i] = (i << 5) + 0x40;
+			tile_anim3[i] = (i << 5) + 0x60;
+			i++;
+			tile_anim0[i] = (i << 5);
+			tile_anim1[i] = (i << 5) + 0x20;
+			tile_anim2[i] = (i << 5) + 0x40;
+			tile_anim3[i] = (i << 5) - 0x20;
+			i++;
+			tile_anim0[i] = (i << 5);
+			tile_anim1[i] = (i << 5) + 0x20;
+			tile_anim2[i] = (i << 5) - 0x40;
+			tile_anim3[i] = (i << 5) - 0x20;
+			i++;
+			tile_anim0[i] = (i << 5);
+			tile_anim1[i] = (i << 5) - 0x60;
+			tile_anim2[i] = (i << 5) - 0x40;
+			tile_anim3[i] = (i << 5) - 0x20;
+			break;
+		}
+	}
 }
 
 

@@ -1147,7 +1147,6 @@ void HandleUserKeys(void)
 
 int main(MAINARGS)
 {
-	int16_t i;
 	int16_t joyX, joyY;
 
 #if VERSION == VER_132
@@ -1249,46 +1248,6 @@ int main(MAINARGS)
 	puts("Decompressing graphics, this may take some time...");
 #endif
 	LoadGraphics();
-
-	for (i=0; i<numtiles; i++)
-	{
-		switch (nexttile[i])
-		{
-		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = (i << 5);
-			break;
-
-		case 2:
-			tile_anim0[i] = tile_anim2[i] = (i << 5);
-			tile_anim1[i] = tile_anim3[i] = (i << 5) + 0x20;
-			i++;
-			tile_anim0[i] = tile_anim2[i] = (i << 5);
-			tile_anim1[i] = tile_anim3[i] = (i << 5) - 0x20;
-			break;
-
-		case 4:
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) + 0x40;
-			tile_anim3[i] = (i << 5) + 0x60;
-			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) + 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
-			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) - 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
-			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) - 0x60;
-			tile_anim2[i] = (i << 5) - 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
-			break;
-		}
-	}
 
 #ifdef SOUNDSLINKED
 	{

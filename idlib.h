@@ -279,8 +279,6 @@ typedef struct
 } pictype;
 
 
-extern int numtiles;
-
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
 
@@ -295,7 +293,6 @@ void DrawTile (int x, int y, int tilenum);
 void DrawPic (int x, int y, int picnum);
 void DrawSprite (int xcoord, int ycoord, int spritenum);
 
-extern unsigned int tile_anim0[], tile_anim1[], tile_anim2[], tile_anim3[];
 extern void (*uservect)(void);
 
 void RF_ForceRefresh(void);
