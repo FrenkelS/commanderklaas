@@ -85,9 +85,9 @@ static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
 static segment_t screenseg;
-static unsigned char far *page;
-static unsigned char far *pageA000;
-static unsigned char far *pageA300;
+static uint8_t far *page;
+static uint8_t far *pageA000;
+static uint8_t far *pageA300;
 
 static uint16_t far *viewporttoplefttile;
 
@@ -369,6 +369,8 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	uint8_t far *src = pictabletandy[picnum].shape;
 	uint8_t far *dst = &page[ycoord * 192 + xcoord * 8 / 2];
 
+// TODO screenseg 0xa060 0xa084 0xa360 0xa384
+
 	for (h = 0; h < pictabletandy[picnum].height; h++)
 	{
 		_fmemcpy(dst, src, pictabletandy[picnum].width);
@@ -457,7 +459,7 @@ static void DrawTile16(unsigned int si, unsigned int di)
 {
 // TODO DrawTile16
 	int h;
-	uint8_t far *src = &tiles[0];//(si / 32) * TILE_SIZE];
+	uint8_t far *src = &tiles[si];
 	uint8_t far *dst = &page[di];
 
 	for (h = 0; h < 16; h++)
