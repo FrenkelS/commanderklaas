@@ -897,13 +897,13 @@ static void DrawPage(void)
 			if (si != oldtilesptr[_tileoff])
 			{
 				oldtilesptr[_tileoff] = si;
-				DrawTile16(si, 0x604 + _drawoff);
+				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff);
 			}
 			_tileoff++;
-			_drawoff += 2;
+			_drawoff += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - 2 * PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
 	}
 }
 
