@@ -240,6 +240,8 @@ static void planar2chunky(uint8_t far *dst, uint8_t far *src, size_t n)
 //
 ////////////////////////////////////////////////////////////////////
 
+#define TILE_SIZE ((16 / 2) * 16)
+
 static void DrawPicDirect(int xcoord, int ycoord, int picnum);
 
 void LoadGraphics(void)
@@ -270,8 +272,8 @@ void LoadGraphics(void)
 	chars = Z_MallocPtr(grhead->numTile8s * (8 / 2) * 8);
 	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->numTile8s * (8 / 2) * 8 / 4);
 
-	tiles = Z_MallocPtr(grhead->numTile16s * (16 / 2) * 16);
-	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->numTile16s * (16 / 2) * 16 / 4);
+	tiles = Z_MallocPtr(grhead->numTile16s * TILE_SIZE);
+	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->numTile16s * TILE_SIZE / 4);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
@@ -311,37 +313,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * 32;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * TILE_SIZE;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = i * 32;
-			tile_anim1[i] = tile_anim3[i] = i * 32 + 32;
+			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = (i + 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = i * 32;
-			tile_anim1[i] = tile_anim3[i] = i * 32 - 32;
+			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = (i - 1) * TILE_SIZE;
 			break;
 
 		case 4:
-			tile_anim0[i] = i * 32;
-			tile_anim1[i] = i * 32 + 32;
-			tile_anim2[i] = i * 32 + 32 * 2;
-			tile_anim3[i] = i * 32 + 32 * 3;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i + 2) * TILE_SIZE;
+			tile_anim3[i] = (i + 3) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = i * 32;
-			tile_anim1[i] = i * 32 + 32;
-			tile_anim2[i] = i * 32 + 32 * 2;
-			tile_anim3[i] = i * 32 - 32;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i + 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = i * 32;
-			tile_anim1[i] = i * 32 + 32;
-			tile_anim2[i] = i * 32 - 32 * 2;
-			tile_anim3[i] = i * 32 - 32;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i - 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = i * 32;
-			tile_anim1[i] = i * 32 - 32 * 3;
-			tile_anim2[i] = i * 32 - 32 * 2;
-			tile_anim3[i] = i * 32 - 32;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i - 3) * TILE_SIZE;
+			tile_anim2[i] = (i - 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			break;
 		}
 	}
@@ -480,7 +482,7 @@ static void DrawTile16(unsigned int si, unsigned int di)
 {
 // TODO DrawTile16
 	int h;
-	uint8_t far *src = &tiles[0];//(si / 32) * (16 / 2) * 16];
+	uint8_t far *src = &tiles[0];//(si / 32) * TILE_SIZE];
 	uint8_t far *dst = &_s_screen[0];
 
 	for (h = 0; h < 16; h++)
@@ -720,7 +722,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 // TODO DrawTile
 		int h;
 
-		unsigned char far *src = &tiles[tilenum * (16 / 2) * 16];//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = &tiles[tilenum * TILE_SIZE];//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
 		unsigned char far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2]; // screen destination
 
 		// start drawing

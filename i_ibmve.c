@@ -301,6 +301,8 @@ static void SetGraphicsMode(void)
 //
 ////////////////////////////////////////////////////////////////////
 
+#define TILE_SIZE ((16 / 8) * 16)
+
 static void DrawPicDirect(int xcoord, int ycoord, int picnum);
 
 void LoadGraphics(void)
@@ -620,37 +622,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = (i << 5);
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * TILE_SIZE;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = (i << 5);
-			tile_anim1[i] = tile_anim3[i] = (i << 5) + 0x20;
+			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = (i + 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = (i << 5);
-			tile_anim1[i] = tile_anim3[i] = (i << 5) - 0x20;
+			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = (i - 1) * TILE_SIZE;
 			break;
 
 		case 4:
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) + 0x40;
-			tile_anim3[i] = (i << 5) + 0x60;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i + 2) * TILE_SIZE;
+			tile_anim3[i] = (i + 3) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) + 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i + 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) + 0x20;
-			tile_anim2[i] = (i << 5) - 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i + 1) * TILE_SIZE;
+			tile_anim2[i] = (i - 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			i++;
-			tile_anim0[i] = (i << 5);
-			tile_anim1[i] = (i << 5) - 0x60;
-			tile_anim2[i] = (i << 5) - 0x40;
-			tile_anim3[i] = (i << 5) - 0x20;
+			tile_anim0[i] = (i + 0) * TILE_SIZE;
+			tile_anim1[i] = (i - 3) * TILE_SIZE;
+			tile_anim2[i] = (i - 2) * TILE_SIZE;
+			tile_anim3[i] = (i - 1) * TILE_SIZE;
 			break;
 		}
 	}
