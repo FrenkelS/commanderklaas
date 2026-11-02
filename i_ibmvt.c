@@ -85,7 +85,9 @@ static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
 static segment_t screenseg;
-static uint8_t far _s_screen[(320 / 2) * 200];
+static unsigned char far *page;
+static unsigned char far *pageA000;
+static unsigned char far *pageA300;
 
 static uint16_t far *viewporttoplefttile;
 
@@ -190,6 +192,10 @@ static void SetGraphicsMode(void)
 	regs.h.ah = 0;
 	regs.h.al = 9;
 	int86(0x10, &regs, &regs);
+
+	pageA000 = Z_MallocPtr(192 * 256u);
+	pageA300 = Z_MallocPtr(192 * 256u);
+	page = pageA000;
 }
 
 
@@ -361,12 +367,12 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 // TODO DrawPic
 	int h;
 	uint8_t far *src = pictabletandy[picnum].shape;
-	uint8_t far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2];
+	uint8_t far *dst = &page[ycoord * 192 + xcoord * 8 / 2];
 
 	for (h = 0; h < pictabletandy[picnum].height; h++)
 	{
 		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst += 160;
+		dst += 192;
 		src += pictabletandy[picnum].width;
 	}
 }
@@ -452,12 +458,12 @@ static void DrawTile16(unsigned int si, unsigned int di)
 // TODO DrawTile16
 	int h;
 	uint8_t far *src = &tiles[0];//(si / 32) * TILE_SIZE];
-	uint8_t far *dst = &_s_screen[0];
+	uint8_t far *dst = &page[di];
 
 	for (h = 0; h < 16; h++)
 	{
 		_fmemcpy(dst, src, 16 / 2);
-		dst += 160;
+		dst += 192;
 		src += 16 / 2;
 	}
 }
@@ -482,13 +488,13 @@ static void DrawPage(void)
 			if (si != oldtilesptr[_tileoff])
 			{
 				oldtilesptr[_tileoff] = si;
-				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 2) + _drawoff);
+				DrawTile16(si, 2 * 16 * 192 + 2 * (16 / 2) + _drawoff);
 			}
 			_tileoff++;
 			_drawoff += (16 / 2);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 2) * PORTTILESWIDE;
+		_drawoff += 16 * 192 - (16 / 2) * PORTTILESWIDE;
 	}
 }
 
@@ -509,22 +515,17 @@ void VidRefresh(int ox, int oy)
 	uint8_t far *dst;
 
 // TODO VidInitDraw
-	screenstart = 4;
+	screenstart = 2 * (16 / 2);
 	if (ox & 8) // scrolled more than 8 pixels to the right?
-		screenstart++;
+		screenstart += (16 / 2) / 2;
 
 	screenpan = ox & 7;
 
 	EGApage ^= 1;
-	if (EGApage == 0)
-		drawseg = 0xA000;
-	else
-	{
-		drawseg = 0xA300;
-		screenstart += 0x3000;
-	}
+	page = EGApage == 0 ? pageA000 : pageA300;
 
-	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart += (oy & 15) * 192 + 192 * 2 * 16;
+	screenstart += screenpan / 2;
 	screenseg = 0xA000 + (screenstart >> 4);
 
 
@@ -587,26 +588,26 @@ void VidRefresh(int ox, int oy)
 	//outp(ATR_INDEX, ATR_PELPAN | 0x20);
 	//outp(ATR_INDEX, screenpan);
 
-	src = &_s_screen[0];
+	src = &page[screenstart];
 	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
 
 	for (i = 0; i < 200 / 4; i++)
 	{
 		_fmemcpy(dst, src, 160);
 		dst += 0x2000;
-		src += 160;
+		src += 192;
 
 		_fmemcpy(dst, src, 160);
 		dst += 0x2000;
-		src += 160;
+		src += 192;
 
 		_fmemcpy(dst, src, 160);
 		dst += 0x2000;
-		src += 160;
+		src += 192;
 
 		_fmemcpy(dst, src, 160);
 		dst -= 0x6000 - 160;
-		src += 160;
+		src += 192;
 	}
 }
 
@@ -624,12 +625,12 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 // TODO DrawChar
 	int h;
 	uint8_t far *src = &chars[charnum * (8 / 2) * 8];
-	uint8_t far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2];
+	uint8_t far *dst = &page[ycoord * 192 + xcoord * 8 / 2];
 
 	for (h = 0; h < 8; h++)
 	{
 		_fmemcpy(dst, src, 8 / 2);
-		dst += 160;
+		dst += 192;
 		src += 8 / 2;
 	}
 }
@@ -712,13 +713,13 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int h;
 
 		unsigned char far *src = &tiles[tilenum * TILE_SIZE];//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
-		unsigned char far *dst = &_s_screen[ycoord * 160 + xcoord * 8 / 2]; // screen destination
+		unsigned char far *dst = &page[ycoord * 192 + xcoord * 8 / 2]; // screen destination
 
 		// start drawing
 		for (h = 0; h < 16; h++)
 		{
 			_fmemcpy(dst, src, 16 / 2);
-			dst += 160;
+			dst += 192;
 			src += 16 / 2;
 
 		}
