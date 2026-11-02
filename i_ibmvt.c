@@ -78,8 +78,6 @@ static const unsigned int ylookup[264] =
 spritetype image;
 spritetype huge *spritetable;
 static segment_t drawseg;
-static unsigned int screenstart;
-static int screenpan;
 static uint8_t far *chars;		// 8*8 tileset
 static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
@@ -449,35 +447,6 @@ void FadeIn(void)
 }
 
 
-//====================
-//
-// VidInitDraw
-//
-//====================
-
-static void VidInitDraw(void)
-{
-// TODO VidInitDraw
-	screenstart = 4;
-	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
-		screenstart++;
-
-	screenpan = (originx >> 8) & 7;
-
-	EGApage ^= 1;
-	if (EGApage == 0)
-		drawseg = 0xA000;
-	else
-	{
-		drawseg = 0xA300;
-		screenstart += 0x3000;
-	}
-
-	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
-	screenseg = 0xA000 + (screenstart >> 4);
-}
-
-
 static void DrawTile16(unsigned int si, unsigned int di)
 {
 // TODO DrawTile16
@@ -532,12 +501,32 @@ static void DrawPage(void)
 
 void VidRefresh(void)
 {
+	unsigned int screenstart;
+	int screenpan;
 	unsigned int i;
 	segment_t oldscreenseg;
 	uint8_t far *src;
 	uint8_t far *dst;
 
-	VidInitDraw();
+// TODO VidInitDraw
+	screenstart = 4;
+	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
+		screenstart++;
+
+	screenpan = (originx >> 8) & 7;
+
+	EGApage ^= 1;
+	if (EGApage == 0)
+		drawseg = 0xA000;
+	else
+	{
+		drawseg = 0xA300;
+		screenstart += 0x3000;
+	}
+
+	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenseg = 0xA000 + (screenstart >> 4);
+
 
 	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
 
