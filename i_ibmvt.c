@@ -499,7 +499,7 @@ static void DrawPage(void)
 //
 //====================
 
-void VidRefresh(void)
+void VidRefresh(int ox, int oy)
 {
 	unsigned int screenstart;
 	int screenpan;
@@ -510,10 +510,10 @@ void VidRefresh(void)
 
 // TODO VidInitDraw
 	screenstart = 4;
-	if ((unsigned int)originx & 0x800) // scrolled more than 8 pixels to the right?
+	if (ox & 8) // scrolled more than 8 pixels to the right?
 		screenstart++;
 
-	screenpan = (originx >> 8) & 7;
+	screenpan = ox & 7;
 
 	EGApage ^= 1;
 	if (EGApage == 0)
@@ -524,11 +524,11 @@ void VidRefresh(void)
 		screenstart += 0x3000;
 	}
 
-	screenstart += ((originy >> 8) & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 	screenseg = 0xA000 + (screenstart >> 4);
 
 
-	viewporttoplefttile = &mapplane[0][((originy >> 8) >> 4) * mapwwide + ((originx >> 8) >> 4)];
+	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
 
 	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 

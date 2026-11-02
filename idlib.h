@@ -296,7 +296,7 @@ void DrawSprite (int xcoord, int ycoord, int spritenum);
 extern void (*uservect)(void);
 
 void RF_ForceRefresh(void);
-void VidRefresh(void);
+void VidRefresh(int ox, int oy);
 
 extern int16_t			MouseSensitivity;
 
