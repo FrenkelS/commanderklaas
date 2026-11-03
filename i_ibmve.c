@@ -889,12 +889,11 @@ void VidRefresh(int ox, int oy)
 	unsigned int screenstart;
 	int screenpan;
 	unsigned int i;
-	segment_t oldscreenseg;
 
 	// VidInitDraw
-	screenstart = 4;
+	screenstart = 2 * (16 / 8);
 	if (ox & 8) // scrolled more than 8 pixels to the right?
-		screenstart++;
+		screenstart += (16 / 8) / 2;
 
 	screenpan = ox & 7;
 
@@ -908,7 +907,6 @@ void VidRefresh(int ox, int oy)
 	}
 
 	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
-	screenseg = 0xA000 + (screenstart >> 4);
 
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
@@ -926,7 +924,6 @@ void VidRefresh(int ox, int oy)
 //
 	DrawPage();
 
-	oldscreenseg = screenseg;
 	screenseg = drawseg;
 
 //
@@ -956,7 +953,7 @@ void VidRefresh(int ox, int oy)
 //
 // run user refresh vector (if not NULL)
 //
-	screenseg = oldscreenseg;
+	screenseg = 0xA000 + (screenstart >> 4);
 	if (uservect != NULL)
 	{
 		uservect();

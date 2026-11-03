@@ -84,8 +84,7 @@ static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
-static segment_t screenseg;
-static uint8_t far *page;
+static uint8_t far *screenptr;
 static uint8_t far *pageA000;
 static uint8_t far *pageA300;
 
@@ -195,7 +194,6 @@ static void SetGraphicsMode(void)
 
 	pageA000 = Z_MallocPtr(192 * 256u);
 	pageA300 = Z_MallocPtr(192 * 256u);
-	page = pageA000;
 }
 
 
@@ -364,12 +362,9 @@ void LoadGraphics(void)
 
 void DrawPic(int xcoord, int ycoord, int picnum)
 {
-// TODO DrawPic
 	int h;
 	uint8_t far *src = pictabletandy[picnum].shape;
-	uint8_t far *dst = &page[ycoord * 192 + xcoord * 8 / 2];
-
-// TODO screenseg 0xa060 0xa084 0xa360 0xa384
+	uint8_t far *dst = &screenptr[ycoord * 192 + xcoord * 8 / 2];
 
 	for (h = 0; h < pictabletandy[picnum].height; h++)
 	{
@@ -472,7 +467,6 @@ static void DrawTile16(unsigned int si, unsigned int di)
 
 static void DrawPage(void)
 {
-// TODO DrawPage
 	int h;
 	int w;
 	int _tileoff = 0;
@@ -511,11 +505,10 @@ void VidRefresh(int ox, int oy)
 	unsigned int screenstart;
 	int screenpan;
 	unsigned int i;
-	segment_t oldscreenseg;
 	uint8_t far *src;
 	uint8_t far *dst;
 
-// TODO VidInitDraw
+	// VidInitDraw
 	screenstart = 2 * (16 / 2);
 	if (ox & 8) // scrolled more than 8 pixels to the right?
 		screenstart += (16 / 2) / 2;
@@ -523,20 +516,10 @@ void VidRefresh(int ox, int oy)
 	screenpan = ox & 7;
 
 	EGApage ^= 1;
-	if (EGApage == 0)
-	{
-		drawptr = pageA000;
-		page    = pageA000;
-	}
-	else
-	{
-		drawptr = pageA300;
-		page    = pageA300;
-	}
+	drawptr = EGApage == 0 ? pageA000 : pageA300;
 
 	screenstart += (oy & 15) * 192 + 192 * 2 * 16;
 	screenstart += screenpan / 2;
-	screenseg = 0xA000 + (screenstart >> 4);
 
 
 	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
@@ -548,8 +531,7 @@ void VidRefresh(int ox, int oy)
 //
 	DrawPage();
 
-	oldscreenseg = screenseg;
-	// TODO screenseg = drawptr;
+	screenptr = drawptr;
 
 //
 // draw sprites (if any)
@@ -578,7 +560,7 @@ void VidRefresh(int ox, int oy)
 //
 // run user refresh vector (if not NULL)
 //
-	screenseg = oldscreenseg;
+	screenptr = &drawptr[screenstart & 0xffc0];
 	if (uservect != NULL)
 	{
 		uservect();
@@ -589,16 +571,7 @@ void VidRefresh(int ox, int oy)
 // page flip
 //
 
-// TODO page flip 
-	//outp(CRTC_INDEX, CRTC_STARTHIGH);
-	//outp(CRTC_INDEX + 1, screenstart >> 8);
-	//outp(CRTC_INDEX, CRTC_STARTLOW);
-	//outp(CRTC_INDEX + 1, screenstart & 0xff);
-
-	//outp(ATR_INDEX, ATR_PELPAN | 0x20);
-	//outp(ATR_INDEX, screenpan);
-
-	src = &page[screenstart];
+	src = &drawptr[screenstart];
 	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
 
 	for (i = 0; i < 200 / 4; i++)
@@ -635,7 +608,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 // TODO DrawChar
 	int h;
 	uint8_t far *src = &chars[charnum * (8 / 2) * 8];
-	uint8_t far *dst = &page[ycoord * 192 + xcoord * 8 / 2];
+	uint8_t far *dst = &screenptr[ycoord * 192 + xcoord * 8 / 2];
 
 	for (h = 0; h < 8; h++)
 	{
@@ -723,7 +696,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int h;
 
 		unsigned char far *src = &tiles[tilenum * TILE_SIZE];//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
-		unsigned char far *dst = &page[ycoord * 192 + xcoord * 8 / 2]; // screen destination
+		unsigned char far *dst = &screenptr[ycoord * 192 + xcoord * 8 / 2]; // screen destination
 
 		// start drawing
 		for (h = 0; h < 16; h++)
@@ -791,16 +764,16 @@ Quit("Implement me: %i", __LINE__);
 	for (y = 0; y < 200; y++)
 	{
 		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
+		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
+		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
+		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
 
 		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
-		_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
+		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
 
 		picoff    += 40;
 		screenoff += SCREENWIDTH;
@@ -835,8 +808,8 @@ Quit("Implement me: %i", __LINE__);
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 		minY *= SCREENWIDTH*8;
 
-		src = MY_FP(screenseg, minY + SCREENWIDTH * 8 + __djgpp_conventional_base);
-		dst = MY_FP(screenseg, minY + __djgpp_conventional_base);
+		//src = MY_FP(screenseg, minY + SCREENWIDTH * 8 + __djgpp_conventional_base);
+		//dst = MY_FP(screenseg, minY + __djgpp_conventional_base);
 		while (blocksize--)
 		{
 			volatile unsigned char al = *src++;
@@ -850,8 +823,8 @@ Quit("Implement me: %i", __LINE__);
 		maxY *= SCREENWIDTH*8;
 		maxY += SCREENWIDTH*8 - 1;
 
-		src = MY_FP(screenseg, maxY - SCREENWIDTH * 8 + __djgpp_conventional_base);
-		dst = MY_FP(screenseg, maxY + __djgpp_conventional_base);
+		//src = MY_FP(screenseg, maxY - SCREENWIDTH * 8 + __djgpp_conventional_base);
+		//dst = MY_FP(screenseg, maxY + __djgpp_conventional_base);
 		while (blocksize--)
 		{
 			volatile unsigned char al = *src--;
