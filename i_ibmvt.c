@@ -534,9 +534,8 @@ void VidRefresh(int ox, int oy)
 
 
 //
-// page flip
+// blit buffer
 //
-
 	src = &drawptr[screenstart];
 	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
 
@@ -595,48 +594,17 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 // TODO DrawSprite
+	int w, h;
+	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
 
-//	int plane = 0;
-//
-//	unsigned char far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
-//	unsigned char far *m = MY_FP(egasprites[4], spritetable[spritenum].shapeoff);
-//
-//	outpw(GC_INDEX, GC_MODE); // write mode 0
-//
-//	for (plane = 0; plane < 4; plane++)
-//	{
-//		// draw the plane's data
-//		int h = spritetable[spritenum].height;
-//
-//		unsigned char far *msk = m;
-//		unsigned char far *src = MY_FP(egasprites[plane], spritetable[spritenum].shapeoff);
-//		volatile unsigned char far *dst = d;
-//
-//		outp(GC_INDEX, GC_READMAP);
-//		outp(GC_INDEX + 1, plane);
-//
-//		outp(SC_INDEX, SC_MAPMASK);
-//		outp(SC_INDEX + 1, 1 << plane);
-//
-//		while (h--)
-//		{
-//			int w = spritetable[spritenum].width; // 1 <= w <= 8
-//			while (w--)
-//			{
-//				*dst = (*dst & *msk) | *src;
-//				src++;
-//				msk++;
-//				dst++;
-//			}
-//			dst += SCREENWIDTH - spritetable[spritenum].width;
-//		}
-//	}
-//
-////
-//// drawing done
-////
-//	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
-//	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+	for (h = 0; h < spritetable[spritenum].height; h++)
+	{
+		for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
+		{
+			*dst++ = 0xdd;
+		}
+		dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
+	}
 }
 
 
