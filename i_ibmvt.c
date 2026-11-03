@@ -692,10 +692,9 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	}
 	else
 	{
-// TODO DrawTile
 		int h;
 
-		unsigned char far *src = &tiles[tilenum * TILE_SIZE];//MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = &tiles[animtable[tilenum]]; // convert tile number to memory address (and handle animation)
 		unsigned char far *dst = &screenptr[ycoord * 192 + xcoord * 8 / 2]; // screen destination
 
 		// start drawing
