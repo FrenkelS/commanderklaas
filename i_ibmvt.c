@@ -77,7 +77,7 @@ static const unsigned int ylookup[264] =
 
 spritetype image;
 spritetype huge *spritetable;
-static segment_t drawseg;
+static uint8_t far *drawptr;
 static uint8_t far *chars;		// 8*8 tileset
 static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
@@ -457,10 +457,9 @@ void FadeIn(void)
 
 static void DrawTile16(unsigned int si, unsigned int di)
 {
-// TODO DrawTile16
 	int h;
 	uint8_t far *src = &tiles[si];
-	uint8_t far *dst = &page[di];
+	uint8_t far *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
 	{
@@ -524,7 +523,16 @@ void VidRefresh(int ox, int oy)
 	screenpan = ox & 7;
 
 	EGApage ^= 1;
-	page = EGApage == 0 ? pageA000 : pageA300;
+	if (EGApage == 0)
+	{
+		drawptr = pageA000;
+		page    = pageA000;
+	}
+	else
+	{
+		drawptr = pageA300;
+		page    = pageA300;
+	}
 
 	screenstart += (oy & 15) * 192 + 192 * 2 * 16;
 	screenstart += screenpan / 2;
@@ -541,7 +549,7 @@ void VidRefresh(int ox, int oy)
 	DrawPage();
 
 	oldscreenseg = screenseg;
-	screenseg = drawseg;
+	// TODO screenseg = drawptr;
 
 //
 // draw sprites (if any)
