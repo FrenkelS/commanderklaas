@@ -1280,7 +1280,7 @@ int main(MAINARGS)
 #if VERSION <= VER_100
 	picbuf = (uint8_t far *)Z_MallocPtr(0x8000);
 #endif
-	screencenterx = SCREENWIDTH/2-1;
+	screencenterx = 48/2-1;
 	cyclespeed = 7;	// this value is never actually used (see MenuLoop and WorldMap)
 	lasttimecount = 0;
 	setTimecount(0);

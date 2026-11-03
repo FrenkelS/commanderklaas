@@ -217,9 +217,6 @@ void ClearKeys (void);
 ============================================================================
 */
 
-#define SCREENWIDTH	48
-
-
 void WaitVBL (int num);			// waits for no sync, then sync
 
 void CheckGraphicsCard(void);

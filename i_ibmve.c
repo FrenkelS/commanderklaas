@@ -5,6 +5,8 @@
 #include "keendef.h"
 
 
+#define SCREENWIDTH	48
+
 #define SC_INDEX	0x3C4
 #define SC_MAPMASK	2
 
