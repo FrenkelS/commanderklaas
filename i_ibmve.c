@@ -242,31 +242,9 @@ static void SetBorderColor(uint8_t borderColor)
 }
 
 
-//====================
-//
-// EGAplane
-// Sets read/write mode 0 and selects the given plane (0-3)
-// for reading and writing
-//
-//====================
-
-static void EGAplane(int plane)
-{
-	outpw(GC_INDEX, GC_MODE); // set read / write mode 0
-
-	outp(GC_INDEX, 4); // read map select
-	outp(GC_INDEX + 1, plane); // read from this plane number
-
-	outp(SC_INDEX, SC_MAPMASK);
-	outp(SC_INDEX + 1, 1 << plane); // write to this plane only
-}
-
-
 static void SetGraphicsMode(void)
 {
 	union REGS regs;
-	volatile char far *ptr;
-	int plane;
 
 	__djgpp_nearptr_enable();
 
@@ -278,20 +256,13 @@ static void SetGraphicsMode(void)
 	// set default colors
 	SetPalette(&colors[3][0]);
 
-#if VERSION >= VER_100
-	ptr = MY_FP(0xA000, 0x2000 + __djgpp_conventional_base);
-	for (plane = 0; plane < 4; plane++)
-	{
-		EGAplane(plane);
-		*ptr = 0;
-	}
-#endif
-
 	// set virtual screen width:
 	outpw(CRTC_INDEX, CRTC_OFFSET + (SCREENWIDTH / 2) * 256);
 
 	// set read/write mode 0:
 	outpw(GC_INDEX, GC_MODE);
+
+	screenseg = 0xA000;
 }
 
 
@@ -302,8 +273,6 @@ static void SetGraphicsMode(void)
 ////////////////////////////////////////////////////////////////////
 
 #define TILE_SIZE ((16 / 8) * 16)
-
-static void DrawPicDirect(int xcoord, int ycoord, int picnum);
 
 void LoadGraphics(void)
 {
@@ -391,7 +360,7 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPicDirect(15, 76, ONEMOMENPIC);
+	DrawPic(15, 76, ONEMOMENPIC);
 	outpw(GC_INDEX, GC_MODE);
 
 	strcpy(filename, "EGASPRIT.");
@@ -696,35 +665,6 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 }
 
 
-static void DrawPicDirect(int xcoord, int ycoord, int picnum)
-{
-	int picwidth  = pictable[picnum].width;
-	int picheight = pictable[picnum].height;
-	int picxcoord = xcoord;
-
-	char far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
-
-	// write to all planes
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-
-	// set write mode 1
-	outpw(GC_INDEX, GC_MODE + 1 * 256);
-
-	while (picheight--)
-	{
-		char far *dst = MY_FP(0xA000, ylookup[ycoord] + picxcoord + __djgpp_conventional_base);
-		int cx = picwidth;
-		while (cx--)
-		{
-			volatile char al = *src++;
-			*dst++ = 0;
-		}
-
-		ycoord++;
-	}
-}
-
-
 ////////////////////////////////////////////////////////////////////
 //
 // Fade EGA screen out
@@ -895,7 +835,7 @@ void VidRefresh(int ox, int oy)
 	// VidInitDraw
 	screenstart = 2 * (16 / 8);
 	if (ox & 8) // scrolled more than 8 pixels to the right?
-		screenstart += (16 / 8) / 2;
+		screenstart++;
 
 	screenpan = ox & 7;
 
