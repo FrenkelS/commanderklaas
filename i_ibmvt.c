@@ -616,6 +616,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	int w, h;
 	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
 
+	spritenum &= ~3;
 	for (h = 0; h < spritetable[spritenum].height; h++)
 	{
 		for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
@@ -680,7 +681,6 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 
 void BorderFlash(pobjtype *pob)
 {
-Quit("Implement me: %i", __LINE__);
 	pob->temp1 = pob->temp1 + tics;
 	if (pob->temp1 > 300)
 	{
