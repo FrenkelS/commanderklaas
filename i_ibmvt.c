@@ -50,7 +50,10 @@ static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
+static boolean bufferBlitted;
+
 static uint8_t far *screenptr;
+static unsigned int screenstart;
 static uint8_t far *pageA000;
 static uint8_t far *pageA300;
 
@@ -318,6 +321,33 @@ void LoadGraphics(void)
 }
 
 
+static void I_FinishUpdate(void)
+{
+	int i;
+	uint8_t far *src = &drawptr[screenstart];
+	uint8_t far *dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
+
+	for (i = 0; i < 200 / 4; i++)
+	{
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst -= 0x6000 - SCREENWIDTH_TANDY;
+		src += SCREENWIDTH;
+	}
+}
+
+
 //============
 //
 // DrawPic (int xcoord, int ycoord, int picnum)
@@ -337,6 +367,11 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		_fmemcpy(dst, src, pictabletandy[picnum].width);
 		dst += SCREENWIDTH;
 		src += pictabletandy[picnum].width;
+	}
+
+	if (bufferBlitted)
+	{
+		I_FinishUpdate();
 	}
 }
 
@@ -468,24 +503,21 @@ static void DrawPage(void)
 
 void VidRefresh(int ox, int oy)
 {
-	unsigned int screenstart;
-	int screenpan;
 	unsigned int i;
-	uint8_t far *src;
-	uint8_t far *dst;
+
+	bufferBlitted = false;
 
 	// VidInitDraw
 	screenstart = 2 * (16 / 2);
 	if (ox & 8) // scrolled more than 8 pixels to the right?
 		screenstart += (16 / 2) / 2;
 
-	screenpan = ox & 7;
+	screenstart += (ox & 7) / 2;
+
+	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 	EGApage ^= 1;
 	drawptr = EGApage == 0 ? pageA000 : pageA300;
-
-	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
-	screenstart += screenpan / 2;
 
 
 	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
@@ -536,27 +568,9 @@ void VidRefresh(int ox, int oy)
 //
 // blit buffer
 //
-	src = &drawptr[screenstart];
-	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
+	I_FinishUpdate();
 
-	for (i = 0; i < 200 / 4; i++)
-	{
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst -= 0x6000 - SCREENWIDTH_TANDY;
-		src += SCREENWIDTH;
-	}
+	bufferBlitted = true;
 }
 
 
@@ -579,6 +593,11 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 		_fmemcpy(dst, src, 8 / 2);
 		dst += SCREENWIDTH;
 		src += 8 / 2;
+	}
+
+	if (bufferBlitted)
+	{
+		I_FinishUpdate();
 	}
 }
 
@@ -604,6 +623,11 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 			*dst++ = 0xdd;
 		}
 		dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
+	}
+
+	if (bufferBlitted)
+	{
+		I_FinishUpdate();
 	}
 }
 
@@ -637,6 +661,11 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 			dst += SCREENWIDTH;
 			src += 16 / 2;
 		}
+	}
+
+	if (bufferBlitted)
+	{
+		I_FinishUpdate();
 	}
 }
 
