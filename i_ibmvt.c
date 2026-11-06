@@ -720,36 +720,47 @@ void BorderFlash(pobjtype *pob)
 
 void DoDrawPicFile(void far *buffer)
 {
-Quit("Implement me: %i", __LINE__);
-	int y;
+	int ycoord;
 
-	segment_t segBlue      = MY_FP_SEG(buffer);
-	segment_t segGreen     = segBlue  + 0x200;
-	segment_t segRed       = segGreen + 0x200;
-	segment_t segIntensity = segRed   + 0x200;
+	uint8_t far *bptr = buffer;
+	uint8_t far *gptr = bptr + 0x2000;
+	uint8_t far *rptr = gptr + 0x2000;
+	uint8_t far *iptr = rptr + 0x2000;
 
-	int picoff    = 0;
-	int screenoff = 4;
-
-	outpw(GC_INDEX, GC_MODE);	// read mode 0
-	for (y = 0; y < 200; y++)
+	for (ycoord = 0; ycoord < 200; ycoord++)
 	{
-		outpw(SC_INDEX, SC_MAPMASK + 1 * 256);
-		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segBlue,      picoff), 40);
+		int w;
+		uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + __djgpp_conventional_base);
 
-		outpw(SC_INDEX, SC_MAPMASK + 2 * 256);
-		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segGreen,     picoff), 40);
+		for (w = 0; w < 320 / 8; w++)
+		{
+			int tb;
+			uint8_t b = *bptr++;
+			uint8_t g = *gptr++;
+			uint8_t r = *rptr++;
+			uint8_t i = *iptr++;
 
-		outpw(SC_INDEX, SC_MAPMASK + 4 * 256);
-		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segRed,       picoff), 40);
+			for (tb = 0; tb < 4; tb++)
+			{
+				uint8_t ch = ((b & 0x80) >> 3)
+				           | ((g & 0x80) >> 2)
+				           | ((r & 0x80) >> 1)
+				           | ((i & 0x80) >> 0);
 
-		outpw(SC_INDEX, SC_MAPMASK + 8 * 256);
-		//_fmemcpy(MY_FP(screenseg, screenoff + __djgpp_conventional_base), MY_FP(segIntensity, picoff), 40);
+				uint8_t cl = ((b & 0x40) >> 6)
+				           | ((g & 0x40) >> 5)
+				           | ((r & 0x40) >> 4)
+				           | ((i & 0x40) >> 3);
 
-		picoff    += 40;
-		screenoff += SCREENWIDTH;
+				*dst++ = ch | cl;
+
+				b <<= 2;
+				g <<= 2;
+				r <<= 2;
+				i <<= 2;
+			}
+		}
 	}
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
 }
 
 
