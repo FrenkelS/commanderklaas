@@ -53,7 +53,6 @@ static segment_t egasprites[5];	// spriteptr for each plane
 static boolean renderDirect;
 
 static uint8_t far *screenptr;
-static unsigned int screenstart;
 static uint8_t far *pageA000;
 static uint8_t far *pageA300;
 
@@ -215,8 +214,6 @@ static void planar2chunky(uint8_t far *dst, uint8_t far *src, size_t n)
 
 #define TILE_SIZE ((16 / 2) * 16)
 
-static void DrawPicDirect(int xcoord, int ycoord, int picnum);
-
 void LoadGraphics(void)
 {
 	char filename[13];
@@ -267,7 +264,7 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPicDirect(15, 76, ONEMOMENPIC);
+	DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
 
 	strcpy(filename, "EGASPRIT.");
 	strcat(filename, _extension);
@@ -323,33 +320,6 @@ void LoadGraphics(void)
 }
 
 
-static void I_FinishUpdate(void)
-{
-	int i;
-	uint8_t far *src = &drawptr[screenstart];
-	uint8_t far *dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
-
-	for (i = 0; i < 200 / 4; i++)
-	{
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst += 0x2000;
-		src += SCREENWIDTH;
-
-		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
-		dst -= 0x6000 - SCREENWIDTH_TANDY;
-		src += SCREENWIDTH;
-	}
-}
-
-
 //============
 //
 // DrawPic (int xcoord, int ycoord, int picnum)
@@ -362,45 +332,27 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 {
 	int h;
 	uint8_t far *src = pictabletandy[picnum].shape;
-	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
-
-	for (h = 0; h < pictabletandy[picnum].height; h++)
-	{
-		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst += SCREENWIDTH;
-		src += pictabletandy[picnum].width;
-	}
 
 	if (renderDirect)
 	{
-		I_FinishUpdate();
+		for (h = 0; h < pictabletandy[picnum].height; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, pictabletandy[picnum].width);
+			src += pictabletandy[picnum].width;
+			ycoord++;
+		}
 	}
-}
-
-
-void DrawPicDirect(int xcoord, int ycoord, int picnum)
-{
-	int h;
-	uint8_t far *src = pictabletandy[picnum].shape;
-	uint8_t far *dst = MY_FP(0xb800, ycoord * SCREENWIDTH_TANDY / 4 + xcoord * 8 / 2 + __djgpp_conventional_base);
-
-	for (h = 0; h < pictabletandy[picnum].height / 4; h++)
+	else
 	{
-		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst += 0x2000;
-		src += pictabletandy[picnum].width;
-
-		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst += 0x2000;
-		src += pictabletandy[picnum].width;
-
-		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst += 0x2000;
-		src += pictabletandy[picnum].width;
-
-		_fmemcpy(dst, src, pictabletandy[picnum].width);
-		dst -= 0x6000 - SCREENWIDTH_TANDY;
-		src += pictabletandy[picnum].width;
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+		
+		for (h = 0; h < pictabletandy[picnum].height; h++)
+		{
+			_fmemcpy(dst, src, pictabletandy[picnum].width);
+			dst += SCREENWIDTH;
+			src += pictabletandy[picnum].width;
+		}
 	}
 }
 
@@ -506,6 +458,9 @@ static void DrawPage(void)
 void VidRefresh(int ox, int oy)
 {
 	unsigned int i;
+	unsigned int screenstart;
+	uint8_t far *src;
+	uint8_t far *dst;
 
 	renderDirect = false;
 
@@ -570,7 +525,27 @@ void VidRefresh(int ox, int oy)
 //
 // blit buffer
 //
-	I_FinishUpdate();
+	src = &drawptr[screenstart];
+	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
+
+	for (i = 0; i < 200 / 4; i++)
+	{
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst += 0x2000;
+		src += SCREENWIDTH;
+
+		_fmemcpy(dst, src, SCREENWIDTH_TANDY);
+		dst -= 0x6000 - SCREENWIDTH_TANDY;
+		src += SCREENWIDTH;
+	}
 
 	renderDirect = true;
 }
@@ -588,18 +563,27 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	int h;
 	uint8_t far *src = &chars[charnum * (8 / 2) * 8];
-	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
-
-	for (h = 0; h < 8; h++)
-	{
-		_fmemcpy(dst, src, 8 / 2);
-		dst += SCREENWIDTH;
-		src += 8 / 2;
-	}
 
 	if (renderDirect)
 	{
-		I_FinishUpdate();
+		for (h = 0; h < 8; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, 8 / 2);
+			src += 8 / 2;
+			ycoord++;
+		}
+	}
+	else
+	{
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+
+		for (h = 0; h < 8; h++)
+		{
+			_fmemcpy(dst, src, 8 / 2);
+			dst += SCREENWIDTH;
+			src += 8 / 2;
+		}
 	}
 }
 
@@ -616,21 +600,37 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 // TODO DrawSprite
 	int w, h;
-	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
 
 	spritenum &= ~3;
-	for (h = 0; h < spritetable[spritenum].height; h++)
-	{
-		for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
-		{
-			*dst++ = 0xdd;
-		}
-		dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
-	}
 
 	if (renderDirect)
 	{
-		I_FinishUpdate();
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+
+		for (h = 0; h < spritetable[spritenum].height; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
+
+			for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
+			{
+				*dst++ = 0xdd;
+			}
+
+			ycoord++;
+		}
+	}
+	else
+	{
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+
+		for (h = 0; h < spritetable[spritenum].height; h++)
+		{
+			for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
+			{
+				*dst++ = 0xdd;
+			}
+			dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
+		}
 	}
 }
 
@@ -653,22 +653,31 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	else
 	{
 		int h;
-
 		unsigned char far *src = &tiles[animtable[tilenum]]; // convert tile number to memory address (and handle animation)
-		unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2]; // screen destination
 
-		// start drawing
-		for (h = 0; h < 16; h++)
+		if (renderDirect)
 		{
-			_fmemcpy(dst, src, 16 / 2);
-			dst += SCREENWIDTH;
-			src += 16 / 2;
+			// start drawing
+			for (h = 0; h < 16; h++)
+			{
+				uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
+				_fmemcpy(dst, src, 16 / 2);
+				src += 16 / 2;
+				ycoord++;
+			}
 		}
-	}
+		else
+		{
+			unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2]; // screen destination
 
-	if (renderDirect)
-	{
-		I_FinishUpdate();
+			// start drawing
+			for (h = 0; h < 16; h++)
+			{
+				_fmemcpy(dst, src, 16 / 2);
+				dst += SCREENWIDTH;
+				src += 16 / 2;
+			}
+		}
 	}
 }
 
