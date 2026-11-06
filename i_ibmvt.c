@@ -777,40 +777,42 @@ void DoDrawPicFile(void far *buffer)
 // always fills the entire width of the displayed screen area.
 void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
-Quit("Implement me: %i", __LINE__);
-	unsigned char far *src;
-	unsigned char far *dst;
+	uint8_t far *src;
+	uint8_t far *dst;
+	int bank;
 	uint16_t blocksize;
+	const uint16_t constblocksize = ((maxY - minY) * 8 / 4) * SCREENWIDTH_TANDY;
 
-	blocksize = ((maxY-minY)*8) * SCREENWIDTH;
 	switch (dir)
 	{
 	case 0:	// move graphics down (scroll up)
-		outpw(GC_INDEX, GC_MODE + 1 * 256);
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-		minY *= SCREENWIDTH*8;
+		minY *= SCREENWIDTH_TANDY * 8 / 4;
 
-		//src = MY_FP(screenseg, minY + SCREENWIDTH * 8 + __djgpp_conventional_base);
-		//dst = MY_FP(screenseg, minY + __djgpp_conventional_base);
-		while (blocksize--)
+		for (bank = 0; bank < 4; bank++)
 		{
-			volatile unsigned char al = *src++;
-			*dst++ = 0;
+			src = MY_FP(0xb800 + bank * 0x200, minY + SCREENWIDTH_TANDY * 8 / 4 + __djgpp_conventional_base);
+			dst = MY_FP(0xb800 + bank * 0x200, minY + __djgpp_conventional_base);
+			blocksize = constblocksize;
+			while (blocksize--)
+			{
+				*dst++ = *src++;
+			}
 		}
 		break;
 
 	case 1:	// move graphics up (scroll down)
-		outpw(GC_INDEX, GC_MODE + 1 * 256);
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-		maxY *= SCREENWIDTH*8;
-		maxY += SCREENWIDTH*8 - 1;
+		maxY *= SCREENWIDTH_TANDY * 8 / 4;
+		maxY += SCREENWIDTH_TANDY * 8 / 4 - 1;
 
-		//src = MY_FP(screenseg, maxY - SCREENWIDTH * 8 + __djgpp_conventional_base);
-		//dst = MY_FP(screenseg, maxY + __djgpp_conventional_base);
-		while (blocksize--)
+		for (bank = 0; bank < 4; bank++)
 		{
-			volatile unsigned char al = *src--;
-			*dst-- = 0;
+			src = MY_FP(0xb800 + bank * 0x200, maxY - SCREENWIDTH_TANDY * 8 / 4 + __djgpp_conventional_base);
+			dst = MY_FP(0xb800 + bank * 0x200, maxY + __djgpp_conventional_base);
+			blocksize = constblocksize;
+			while (blocksize--)
+			{
+				*dst-- = *src--;
+			}
 		}
 		break;
 	}
