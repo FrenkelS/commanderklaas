@@ -50,7 +50,7 @@ static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
 
-static boolean bufferBlitted;
+static boolean renderDirect;
 
 static uint8_t far *screenptr;
 static unsigned int screenstart;
@@ -163,6 +163,8 @@ static void SetGraphicsMode(void)
 
 	pageA000 = Z_MallocPtr(SCREENWIDTH * 256u);
 	pageA300 = Z_MallocPtr(SCREENWIDTH * 256u);
+
+	renderDirect = true;
 }
 
 
@@ -369,7 +371,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		src += pictabletandy[picnum].width;
 	}
 
-	if (bufferBlitted)
+	if (renderDirect)
 	{
 		I_FinishUpdate();
 	}
@@ -505,7 +507,7 @@ void VidRefresh(int ox, int oy)
 {
 	unsigned int i;
 
-	bufferBlitted = false;
+	renderDirect = false;
 
 	// VidInitDraw
 	screenstart = 2 * (16 / 2);
@@ -570,7 +572,7 @@ void VidRefresh(int ox, int oy)
 //
 	I_FinishUpdate();
 
-	bufferBlitted = true;
+	renderDirect = true;
 }
 
 
@@ -595,7 +597,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 		src += 8 / 2;
 	}
 
-	if (bufferBlitted)
+	if (renderDirect)
 	{
 		I_FinishUpdate();
 	}
@@ -626,7 +628,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 		dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
 	}
 
-	if (bufferBlitted)
+	if (renderDirect)
 	{
 		I_FinishUpdate();
 	}
@@ -664,7 +666,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		}
 	}
 
-	if (bufferBlitted)
+	if (renderDirect)
 	{
 		I_FinishUpdate();
 	}
