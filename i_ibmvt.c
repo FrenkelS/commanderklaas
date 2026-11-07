@@ -25,7 +25,13 @@ typedef struct {
 static pictypetandy pictabletandy[NUMPICS];
 
 
-static int32_t latchsize;
+typedef struct {
+	int width;
+	int height;
+	uint8_t far *shape;
+} spritetypetandy;
+
+static spritetypetandy spritetabletandy[NUMSPRITES];
 
 
 extern uint16_t spritesshown, picsshown, tilesshown;
@@ -167,12 +173,12 @@ static void SetGraphicsMode(void)
 }
 
 
-static void planar2chunky(uint8_t far *dst, uint8_t far *src, size_t n)
+static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize, size_t n)
 {
 	uint8_t far *bptr = src;
-	uint8_t far *gptr = addHugePointer(bptr, latchsize);
-	uint8_t far *rptr = addHugePointer(gptr, latchsize);
-	uint8_t far *iptr = addHugePointer(rptr, latchsize);
+	uint8_t far *gptr = addHugePointer(bptr, planesize);
+	uint8_t far *rptr = addHugePointer(gptr, planesize);
+	uint8_t far *iptr = addHugePointer(rptr, planesize);
 	size_t j;
 	int tb;
 
@@ -226,8 +232,6 @@ void LoadGraphics(void)
 	strcat(filename, _extension);
 
 	grhead = (grheadtype far*)bloadin(filename);
-	latchsize = grhead->latchsize;
-	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
 
 	strcpy(filename, "EGALATCH.");
 	strcat(filename, _extension);
@@ -240,10 +244,10 @@ void LoadGraphics(void)
 		latchbuffer = bloadin(filename);
 
 	chars = Z_MallocPtr(grhead->numTile8s * (8 / 2) * 8);
-	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->numTile8s * (8 / 2) * 8 / 4);
+	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 2) * 8 / 4);
 
 	tiles = Z_MallocPtr(grhead->numTile16s * TILE_SIZE);
-	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->numTile16s * TILE_SIZE / 4);
+	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * TILE_SIZE / 4);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
@@ -252,7 +256,7 @@ void LoadGraphics(void)
 		pictabletandy[i].width  = pictable[i].width * 8 / 2;
 		pictabletandy[i].height = pictable[i].height;
 		pictabletandy[i].shape  = Z_MallocPtr(pictabletandy[i].width * pictabletandy[i].height);
-		planar2chunky(pictabletandy[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + grhead->offPics / 16, pictable[i].shapeoff), pictable[i].width * pictable[i].height);
+		planar2chunky(pictabletandy[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + grhead->offPics / 16, pictable[i].shapeoff), grhead->latchsize, pictable[i].width * pictable[i].height);
 	}
 
 	// latch buffer is no longer needed:
@@ -275,6 +279,16 @@ void LoadGraphics(void)
 	else
 #endif
 		spritebuffer = bloadin(filename);
+
+	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
+
+	for (i = 0; i < grhead->numSprites; i++)
+	{
+		spritetabletandy[i].width  = spritetable[i * 4].width * 8 / 2;
+		spritetabletandy[i].height = spritetable[i * 4].height;
+		spritetabletandy[i].shape  = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
+		planar2chunky(spritetabletandy[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
+	}
 
 	Z_FreePtr(spritebuffer);
 
@@ -595,23 +609,19 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 // TODO DrawSprite
-	int w, h;
+	int h;
+	uint8_t far *src;
 
-	spritenum &= ~3;
+	spritenum >>= 2;
+	src = spritetabletandy[spritenum].shape;
 
 	if (renderDirect)
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
-
-		for (h = 0; h < spritetable[spritenum].height; h++)
+		for (h = 0; h < spritetabletandy[spritenum].height; h++)
 		{
 			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
-
-			for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
-			{
-				*dst++ = 0xdd;
-			}
-
+			_fmemcpy(dst, src, spritetabletandy[spritenum].width);
+			src += spritetabletandy[spritenum].width;
 			ycoord++;
 		}
 	}
@@ -619,13 +629,11 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	{
 		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
 
-		for (h = 0; h < spritetable[spritenum].height; h++)
+		for (h = 0; h < spritetabletandy[spritenum].height; h++)
 		{
-			for (w = 0; w < spritetable[spritenum].width * 8 / 2; w++)
-			{
-				*dst++ = 0xdd;
-			}
-			dst += SCREENWIDTH - (spritetable[spritenum].width * 8 / 2);
+			_fmemcpy(dst, src, spritetabletandy[spritenum].width);
+			dst += SCREENWIDTH;
+			src += spritetabletandy[spritenum].width;
 		}
 	}
 }
