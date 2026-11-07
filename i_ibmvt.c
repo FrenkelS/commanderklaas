@@ -465,12 +465,8 @@ void VidRefresh(int ox, int oy)
 	renderDirect = false;
 
 	// VidInitDraw
-	screenstart = 2 * (16 / 2);
-	if (ox & 8) // scrolled more than 8 pixels to the right?
-		screenstart += (16 / 2) / 2;
-
-	screenstart += (ox & 7) / 2;
-
+	screenstart  = 2 * (16 / 2);
+	screenstart += (ox & 15) / 2;
 	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 	EGApage ^= 1;
