@@ -608,32 +608,31 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
-// TODO DrawSprite
+// TODO DrawSprite masking
 	int h;
-	uint8_t far *src;
-
-	spritenum >>= 2;
-	src = spritetabletandy[spritenum].shape;
+	int spritenumbase  = spritenum >> 2;
+	int spritenumshift = spritenum & 3; 
+	uint8_t far *src = spritetabletandy[spritenumbase].shape;
 
 	if (renderDirect)
 	{
-		for (h = 0; h < spritetabletandy[spritenum].height; h++)
+		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, spritetabletandy[spritenum].width);
-			src += spritetabletandy[spritenum].width;
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 + spritenumshift - (2 * 16 / 2) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, spritetabletandy[spritenumbase].width);
+			src += spritetabletandy[spritenumbase].width;
 			ycoord++;
 		}
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2 + spritenumshift];
 
-		for (h = 0; h < spritetabletandy[spritenum].height; h++)
+		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
-			_fmemcpy(dst, src, spritetabletandy[spritenum].width);
+			_fmemcpy(dst, src, spritetabletandy[spritenumbase].width);
 			dst += SCREENWIDTH;
-			src += spritetabletandy[spritenum].width;
+			src += spritetabletandy[spritenumbase].width;
 		}
 	}
 }
