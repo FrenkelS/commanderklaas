@@ -646,7 +646,7 @@ exittype LevelLoop(int16_t currentlevel);
 /*
 =============================================================================
 
-			   KEENMENU.C
+			   KEENDEMO.C
 
 =============================================================================
 */
@@ -701,26 +701,10 @@ void DrawOrderingInfo(void);
 void DrawOrderingScreen(void);
 void PrintGrey(char *text);
 
-/*
-=============================================================================
-
-			   WRLDKEEN.C
-
-=============================================================================
-*/
-
 boolean ClipMapKeen(objtype *ob);
 void ControlMapKeen(ControlStruct ctrl, objtype *ob);
 boolean CheckMapKeenTiles(int16_t num, objtype *ob, int16_t spotX, int16_t spotY);
 void Ack(void);
-
-/*
-=============================================================================
-
-			   TEXTVIEW.C
-
-=============================================================================
-*/
 
 void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, uint16_t numlines);
 void PrepareText(char huge *textPtr);

@@ -31,7 +31,7 @@ static spritetypetandy spritetabletandy[NUMSPRITES];
 extern uint16_t spritesshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
-extern int16_t oldtiles[BIGPORTSIZE];
+static int16_t oldtiles[BIGPORTSIZE];
 
 extern int16_t coverlist[600];
 extern int16_t *coverlistptr;
@@ -594,6 +594,19 @@ void RF_Refresh(void)
 		oldtiles[*ptr] = -1;
 		ptr++;
 	}
+}
+
+
+//====================
+//
+// RF_ForceRefresh
+// Forces refresh to redraw all tiles
+//
+//====================
+
+void RF_ForceRefresh(void)
+{
+	memset(oldtiles, 0xff, sizeof(oldtiles));
 }
 
 

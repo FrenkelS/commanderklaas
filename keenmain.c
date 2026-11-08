@@ -27,7 +27,6 @@
 */
 
 int16_t coverlist[600], *coverlistptr;
-int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 uint16_t far *mapplane[4];		// points into map
 int16_t mapwwide,mapheight;
@@ -109,20 +108,6 @@ void RF_Clear(void)
 	}
 
 	lasttimecount = getTimecount();
-}
-
-
-//====================
-//
-// RF_ForceRefresh
-// Forces refresh to redraw all tiles (both pages)
-//
-//====================
-
-void RF_ForceRefresh(void)
-{
-	memset(oldtiles,  0xff, sizeof(oldtiles));
-	memset(oldtiles2, 0xff, sizeof(oldtiles2));
 }
 
 

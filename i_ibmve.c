@@ -26,7 +26,7 @@
 extern uint16_t spritesshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
-extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+static int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 extern int16_t coverlist[600];
 extern int16_t *coverlistptr;
@@ -967,6 +967,20 @@ void RF_Refresh(void)
 			ptr++;
 		}
 	}
+}
+
+
+//====================
+//
+// RF_ForceRefresh
+// Forces refresh to redraw all tiles (both pages)
+//
+//====================
+
+void RF_ForceRefresh(void)
+{
+	memset(oldtiles,  0xff, sizeof(oldtiles));
+	memset(oldtiles2, 0xff, sizeof(oldtiles2));
 }
 
 
