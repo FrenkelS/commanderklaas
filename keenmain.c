@@ -33,8 +33,6 @@ int16_t mapwwide,mapheight;
 
 drawtype spritelist[500];
 static drawtype *spritelistptr;
-drawtype piclist[10];
-static drawtype *piclistptr;
 drawtype tilelist[100];
 static drawtype *tilelistptr;
 uint16_t spritesshown, tilesshown;
@@ -93,7 +91,6 @@ void RF_Clear(void)
 {
 	spritesshown = tilesshown = 0;
 	spritelistptr = spritelist;
-	piclistptr = piclist;
 	tilelistptr = tilelist;
 	coverlistptr = coverlist;
 

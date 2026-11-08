@@ -24,7 +24,7 @@
 
 
 extern uint16_t spritesshown, tilesshown;
-extern drawtype spritelist[500], tilelist[100], piclist[10];
+extern drawtype spritelist[500], tilelist[100];
 
 static int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
