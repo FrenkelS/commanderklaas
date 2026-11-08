@@ -29,6 +29,7 @@ typedef struct {
 	int width;
 	int height;
 	uint8_t far *shape;
+	uint8_t far *mask;
 } spritetypetandy;
 
 static spritetypetandy spritetabletandy[NUMSPRITES];
@@ -212,6 +213,28 @@ static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize,
 }
 
 
+static void planar2chunkymasked(uint8_t far *dst, uint8_t far *src, size_t n)
+{
+	size_t j;
+	int tb;
+
+	for (j = 0; j < n; j++)
+	{
+		uint8_t m = *src++;
+
+		for (tb = 0; tb < 4; tb++)
+		{
+			uint8_t ch = ((m & 0x80) >> 3) ? 0xf0 : 0;
+			uint8_t cl = ((m & 0x40) >> 6) ? 0x0f : 0;
+
+			*dst++ = ch | cl;
+
+			m <<= 2;
+		}
+	}
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -287,7 +310,9 @@ void LoadGraphics(void)
 		spritetabletandy[i].width  = spritetable[i * 4].width * 8 / 2;
 		spritetabletandy[i].height = spritetable[i * 4].height;
 		spritetabletandy[i].shape  = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
+		spritetabletandy[i].mask   = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
 		planar2chunky(spritetabletandy[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
+		planar2chunkymasked(spritetabletandy[i].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
 	}
 
 	Z_FreePtr(spritebuffer);
@@ -608,19 +633,25 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
-// TODO DrawSprite masking
-	int h;
+	int w, h;
 	int spritenumbase  = spritenum >> 2;
 	int spritenumshift = spritenum & 3; 
 	uint8_t far *src = spritetabletandy[spritenumbase].shape;
+	uint8_t far *msk = spritetabletandy[spritenumbase].mask;
 
 	if (renderDirect)
 	{
 		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
 			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 + spritenumshift - (2 * 16 / 2) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, spritetabletandy[spritenumbase].width);
-			src += spritetabletandy[spritenumbase].width;
+
+			for (w = 0; w < spritetabletandy[spritenumbase].width; w++)
+			{
+				*dst = (*dst & *msk) | *src;
+				src++;
+				msk++;
+				dst++;
+			}
 			ycoord++;
 		}
 	}
@@ -630,9 +661,14 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
-			_fmemcpy(dst, src, spritetabletandy[spritenumbase].width);
-			dst += SCREENWIDTH;
-			src += spritetabletandy[spritenumbase].width;
+			for (w = 0; w < spritetabletandy[spritenumbase].width; w++)
+			{
+				*dst = (*dst & *msk) | *src;
+				src++;
+				msk++;
+				dst++;
+			}
+			dst += SCREENWIDTH - spritetabletandy[spritenumbase].width;
 		}
 	}
 }
