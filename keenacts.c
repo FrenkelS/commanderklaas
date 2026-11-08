@@ -2702,6 +2702,42 @@ void EnemyShotContact(objtype *ob, objtype *hit)
 /*
 =====================
 =
+= BorderFlash
+=
+=====================
+*/
+
+void BorderFlash(pobjtype *pob)
+{
+	pob->temp1 = pob->temp1 + tics;
+	if (pob->temp1 > 300)
+	{
+		// set border color to cyan:
+		SetBorderColor(3);
+
+		// remove flasher object:
+		pob->type = POBJ_NOTHING;
+	}
+	else
+	{
+		// flip border color (brown and cyan):
+		if ((getTimecountAsUint16_t() >> 6) & 1)
+		{
+			// set border color to brown:
+			SetBorderColor(14);
+		}
+		else
+		{
+			// set border color to cyan:
+			SetBorderColor(3);
+		}
+	}
+}
+
+
+/*
+=====================
+=
 = BridgeCreate
 =
 =====================
