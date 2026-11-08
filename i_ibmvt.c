@@ -50,7 +50,6 @@ static const uint8_t colors[4][17]=
 
 spritetype image;
 spritetype huge *spritetable;
-static uint8_t far *drawptr;
 static uint8_t far *chars;		// 8*8 tileset
 static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
@@ -60,7 +59,7 @@ static segment_t egasprites[5];	// spriteptr for each plane
 static boolean renderDirect;
 
 static uint8_t far *screenptr;
-static uint8_t far *pageA000;
+static uint8_t far *drawptr;	// back buffer
 
 static uint16_t far *viewporttoplefttile;
 
@@ -166,7 +165,7 @@ static void SetGraphicsMode(void)
 	regs.h.al = 9;
 	int86(0x10, &regs, &regs);
 
-	pageA000 = Z_MallocPtr(SCREENWIDTH * 256u);
+	drawptr = Z_MallocPtr(SCREENWIDTH * 256u);
 
 	renderDirect = true;
 }
@@ -512,8 +511,6 @@ static void VidRefresh(int ox, int oy)
 	screenstart += (ox & 15) / 2;
 	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
-	drawptr = pageA000;
-
 
 	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
 
@@ -524,7 +521,7 @@ static void VidRefresh(int ox, int oy)
 //
 	DrawPage();
 
-	screenptr = drawptr;
+	screenptr = &drawptr[0];
 
 //
 // draw sprites (if any)
