@@ -1,9 +1,9 @@
 cd rck1
-del rck1w.exe
-del rck1w.map
+del rck1w16t.exe
+del rck1w16t.map
 cd ..
 
-set CFLAGS=-3r -os -bcl=dos4g -mf -q -wx
+set CFLAGS=-0 -os -bcl=dos -ms -q -wx
 
 @set GLOBOBJS=
 @set GLOBOBJS=%GLOBOBJS% tinfck1.c
@@ -13,11 +13,11 @@ set CFLAGS=-3r -os -bcl=dos4g -mf -q -wx
 @set GLOBOBJS=%GLOBOBJS% keendemo.c
 @set GLOBOBJS=%GLOBOBJS% keenscrn.c
 @set GLOBOBJS=%GLOBOBJS% i_ibm.c
-@set GLOBOBJS=%GLOBOBJS% i_ibmve.c
+@set GLOBOBJS=%GLOBOBJS% i_ibmvt.c
 @set GLOBOBJS=%GLOBOBJS% endscrn.c
 @set GLOBOBJS=%GLOBOBJS% cwatcomc.c
 
-wcl386 %GLOBOBJS% %CFLAGS% -fe=rck1/rck1w32.exe -fm=rck1/rck1w32.map
+wcl %GLOBOBJS% %CFLAGS% -fe=rck1/rck1w16t.exe -fm=rck1/rck1w16t.map
 
 del *.err
 del *.obj

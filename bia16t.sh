@@ -1,5 +1,5 @@
 cd rck1
-rm rck1ia.exe
+rm rck1iat.exe
 cd ..
 
 #CFLAGS="-march=i8088 -mcmodel=small -li86 -mnewlib-nano-stdio -Os -fomit-frame-pointer -mregparmcall -flto -fwhole-program -Wall -Wextra"
@@ -13,8 +13,8 @@ GLOBOBJS+=" idlib.c"
 GLOBOBJS+=" keendemo.c"
 GLOBOBJS+=" keenscrn.c"
 GLOBOBJS+=" i_ibm.c"
-GLOBOBJS+=" i_ibmve.c"
+GLOBOBJS+=" i_ibmvt.c"
 GLOBOBJS+=" endscrn.c"
 GLOBOBJS+=" cgcc.c"
 
-ia16-elf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1ia.exe
+ia16-elf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1iat.exe

@@ -23,7 +23,7 @@
 #define ATR_PELPAN	19
 
 
-static int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+static uint16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 
 static const uint8_t colors[4][17]=
@@ -274,7 +274,8 @@ static void SetGraphicsMode(void)
 void LoadGraphics(void)
 {
 	long spriteplanesize;
-	int i, plane, p;
+	unsigned int i;
+	int plane, p;
 	boolean compression;
 	unsigned int size, width, height;
 	unsigned char extrabits;
@@ -793,8 +794,8 @@ static void DrawPage(void)
 	int h;
 	int w;
 	int _tileoff = 0;
-	int _drawoff = 0;
-	int16_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
+	unsigned int _drawoff = 0;
+	uint16_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -949,7 +950,7 @@ void RF_Refresh(void)
 	{
 		while (ptr < coverlistptr)
 		{
-			oldtiles[*ptr] = -1;
+			oldtiles[*ptr] = 0xff;
 			ptr++;
 		}
 	}
@@ -957,7 +958,7 @@ void RF_Refresh(void)
 	{
 		while (ptr < coverlistptr)
 		{
-			oldtiles2[*ptr] = -1;
+			oldtiles2[*ptr] = 0xff;
 			ptr++;
 		}
 	}

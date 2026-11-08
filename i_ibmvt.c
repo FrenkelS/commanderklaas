@@ -28,7 +28,7 @@ typedef struct {
 static spritetypetandy spritetabletandy[NUMSPRITES];
 
 
-static int16_t oldtiles[BIGPORTSIZE];
+static uint16_t oldtiles[BIGPORTSIZE];
 
 
 static const uint8_t colors[4][17]=
@@ -41,10 +41,8 @@ static const uint8_t colors[4][17]=
 spritetype image;
 spritetype huge *spritetable;
 static uint8_t far *chars;		// 8*8 tileset
-static uint8_t far *tiles;		// 16*16 tileset
+static uint8_t huge *tiles;		// 16*16 tileset
 static pictype huge *pictable;
-static segment_t picseg;		// any size picture set
-static segment_t egasprites[5];	// spriteptr for each plane
 
 static boolean renderDirect;
 
@@ -234,7 +232,7 @@ void LoadGraphics(void)
 {
 	char filename[13];
 	grheadtype far *grhead;
-	int i;
+	unsigned int i;
 	void huge *latchbuffer;
 	void huge *spritebuffer;
 
@@ -256,7 +254,7 @@ void LoadGraphics(void)
 	chars = Z_MallocPtr(grhead->numTile8s * (8 / 2) * 8);
 	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 2) * 8 / 4);
 
-	tiles = Z_MallocPtr(grhead->numTile16s * TILE_SIZE);
+	tiles = Z_MallocPtr((uint32_t)grhead->numTile16s * TILE_SIZE);
 	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * TILE_SIZE / 4);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
@@ -451,8 +449,7 @@ static void DrawPage(void)
 	int h;
 	int w;
 	int _tileoff = 0;
-	int _drawoff = 0;
-	int16_t *oldtilesptr = &oldtiles[0];
+	unsigned int _drawoff = 0;
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -461,9 +458,9 @@ static void DrawPage(void)
 			unsigned int si;
 			si = viewporttoplefttile[_tileoff];
 			si = animtable[si];
-			if (si != oldtilesptr[_tileoff])
+			if (si != oldtiles[_tileoff])
 			{
-				oldtilesptr[_tileoff] = si;
+				oldtiles[_tileoff] = si;
 				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 2) + _drawoff);
 			}
 			_tileoff++;
@@ -585,7 +582,7 @@ void RF_Refresh(void)
 
 	while (ptr < coverlistptr)
 	{
-		oldtiles[*ptr] = -1;
+		oldtiles[*ptr] = 0xff;
 		ptr++;
 	}
 }

@@ -18,9 +18,9 @@ set CFLAGS=%CFLAGS% -O0 -flto -fwhole-program -fomit-frame-pointer -funroll-loop
 @set GLOBOBJS=%GLOBOBJS% endscrn.c
 @set GLOBOBJS=%GLOBOBJS% cgcc.c
 
-gcc %GLOBOBJS% %CFLAGS% -o rck1/RCK1DJ.EXE
-strip -s rck1/RCK1DJ.EXE
-stubedit rck1/RCK1DJ.EXE dpmi=CWSDPR0.EXE
+gcc %GLOBOBJS% %CFLAGS% -o rck1/RCK1DJE.EXE
+strip -s rck1/RCK1DJE.EXE
+stubedit rck1/RCK1DJE.EXE dpmi=CWSDPR0.EXE
 
 goto end
 

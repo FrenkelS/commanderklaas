@@ -191,7 +191,7 @@ typedef PACKEDATTR_PRE struct
 	int32_t offTile16s;
 	uint16_t numPics;
 	int32_t offPics;
-	int16_t numSprites;
+	uint16_t numSprites;
 	int32_t offSprites;	// never used
 	int16_t compression;
 } PACKEDATTR_POST grheadtype;

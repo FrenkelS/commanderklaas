@@ -89,6 +89,8 @@ void hardresume(int __axret);
 =====================
 */
 #if defined __IA16_SYS_MSDOS
+#define bioskey _bios_keybrd
+
 #define _chain_intr(func) func()
 
 #define far  __far
