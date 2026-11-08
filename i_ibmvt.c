@@ -38,7 +38,7 @@ static spritetypetandy spritetabletandy[NUMSPRITES];
 extern uint16_t spritesshown, picsshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
-extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+extern int16_t oldtiles[BIGPORTSIZE];
 
 
 static const uint8_t colors[4][17]=
@@ -61,7 +61,6 @@ static boolean renderDirect;
 
 static uint8_t far *screenptr;
 static uint8_t far *pageA000;
-static uint8_t far *pageA300;
 
 static uint16_t far *viewporttoplefttile;
 
@@ -168,7 +167,6 @@ static void SetGraphicsMode(void)
 	int86(0x10, &regs, &regs);
 
 	pageA000 = Z_MallocPtr(SCREENWIDTH * 256u);
-	pageA300 = Z_MallocPtr(SCREENWIDTH * 256u);
 
 	renderDirect = true;
 }
@@ -459,16 +457,13 @@ static void DrawTile16(unsigned int si, unsigned int di)
 }
 
 
-static uint16_t EGApage;
-
-
 static void DrawPage(void)
 {
 	int h;
 	int w;
 	int _tileoff = 0;
 	int _drawoff = 0;
-	int16_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
+	int16_t *oldtilesptr = &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -493,7 +488,7 @@ static void DrawPage(void)
 
 void clearPageCounter(void)
 {
-	EGApage = 0;
+	// Do nothing
 }
 
 
@@ -517,8 +512,7 @@ static void VidRefresh(int ox, int oy)
 	screenstart += (ox & 15) / 2;
 	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
-	EGApage ^= 1;
-	drawptr = EGApage == 0 ? pageA000 : pageA300;
+	drawptr = pageA000;
 
 
 	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
@@ -612,21 +606,11 @@ void RF_Refresh(void)
 
 	VidRefresh(originx >> 8, originy >> 8);
 	ptr = coverlist;
-	if (EGApage)
+
+	while (ptr < coverlistptr)
 	{
-		while (ptr < coverlistptr)
-		{
-			oldtiles[*ptr] = -1;
-			ptr++;
-		}
-	}
-	else
-	{
-		while (ptr < coverlistptr)
-		{
-			oldtiles2[*ptr] = -1;
-			ptr++;
-		}
+		oldtiles[*ptr] = -1;
+		ptr++;
 	}
 }
 
