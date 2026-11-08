@@ -835,7 +835,7 @@ void clearPageCounter(void)
 //
 //====================
 
-static void VidRefresh(int ox, int oy)
+static void VidRefresh(int pox, int poy)
 {
 	unsigned int screenstart;
 	int screenpan;
@@ -843,10 +843,10 @@ static void VidRefresh(int ox, int oy)
 
 	// VidInitDraw
 	screenstart = 2 * (16 / 8);
-	if (ox & 8) // scrolled more than 8 pixels to the right?
+	if (pox & 8) // scrolled more than 8 pixels to the right?
 		screenstart++;
 
-	screenpan = ox & 7;
+	screenpan = pox & 7;
 
 	EGApage ^= 1;
 	if (EGApage == 0)
@@ -857,7 +857,7 @@ static void VidRefresh(int ox, int oy)
 		screenstart += 0x3000;
 	}
 
-	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
@@ -866,7 +866,7 @@ static void VidRefresh(int ox, int oy)
 // The code assumes that SC_MAPMASK is set to 15 (all planes).
 // Might be better to set that here, too, just to be safe.
 
-	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
+	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
 		
 	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 

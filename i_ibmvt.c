@@ -493,7 +493,7 @@ void clearPageCounter(void)
 //
 //====================
 
-static void VidRefresh(int ox, int oy)
+static void VidRefresh(int pox, int poy)
 {
 	unsigned int i;
 	unsigned int screenstart;
@@ -504,11 +504,11 @@ static void VidRefresh(int ox, int oy)
 
 	// VidInitDraw
 	screenstart  = 2 * (16 / 2);
-	screenstart += (ox & 15) / 2;
-	screenstart += (oy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart += (pox & 15) / 2;
+	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
-	viewporttoplefttile = &mapplane[0][(oy >> 4) * mapwwide + (ox >> 4)];
+	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
 
 	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 
