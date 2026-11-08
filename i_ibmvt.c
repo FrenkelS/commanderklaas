@@ -8,13 +8,6 @@
 #define SCREENWIDTH			192
 #define SCREENWIDTH_TANDY	160
 
-#define SC_INDEX	0x3C4
-#define SC_MAPMASK	2
-
-#define GC_INDEX	0x3CE
-#define GC_READMAP	4
-#define GC_MODE		5
-
 
 typedef struct {
 	int width;
