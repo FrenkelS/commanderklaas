@@ -38,6 +38,7 @@ typedef unsigned int segment_t;
 #include "compiler.h"
 
 #include "i_system.h"
+#include "i_video.h"
 
 
 extern char ch,str[80];		// scratch variables
@@ -164,21 +165,6 @@ int RndT (void);
 void ClearKeys (void);
 
 
-/*
-============================================================================
-
-** Graphic routines
-** Edge graphic file not needed
-**
-
-============================================================================
-*/
-
-void CheckGraphicsCard(void);
-
-void FadeOut (void);			// EGA 16 color palette fade
-void FadeIn (void);
-
 /*=========================================================================*/
 
 /*
@@ -234,19 +220,7 @@ typedef struct
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
 
-
-//
-// base drawing routines, x in bytes, y in lines
-//
-
-void DrawChar (int x, int y, int charnum);
-void DrawTile (int x, int y, int tilenum);
-void DrawPic (int x, int y, int picnum);
-void DrawSprite (int xcoord, int ycoord, int spritenum);
-
 extern void (*uservect)(void);
-
-void RF_ForceRefresh(void);
 
 extern int16_t			MouseSensitivity;
 
@@ -309,6 +283,3 @@ extern int16_t mapwwide,mapheight;
 
 void LoadCtrls (void);
 void SaveCtrls (void);
-
-void SetPalette(const uint8_t far *pal);
-void LoadGraphics (void);

@@ -464,14 +464,11 @@ extern highscoretype highscores;
 */
 
 void RF_Clear(void);
-void RF_Refresh(void);
 boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum);
 boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum);
-void clearPageCounter(void);
 
 void ReadLevel(int16_t number);
 void DrawPicFile(char *filename);
-void DoDrawPicFile(void far *buffer);
 void SaveScreenshot(void);
 boolean DoFkeys(void);
 void GivePoints(int16_t toadd);
@@ -618,8 +615,6 @@ boolean RemoveInactive(void);
 void NullThink(void);
 void PlayerCheckMapBorders(void);
 void ScrollScreen(void);
-void TurnLightsOn(void);
-void TurnLightsOff(void);
 void ToggleSwitch(void);
 void KeenWalk(void);
 void KeenStartJump(void);
@@ -714,7 +709,6 @@ void Ack(void);
 void DrawTextLines(int16_t x, int16_t y, char huge *textPtr, linetype *lineoffs, uint16_t numlines);
 void PrepareText(char huge *textPtr);
 uint16_t GetLineOffsets(char huge *textPtr, linetype *lineoffs, uint16_t width, uint16_t maxlines);
-void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir);
 
 void PlayAnimation(int16_t *data);
 
