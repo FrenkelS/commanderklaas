@@ -38,7 +38,7 @@ drawtype piclist[10];
 static drawtype *piclistptr;
 drawtype tilelist[100];
 static drawtype *tilelistptr;
-uint16_t spritesshown, picsshown, tilesshown;
+uint16_t spritesshown, tilesshown;
 
 uint16_t tics;
 uint32_t lasttimecount;
@@ -92,7 +92,7 @@ objtype objlist[MAXOBJECTS];
 
 void RF_Clear(void)
 {
-	spritesshown = picsshown = tilesshown = 0;
+	spritesshown = tilesshown = 0;
 	spritelistptr = spritelist;
 	piclistptr = piclist;
 	tilelistptr = tilelist;

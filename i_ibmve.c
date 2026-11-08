@@ -23,10 +23,13 @@
 #define ATR_PELPAN	19
 
 
-extern uint16_t spritesshown, picsshown, tilesshown;
+extern uint16_t spritesshown, tilesshown;
 extern drawtype spritelist[500], tilelist[100], piclist[10];
 
 extern int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+
+extern int16_t coverlist[600];
+extern int16_t *coverlistptr;
 
 
 static const uint8_t colors[4][17]=
@@ -891,14 +894,6 @@ static void VidRefresh(int ox, int oy)
 	}
 
 //
-// draw pics (if any)
-//
-	for (i = 0; i < picsshown; i++)
-	{
-		DrawPic(piclist[i].x, piclist[i].y, piclist[i].num);
-	}
-
-//
 // run user refresh vector (if not NULL)
 //
 	screenseg = 0xA000 + (screenstart >> 4);
@@ -949,9 +944,6 @@ static void VidRefresh(int ox, int oy)
 =
 =====================
 */
-
-extern int16_t coverlist[600];
-extern int16_t *coverlistptr;
 
 void RF_Refresh(void)
 {
