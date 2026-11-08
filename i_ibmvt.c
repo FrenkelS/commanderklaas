@@ -5,8 +5,12 @@
 #include "keendef.h"
 
 
-#define SCREENWIDTH			192
 #define SCREENWIDTH_TANDY	160
+#define SCREENWIDTH			(SCREENWIDTH_TANDY / 20 * 24)
+
+#define PIXELS_PER_BYTE 2
+#define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
+#define TILE_SIZE ((16 / PIXELS_PER_BYTE) * 16)
 
 
 typedef struct {
@@ -209,8 +213,8 @@ static void planar2chunkymasked(uint8_t far *dst, uint8_t far *src, size_t n)
 
 		for (tb = 0; tb < 4; tb++)
 		{
-			uint8_t ch = ((m & 0x80) >> 3) ? 0xf0 : 0;
-			uint8_t cl = ((m & 0x40) >> 6) ? 0x0f : 0;
+			uint8_t ch = m & 0x80 ? 0xf0 : 0;
+			uint8_t cl = m & 0x40 ? 0x0f : 0;
 
 			*dst++ = ch | cl;
 
@@ -225,8 +229,6 @@ static void planar2chunkymasked(uint8_t far *dst, uint8_t far *src, size_t n)
 // LoadGraphics
 //
 ////////////////////////////////////////////////////////////////////
-
-#define TILE_SIZE ((16 / 2) * 16)
 
 void LoadGraphics(void)
 {
@@ -251,17 +253,17 @@ void LoadGraphics(void)
 #endif
 		latchbuffer = bloadin(filename);
 
-	chars = Z_MallocPtr(grhead->numTile8s * (8 / 2) * 8);
-	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 2) * 8 / 4);
+	chars = Z_MallocPtr(grhead->numTile8s * CHAR_SIZE);
+	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 8) * 8);
 
 	tiles = Z_MallocPtr((uint32_t)grhead->numTile16s * TILE_SIZE);
-	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * TILE_SIZE / 4);
+	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
 	for (i = 0; i < grhead->numPics; i++)
 	{
-		pictabletandy[i].width  = pictable[i].width * 8 / 2;
+		pictabletandy[i].width  = pictable[i].width * 8 / PIXELS_PER_BYTE;
 		pictabletandy[i].height = pictable[i].height;
 		pictabletandy[i].shape  = Z_MallocPtr(pictabletandy[i].width * pictabletandy[i].height);
 		planar2chunky(pictabletandy[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + grhead->offPics / 16, pictable[i].shapeoff), grhead->latchsize, pictable[i].width * pictable[i].height);
@@ -292,7 +294,7 @@ void LoadGraphics(void)
 
 	for (i = 0; i < grhead->numSprites; i++)
 	{
-		spritetabletandy[i].width  = spritetable[i * 4].width * 8 / 2;
+		spritetabletandy[i].width  = spritetable[i * 4].width * 8 / PIXELS_PER_BYTE;
 		spritetabletandy[i].height = spritetable[i * 4].height;
 		spritetabletandy[i].shape  = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
 		spritetabletandy[i].mask   = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
@@ -361,7 +363,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	{
 		for (h = 0; h < pictabletandy[picnum].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 			_fmemcpy(dst, src, pictabletandy[picnum].width);
 			src += pictabletandy[picnum].width;
 			ycoord++;
@@ -369,7 +371,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
 		
 		for (h = 0; h < pictabletandy[picnum].height; h++)
 		{
@@ -383,7 +385,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 ////////////////////////////////////////////////////////////////////
 //
-// Fade EGA screen out
+// Fade screen out
 //
 ////////////////////////////////////////////////////////////////////
 
@@ -409,7 +411,7 @@ void FadeOut(void)
 
 ////////////////////////////////////////////////////////////////////
 //
-// Fade EGA screen in
+// Fade screen in
 //
 ////////////////////////////////////////////////////////////////////
 
@@ -437,9 +439,9 @@ static void DrawTile16(unsigned int si, unsigned int di)
 
 	for (h = 0; h < 16; h++)
 	{
-		_fmemcpy(dst, src, 16 / 2);
+		_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
 		dst += SCREENWIDTH;
-		src += 16 / 2;
+		src += 16 / PIXELS_PER_BYTE;
 	}
 }
 
@@ -461,13 +463,13 @@ static void DrawPage(void)
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
-				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 2) + _drawoff);
+				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / PIXELS_PER_BYTE) + _drawoff);
 			}
 			_tileoff++;
-			_drawoff += (16 / 2);
+			_drawoff += (16 / PIXELS_PER_BYTE);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 2) * PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH - (16 / PIXELS_PER_BYTE) * PORTTILESWIDE;
 	}
 }
 
@@ -494,8 +496,8 @@ static void VidRefresh(int pox, int poy)
 	renderDirect = false;
 
 	// VidInitDraw
-	screenstart  = 2 * (16 / 2);
-	screenstart += (pox & 15) / 2;
+	screenstart  = 2 * (16 / PIXELS_PER_BYTE);
+	screenstart += (pox & 15) / PIXELS_PER_BYTE;
 	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
@@ -612,27 +614,27 @@ void RF_ForceRefresh(void)
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	int h;
-	uint8_t far *src = &chars[charnum * (8 / 2) * 8];
+	uint8_t far *src = &chars[charnum * CHAR_SIZE];
 
 	if (renderDirect)
 	{
 		for (h = 0; h < 8; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, 8 / 2);
-			src += 8 / 2;
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
+			src += 8 / PIXELS_PER_BYTE;
 			ycoord++;
 		}
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
 
 		for (h = 0; h < 8; h++)
 		{
-			_fmemcpy(dst, src, 8 / 2);
+			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
 			dst += SCREENWIDTH;
-			src += 8 / 2;
+			src += 8 / PIXELS_PER_BYTE;
 		}
 	}
 }
@@ -658,7 +660,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	{
 		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 + spritenumshift - (2 * 16 / 2) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 
 			for (w = 0; w < spritetabletandy[spritenumbase].width; w++)
 			{
@@ -672,7 +674,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2 + spritenumshift];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift];
 
 		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
 		{
@@ -714,22 +716,22 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 			// start drawing
 			for (h = 0; h < 16; h++)
 			{
-				uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / 2 - (2 * 16 / 2) + __djgpp_conventional_base);
-				_fmemcpy(dst, src, 16 / 2);
-				src += 16 / 2;
+				uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+				_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+				src += 16 / PIXELS_PER_BYTE;
 				ycoord++;
 			}
 		}
 		else
 		{
-			unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / 2]; // screen destination
+			unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
 
 			// start drawing
 			for (h = 0; h < 16; h++)
 			{
-				_fmemcpy(dst, src, 16 / 2);
+				_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
 				dst += SCREENWIDTH;
-				src += 16 / 2;
+				src += 16 / PIXELS_PER_BYTE;
 			}
 		}
 	}
