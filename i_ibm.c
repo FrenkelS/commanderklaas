@@ -65,6 +65,11 @@ static void interrupt far Int9Isr(void)
 	}
 	else
 	{
+		// Tell the XT keyboard controller to clear the key
+		uint8_t temp;
+		outp(0x61, (temp = inp(0x61)) | 0x80);
+		outp(0x61, temp);
+
 		outp(0x20, 0x20); // we got the interrupt here
 	}
 }
