@@ -348,7 +348,7 @@ void WorldMap(void)
 	lastextra = (gamestate.score / EXTRASCORE) * EXTRASCORE;
 #endif
 	resetgame = false;
-	EGApage = 0;
+	clearPageCounter();
 	cyclespeed = 3;
 
 	do
@@ -1776,7 +1776,7 @@ void MenuLoop(void)
 
 	do
 	{
-		EGApage = 0;
+		clearPageCounter();
 		cyclespeed = 3;
 		RF_ForceRefresh();
 		ReadLevel(TITLEMAP);	// menu backgrounds

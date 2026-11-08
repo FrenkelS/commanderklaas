@@ -279,7 +279,6 @@ typedef struct
 extern spritetype image;
 extern spritetype huge *spritetable;	// grfile headers
 
-extern uint16_t EGApage;
 
 //
 // base drawing routines, x in bytes, y in lines
@@ -293,7 +292,6 @@ void DrawSprite (int xcoord, int ycoord, int spritenum);
 extern void (*uservect)(void);
 
 void RF_ForceRefresh(void);
-void VidRefresh(int ox, int oy);
 
 extern int16_t			MouseSensitivity;
 

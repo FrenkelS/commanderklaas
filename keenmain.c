@@ -26,7 +26,7 @@
 =============================================================================
 */
 
-static int16_t coverlist[600], *coverlistptr;
+int16_t coverlist[600], *coverlistptr;
 int16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 uint16_t far *mapplane[4];		// points into map
@@ -49,7 +49,6 @@ int16_t ox, oy;	// tile origin
 int32_t originx, originy;	// origin in global units
 int32_t monxmax, monymax, originxmin, originymin;
 int32_t playerxmax, playerymax, originxmax, originymax;
-uint16_t EGApage;
 int16_t cyclespeed;
 
 boolean SNDstarted,KBDstarted;	// whether int handlers were started
@@ -124,39 +123,6 @@ void RF_ForceRefresh(void)
 {
 	memset(oldtiles,  0xff, sizeof(oldtiles));
 	memset(oldtiles2, 0xff, sizeof(oldtiles2));
-}
-
-
-/*
-=====================
-=
-= RF_Refresh
-=
-=====================
-*/
-
-void RF_Refresh(void)
-{
-	register int16_t *ptr;
-
-	VidRefresh(originx >> 8, originy >> 8);
-	ptr = coverlist;
-	if (EGApage)
-	{
-		while (ptr < coverlistptr)
-		{
-			oldtiles[*ptr] = -1;
-			ptr++;
-		}
-	}
-	else
-	{
-		while (ptr < coverlistptr)
-		{
-			oldtiles2[*ptr] = -1;
-			ptr++;
-		}
-	}
 }
 
 

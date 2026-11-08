@@ -461,6 +461,7 @@ void RF_Clear(void);
 void RF_Refresh(void);
 boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum);
 boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum);
+void clearPageCounter(void);
 
 void ReadLevel(int16_t number);
 void DrawPicFile(char *filename);

@@ -459,6 +459,9 @@ static void DrawTile16(unsigned int si, unsigned int di)
 }
 
 
+static uint16_t EGApage;
+
+
 static void DrawPage(void)
 {
 	int h;
@@ -488,13 +491,19 @@ static void DrawPage(void)
 }
 
 
+void clearPageCounter(void)
+{
+	EGApage = 0;
+}
+
+
 //====================
 //
 // VidRefresh
 //
 //====================
 
-void VidRefresh(int ox, int oy)
+static void VidRefresh(int ox, int oy)
 {
 	unsigned int i;
 	unsigned int screenstart;
@@ -583,6 +592,42 @@ void VidRefresh(int ox, int oy)
 	}
 
 	renderDirect = true;
+}
+
+
+/*
+=====================
+=
+= RF_Refresh
+=
+=====================
+*/
+
+extern int16_t coverlist[600];
+extern int16_t *coverlistptr;
+
+void RF_Refresh(void)
+{
+	register int16_t *ptr;
+
+	VidRefresh(originx >> 8, originy >> 8);
+	ptr = coverlist;
+	if (EGApage)
+	{
+		while (ptr < coverlistptr)
+		{
+			oldtiles[*ptr] = -1;
+			ptr++;
+		}
+	}
+	else
+	{
+		while (ptr < coverlistptr)
+		{
+			oldtiles2[*ptr] = -1;
+			ptr++;
+		}
+	}
 }
 
 

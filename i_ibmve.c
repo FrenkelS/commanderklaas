@@ -93,7 +93,7 @@ static segment_t tileseg;		// 16*16 tileset
 static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
-
+static uint16_t EGApage;
 static segment_t screenseg;
 
 
@@ -820,13 +820,19 @@ static void DrawPage(void)
 }
 
 
+void clearPageCounter(void)
+{
+	EGApage = 0;
+}
+
+
 //====================
 //
 // VidRefresh
 //
 //====================
 
-void VidRefresh(int ox, int oy)
+static void VidRefresh(int ox, int oy)
 {
 	unsigned int screenstart;
 	int screenpan;
@@ -933,6 +939,42 @@ void VidRefresh(int ox, int oy)
 //
 	outp(ATR_INDEX, ATR_PELPAN | 0x20);
 	outp(ATR_INDEX, screenpan);
+}
+
+
+/*
+=====================
+=
+= RF_Refresh
+=
+=====================
+*/
+
+extern int16_t coverlist[600];
+extern int16_t *coverlistptr;
+
+void RF_Refresh(void)
+{
+	register int16_t *ptr;
+
+	VidRefresh(originx >> 8, originy >> 8);
+	ptr = coverlist;
+	if (EGApage)
+	{
+		while (ptr < coverlistptr)
+		{
+			oldtiles[*ptr] = -1;
+			ptr++;
+		}
+	}
+	else
+	{
+		while (ptr < coverlistptr)
+		{
+			oldtiles2[*ptr] = -1;
+			ptr++;
+		}
+	}
 }
 
 
