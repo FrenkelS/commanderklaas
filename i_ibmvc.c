@@ -12,6 +12,8 @@
 #define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
 #define TILE_SIZE ((16 / PIXELS_PER_BYTE) * 16)
 
+#define NUMBANKS 2
+
 
 typedef struct {
 	int width;
@@ -33,6 +35,27 @@ static spritetypecga spritetablecga[NUMSPRITES];
 
 
 static uint16_t oldtiles[BIGPORTSIZE];
+
+
+static const uint8_t ega2cga[16] =
+{
+	0, // black         0x000000
+	0, // blue          0x0000AA
+	0, // green         0x00AA00
+	1, // cyan          0x00AAAA
+	1, // red           0xAA0000
+	0, // magenta       0xAA00AA
+	0, // brown         0xAA5500
+	1, // light gray    0xAAAAAA
+	1, // dark gray     0x555555
+	1, // light blue    0x5555FF
+	2, // light green   0x55FF55
+	1, // light cyan    0x55FFFF
+	2, // light red     0xFF5555
+	2, // light magenta 0xFF55FF
+	3, // yellow        0xFFFF55
+	3  // white         0xFFFFFF
+};
 
 
 spritetype image;
@@ -109,27 +132,6 @@ static void SetGraphicsMode(void)
 
 	renderDirect = true;
 }
-
-
-static const uint8_t ega2cga[16] =
-{
-	0, // black         0x000000
-	0, // blue          0x0000AA
-	0, // green         0x00AA00
-	1, // cyan          0x00AAAA
-	1, // red           0xAA0000
-	0, // magenta       0xAA00AA
-	0, // brown         0xAA5500
-	1, // light gray    0xAAAAAA
-	1, // dark gray     0x555555
-	1, // light blue    0x5555FF
-	2, // light green   0x55FF55
-	1, // light cyan    0x55FFFF
-	2, // light red     0xFF5555
-	2, // light magenta 0xFF55FF
-	3, // yellow        0xFFFF55
-	3  // white         0xFFFFFF
-};
 
 
 static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize, size_t n)
@@ -347,7 +349,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	{
 		for (h = 0; h < pictablecga[picnum].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 2) * SCREENWIDTH_CGA + (ycoord & 1) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 			_fmemcpy(dst, src, pictablecga[picnum].width);
 			src += pictablecga[picnum].width;
 			ycoord++;
@@ -530,7 +532,7 @@ static void VidRefresh(int pox, int poy)
 	src = &drawptr[screenstart];
 	dst = MY_FP(0xb800, 0 + __djgpp_conventional_base);
 
-	for (i = 0; i < 200 / 2; i++)
+	for (i = 0; i < 200 / NUMBANKS; i++)
 	{
 		_fmemcpy(dst, src, SCREENWIDTH_CGA);
 		dst += 0x2000;
@@ -598,7 +600,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 	{
 		for (h = 0; h < 8; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 2) * SCREENWIDTH_CGA + (ycoord & 1) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
 			src += 8 / PIXELS_PER_BYTE;
 			ycoord++;
@@ -638,7 +640,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	{
 		for (h = 0; h < spritetablecga[spritenumbase].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / 2) * SCREENWIDTH_CGA + (ycoord & 1) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 
 			for (w = 0; w < spritetablecga[spritenumbase].width; w++)
 			{
@@ -694,9 +696,9 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 			// start drawing
 			for (h = 0; h < 16; h++)
 			{
-				uint8_t far *dst = MY_FP(0xb800, (ycoord / 2) * SCREENWIDTH_CGA + (ycoord & 1) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-				_fmemcpy(dst, src, 16 / 4);
-				src += 16 / 4;
+				uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+				_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+				src += 16 / PIXELS_PER_BYTE;
 				ycoord++;
 			}
 		}
@@ -777,49 +779,45 @@ void DoDrawPicFile(void far *buffer)
 // always fills the entire width of the displayed screen area.
 void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
-	UNUSED(minY);
-	UNUSED(maxY);
-	UNUSED(dir);
-	Quit("Implement me: ScrollTextWindow");
-//	uint8_t far *src;
-//	uint8_t far *dst;
-//	int bank;
-//	uint16_t blocksize;
-//	const uint16_t constblocksize = ((maxY - minY) * 8 / 4) * SCREENWIDTH_TANDY;
-//
-//	switch (dir)
-//	{
-//	case 0:	// move graphics down (scroll up)
-//		minY *= SCREENWIDTH_TANDY * 8 / 4;
-//
-//		for (bank = 0; bank < 4; bank++)
-//		{
-//			src = MY_FP(0xb800 + bank * 0x200, minY + SCREENWIDTH_TANDY * 8 / 4 + __djgpp_conventional_base);
-//			dst = MY_FP(0xb800 + bank * 0x200, minY + __djgpp_conventional_base);
-//			blocksize = constblocksize;
-//			while (blocksize--)
-//			{
-//				*dst++ = *src++;
-//			}
-//		}
-//		break;
-//
-//	case 1:	// move graphics up (scroll down)
-//		maxY *= SCREENWIDTH_TANDY * 8 / 4;
-//		maxY += SCREENWIDTH_TANDY * 8 / 4 - 1;
-//
-//		for (bank = 0; bank < 4; bank++)
-//		{
-//			src = MY_FP(0xb800 + bank * 0x200, maxY - SCREENWIDTH_TANDY * 8 / 4 + __djgpp_conventional_base);
-//			dst = MY_FP(0xb800 + bank * 0x200, maxY + __djgpp_conventional_base);
-//			blocksize = constblocksize;
-//			while (blocksize--)
-//			{
-//				*dst-- = *src--;
-//			}
-//		}
-//		break;
-//	}
+	uint8_t far *src;
+	uint8_t far *dst;
+	int bank;
+	uint16_t blocksize;
+	const uint16_t constblocksize = ((maxY - minY) * 8 / NUMBANKS) * SCREENWIDTH_CGA;
+
+	switch (dir)
+	{
+	case 0:	// move graphics down (scroll up)
+		minY *= SCREENWIDTH_CGA * 8 / NUMBANKS;
+
+		for (bank = 0; bank < NUMBANKS; bank++)
+		{
+			src = MY_FP(0xb800 + bank * 0x200, minY + SCREENWIDTH_CGA * 8 / NUMBANKS + __djgpp_conventional_base);
+			dst = MY_FP(0xb800 + bank * 0x200, minY + __djgpp_conventional_base);
+			blocksize = constblocksize;
+			while (blocksize--)
+			{
+				*dst++ = *src++;
+			}
+		}
+		break;
+
+	case 1:	// move graphics up (scroll down)
+		maxY *= SCREENWIDTH_CGA * 8 / NUMBANKS;
+		maxY += SCREENWIDTH_CGA * 8 / NUMBANKS - 1;
+
+		for (bank = 0; bank < NUMBANKS; bank++)
+		{
+			src = MY_FP(0xb800 + bank * 0x200, maxY - SCREENWIDTH_CGA * 8 / NUMBANKS + __djgpp_conventional_base);
+			dst = MY_FP(0xb800 + bank * 0x200, maxY + __djgpp_conventional_base);
+			blocksize = constblocksize;
+			while (blocksize--)
+			{
+				*dst-- = *src--;
+			}
+		}
+		break;
+	}
 }
 
 
