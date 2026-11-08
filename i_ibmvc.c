@@ -43,9 +43,9 @@ static const uint8_t ega2cga[16] =
 	0, // blue          0x0000AA
 	0, // green         0x00AA00
 	1, // cyan          0x00AAAA
-	1, // red           0xAA0000
+	2, // red           0xAA0000
 	0, // magenta       0xAA00AA
-	0, // brown         0xAA5500
+	2, // brown         0xAA5500
 	1, // light gray    0xAAAAAA
 	1, // dark gray     0x555555
 	1, // light blue    0x5555FF
@@ -720,49 +720,60 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 
 void DoDrawPicFile(void far *buffer)
 {
-	UNUSED(buffer);
-	Quit("Implement me: DoDrawPicFile");
-//	int ycoord;
-//
-//	uint8_t far *bptr = buffer;
-//	uint8_t far *gptr = bptr + 0x2000;
-//	uint8_t far *rptr = gptr + 0x2000;
-//	uint8_t far *iptr = rptr + 0x2000;
-//
-//	for (ycoord = 0; ycoord < 200; ycoord++)
-//	{
-//		int w;
-//		uint8_t far *dst = MY_FP(0xb800, (ycoord / 4) * SCREENWIDTH_TANDY + (ycoord & 3) * 0x2000 + __djgpp_conventional_base);
-//
-//		for (w = 0; w < 320 / 8; w++)
-//		{
-//			int tb;
-//			uint8_t b = *bptr++;
-//			uint8_t g = *gptr++;
-//			uint8_t r = *rptr++;
-//			uint8_t i = *iptr++;
-//
-//			for (tb = 0; tb < 4; tb++)
-//			{
-//				uint8_t ch = ((b & 0x80) >> 3)
-//				           | ((g & 0x80) >> 2)
-//				           | ((r & 0x80) >> 1)
-//				           | ((i & 0x80) >> 0);
-//
-//				uint8_t cl = ((b & 0x40) >> 6)
-//				           | ((g & 0x40) >> 5)
-//				           | ((r & 0x40) >> 4)
-//				           | ((i & 0x40) >> 3);
-//
-//				*dst++ = ch | cl;
-//
-//				b <<= 2;
-//				g <<= 2;
-//				r <<= 2;
-//				i <<= 2;
-//			}
-//		}
-//	}
+	int ycoord;
+
+	uint8_t far *bptr = buffer;
+	uint8_t far *gptr = bptr + 0x2000;
+	uint8_t far *rptr = gptr + 0x2000;
+	uint8_t far *iptr = rptr + 0x2000;
+
+	for (ycoord = 0; ycoord < 200; ycoord++)
+	{
+		int w;
+		uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + __djgpp_conventional_base);
+
+		for (w = 0; w < 320 / 8; w++)
+		{
+			int cb;
+			uint8_t b = *bptr++;
+			uint8_t g = *gptr++;
+			uint8_t r = *rptr++;
+			uint8_t i = *iptr++;
+
+			for (cb = 0; cb < 2; cb++)
+			{
+				uint8_t c3 = ((b & 0x80) >> 7)
+				           | ((g & 0x80) >> 6)
+				           | ((r & 0x80) >> 5)
+				           | ((i & 0x80) >> 4);
+
+				uint8_t c2 = ((b & 0x40) >> 6)
+				           | ((g & 0x40) >> 5)
+				           | ((r & 0x40) >> 4)
+				           | ((i & 0x40) >> 3);
+
+				uint8_t c1 = ((b & 0x20) >> 5)
+				           | ((g & 0x20) >> 4)
+				           | ((r & 0x20) >> 3)
+				           | ((i & 0x20) >> 2);
+
+				uint8_t c0 = ((b & 0x10) >> 4)
+				           | ((g & 0x10) >> 3)
+				           | ((r & 0x10) >> 2)
+				           | ((i & 0x10) >> 1);
+
+				*dst++ = (ega2cga[c3] << 6)
+				       | (ega2cga[c2] << 4)
+				       | (ega2cga[c1] << 2)
+				       | (ega2cga[c0] << 0);
+
+				b <<= 4;
+				g <<= 4;
+				r <<= 4;
+				i <<= 4;
+			}
+		}
+	}
 }
 
 
