@@ -28,13 +28,7 @@ typedef struct {
 static spritetypetandy spritetabletandy[NUMSPRITES];
 
 
-extern uint16_t spritesshown, tilesshown;
-extern drawtype spritelist[500], tilelist[100];
-
 static int16_t oldtiles[BIGPORTSIZE];
-
-extern int16_t coverlist[600];
-extern int16_t *coverlistptr;
 
 
 static const uint8_t colors[4][17]=

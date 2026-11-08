@@ -391,6 +391,12 @@ extern int nexttile[], intile[],
 =============================================================================
 */
 
+extern int16_t coverlist[600];
+extern int16_t *coverlistptr;
+
+extern drawtype spritelist[500], tilelist[100];
+extern uint16_t spritesshown, tilesshown;
+
 extern uint32_t lasttimecount;
 extern int32_t monxmax, monymax, originxmin, originymin;
 extern int32_t playerxmax, playerymax, originxmax, originymax;
