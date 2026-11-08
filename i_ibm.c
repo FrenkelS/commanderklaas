@@ -410,6 +410,7 @@ void WaitEndSound(void)
 //========
 //
 // WaitVBL (int number)
+// waits for no sync, then sync
 //
 //========
 
@@ -433,7 +434,7 @@ void WaitVBL(int num)
 ============================
 */
 
-ControlStruct ControlMouse ()
+ControlStruct ControlMouse(void)
 {
  int newx,newy,		/* mickeys the mouse has moved */
      xmove = 0,

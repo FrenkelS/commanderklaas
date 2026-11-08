@@ -477,7 +477,7 @@ boolean DoFkeys(void);
 void GivePoints(int16_t toadd);
 void ShowStatusScreen(void);
 void HandleUserKeys(void);
-void Quit(char *error, ...);
+
 
 /*
 =============================================================================
@@ -660,7 +660,6 @@ exittype LevelLoop(int16_t currentlevel);
 extern int16_t storyanim[];
 
 void DemoLoop(void);
-int ErrorHandler(void);
 void WorldMap(void);
 void ScanWorldMap(void);
 void EraseWindow(void);

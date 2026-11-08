@@ -37,15 +37,7 @@ typedef unsigned int segment_t;
 
 #include "compiler.h"
 
-
-#ifndef __jm__
-typedef enum {false,true} boolean;
-typedef unsigned char byte;
-typedef unsigned int word;
-#endif
-
-#define TRUE	1
-#define FALSE	0
+#include "i_system.h"
 
 
 extern char ch,str[80];		// scratch variables
@@ -69,8 +61,8 @@ extern char ch,str[80];		// scratch variables
 typedef enum {off,spkr} soundtype;
 
 typedef struct {uint16_t start;
-		byte priority;
-		byte samplerate;
+		unsigned char priority;
+		unsigned char samplerate;
 		char name[12];} spksndtype;
 
 typedef struct {char id[4];
@@ -82,16 +74,6 @@ typedef struct {char id[4];
 
 extern soundtype soundmode;
 extern uint8_t huge *SoundData;
-
-long getTimecount(void);
-unsigned int getTimecountAsUint16_t(void);
-void setTimecount(long tc);
-void StartupSound (void);
-void PlaySound (int sound);
-void PauseSound (void);
-void ContinueSound (void);
-void StopSound (void);
-void WaitEndSound (void);
 
 
 /*
@@ -123,12 +105,6 @@ typedef enum BIOSKEY {
 #define CHAR_ESCAPE 27
 #define CHAR_ENTER 13
 
-typedef enum {north,northeast,east,southeast,south,southwest,west,
-	      northwest,nodir} dirtype;
-
-typedef struct {dirtype dir;
-		boolean button1,button2;} ControlStruct;
-
 typedef enum {keyboard,mouse,joystick1,joystick2} inputtype;
 
 extern inputtype playermode[3];	// 1&2 are used, 0 is just space
@@ -136,14 +112,10 @@ extern inputtype playermode[3];	// 1&2 are used, 0 is just space
 extern uint8_t		key[8];	// scan codes for key control
 
 
-void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount);
-int GetJoystickButtons(void);
-
 int JoyButton (void);
 void CalibrateJoy (int joynum);
 void CalibrateKeys (void);
 
-ControlStruct ControlMouse (void);
 ControlStruct ControlPlayer (int player);
 
 #ifdef OLDKEYBOARD
@@ -164,13 +136,6 @@ extern boolean passtobios;
 //   Wrapping the variables in #if checks would just make this file even harder
 //   to read. There are far more extern declarations for variables that don't
 //   actually exist in the compiled executable in this file.
-
-void StartupKbd (void);
-int GetNBKscan(void);
-void ClearNBKscan(void);
-int NoBiosKey0(void);
-char NoBiosKey0Lo(void);
-int NoBiosKey1(void);
 #endif
 
 /*
@@ -181,18 +146,11 @@ int NoBiosKey1(void);
 ===========================================================================
 */
 
-void Z_FreePtr(void far *ptr);
-void Z_FreeSeg(segment_t seg);
-void huge *Z_MallocPtr(uint32_t size);
-segment_t Z_MallocSeg(uint32_t size);
 void LoadFile(char *filename,char huge *buffer);
 void SaveFile(char *filename, void huge *buffer, long size);
 void huge *bloadin (char *filename);
 void huge *bloadinLZW (char *filename);
 long Verify(char *filename);
-void huge *increaseHugePointer(void huge *ptr);
-void huge *addHugePointer(void huge *ptr, int32_t size);
-void far *normalizeFarPointer(void far *ptr);
 
 void RLEWExpand(uint16_t far *source, uint16_t far *dest);
 
@@ -202,7 +160,6 @@ void InitRnd (boolean randomize);
 int Rnd (int max);
 void InitRndT (boolean randomize);
 int RndT (void);
-unsigned long GetSystemTime(void);
 
 void ClearKeys (void);
 
@@ -216,8 +173,6 @@ void ClearKeys (void);
 
 ============================================================================
 */
-
-void WaitVBL (int num);			// waits for no sync, then sync
 
 void CheckGraphicsCard(void);
 
@@ -357,13 +312,3 @@ void SaveCtrls (void);
 
 void SetPalette(const uint8_t far *pal);
 void LoadGraphics (void);
-
-/*
-============================================================================
-
-** Needed non library routines
-
-============================================================================
-*/
-
-void Quit (char *, ...);
