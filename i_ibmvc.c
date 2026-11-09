@@ -118,8 +118,13 @@ void SetPalette(const uint8_t far *pal)
 
 void SetBorderColor(uint8_t borderColor)
 {
-	UNUSED(borderColor);
-	// TODO Implement me: SetBorderColor
+	if (isCGA())
+	{
+		if (borderColor == 3)
+			borderColor = 0;
+
+		outp(0x3d9, borderColor | 0x10);
+	}
 }
 
 
