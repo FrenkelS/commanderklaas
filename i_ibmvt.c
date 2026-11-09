@@ -653,18 +653,18 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int w, h;
-	int spritenumbase  = spritenum >> 2;
-	int spritenumshift = spritenum & 3; 
-	uint8_t far *src = spritetabletandy[spritenumbase].shape;
-	uint8_t far *msk = spritetabletandy[spritenumbase].mask;
+	int spriteindex  = spritenum >> 2;
+	int spriteshift = spritenum & 3; 
+	uint8_t far *src = spritetabletandy[spriteindex].shape;
+	uint8_t far *msk = spritetabletandy[spriteindex].mask;
 
 	if (renderDirect)
 	{
-		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
+		for (h = 0; h < spritetabletandy[spriteindex].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spriteshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 
-			for (w = 0; w < spritetabletandy[spritenumbase].width; w++)
+			for (w = 0; w < spritetabletandy[spriteindex].width; w++)
 			{
 				*dst = (*dst & *msk) | *src;
 				src++;
@@ -676,18 +676,18 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spriteshift];
 
-		for (h = 0; h < spritetabletandy[spritenumbase].height; h++)
+		for (h = 0; h < spritetabletandy[spriteindex].height; h++)
 		{
-			for (w = 0; w < spritetabletandy[spritenumbase].width; w++)
+			for (w = 0; w < spritetabletandy[spriteindex].width; w++)
 			{
 				*dst = (*dst & *msk) | *src;
 				src++;
 				msk++;
 				dst++;
 			}
-			dst += SCREENWIDTH - spritetabletandy[spritenumbase].width;
+			dst += SCREENWIDTH - spritetabletandy[spriteindex].width;
 		}
 	}
 }

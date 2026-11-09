@@ -31,7 +31,7 @@ typedef struct {
 	uint8_t far *mask;
 } spritetypecga;
 
-static spritetypecga spritetablecga[NUMSPRITES];
+static spritetypecga spritetablecga[NUMSPRITES * 2];
 
 
 static uint16_t oldtiles[BIGPORTSIZE];
@@ -280,12 +280,20 @@ void LoadGraphics(void)
 
 	for (i = 0; i < grhead->numSprites; i++)
 	{
-		spritetablecga[i].width  = spritetable[i * 4].width * 8 / PIXELS_PER_BYTE;
-		spritetablecga[i].height = spritetable[i * 4].height;
-		spritetablecga[i].shape  = Z_MallocPtr(spritetablecga[i].width * spritetablecga[i].height);
-		spritetablecga[i].mask   = Z_MallocPtr(spritetablecga[i].width * spritetablecga[i].height);
-		planar2chunky(spritetablecga[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
-		planar2chunkymasked(spritetablecga[i].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
+		spritetablecga[i * 2 + 0].width  = spritetable[i * 4].width * 8 / PIXELS_PER_BYTE;
+		spritetablecga[i * 2 + 0].height = spritetable[i * 4].height;
+		spritetablecga[i * 2 + 0].shape  = Z_MallocPtr(spritetablecga[i * 2 + 0].width * spritetablecga[i * 2 + 0].height);
+		spritetablecga[i * 2 + 0].mask   = Z_MallocPtr(spritetablecga[i * 2 + 0].width * spritetablecga[i * 2 + 0].height);
+		planar2chunky(spritetablecga[i * 2 + 0].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
+		planar2chunkymasked(spritetablecga[i * 2 + 0].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
+
+		// TODO shift sprite 2 pixels
+		spritetablecga[i * 2 + 1].width  = spritetable[i * 4].width * 8 / PIXELS_PER_BYTE;
+		spritetablecga[i * 2 + 1].height = spritetable[i * 4].height;
+		spritetablecga[i * 2 + 1].shape  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
+		spritetablecga[i * 2 + 1].mask   = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
+		planar2chunky(spritetablecga[i * 2 + 1].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
+		planar2chunkymasked(spritetablecga[i * 2 + 1].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
 	}
 
 	Z_FreePtr(spritebuffer);
@@ -631,18 +639,18 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int w, h;
-	int spritenumbase  = spritenum >> 2;
-	int spritenumshift = (spritenum & 3) >> 1; 
-	uint8_t far *src = spritetablecga[spritenumbase].shape;
-	uint8_t far *msk = spritetablecga[spritenumbase].mask;
+	int spriteindex  = ((spritenum >> 2) << 1) | (spritenum & 1);
+	int spriteshift = (spritenum & 3) >> 1; 
+	uint8_t far *src = spritetablecga[spriteindex].shape;
+	uint8_t far *msk = spritetablecga[spriteindex].mask;
 
 	if (renderDirect)
 	{
-		for (h = 0; h < spritetablecga[spritenumbase].height; h++)
+		for (h = 0; h < spritetablecga[spriteindex].height; h++)
 		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_CGA + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spriteshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
 
-			for (w = 0; w < spritetablecga[spritenumbase].width; w++)
+			for (w = 0; w < spritetablecga[spriteindex].width; w++)
 			{
 				*dst = (*dst & *msk) | *src;
 				src++;
@@ -654,18 +662,18 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	}
 	else
 	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spritenumshift];
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spriteshift];
 
-		for (h = 0; h < spritetablecga[spritenumbase].height; h++)
+		for (h = 0; h < spritetablecga[spriteindex].height; h++)
 		{
-			for (w = 0; w < spritetablecga[spritenumbase].width; w++)
+			for (w = 0; w < spritetablecga[spriteindex].width; w++)
 			{
 				*dst = (*dst & *msk) | *src;
 				src++;
 				msk++;
 				dst++;
 			}
-			dst += SCREENWIDTH - spritetablecga[spritenumbase].width;
+			dst += SCREENWIDTH - spritetablecga[spriteindex].width;
 		}
 	}
 }
