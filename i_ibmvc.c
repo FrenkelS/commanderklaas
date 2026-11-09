@@ -82,9 +82,15 @@ static unsigned int *animtabletable[4] =
 static unsigned int *animtable;
 
 
+static boolean isCGA(void)
+{
+	return true;
+}
+
+
 void CheckGraphicsCard(void)
 {
-	if (true)
+	if (isCGA())
 	{
 		puts("CGA card detected");
 	}
@@ -127,6 +133,12 @@ static void SetGraphicsMode(void)
 	regs.h.ah = 0;
 	regs.h.al = 4;
 	int86(0x10, &regs, &regs);
+
+	if (isCGA())
+	{
+		outp(0x3d8, 0x0e); // mode control: 320x200 graphics mode, alternate red/cyan/white palette
+		outp(0x3d9, 0x10); // color control: brighter version of the current palette
+	}
 
 	drawptr = Z_MallocPtr(SCREENWIDTH * 256u);
 
@@ -385,22 +397,21 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 void FadeOut(void)
 {
-	// TODO Implement me: FadeOut
-//	WaitVBL(1);
-//
-//	SetPalette(&colors[3][0]);
-//
-//	WaitVBL(8);
-//
-//	SetPalette(&colors[2][0]);
-//
-//	WaitVBL(8);
-//
-//	SetPalette(&colors[1][0]);
-//
-//	WaitVBL(8);
-//
-//	SetPalette(&colors[0][0]);
+	if (isCGA())
+	{
+		WaitVBL(1);
+
+		outp(0x3d8, 0x0e); // mode control: 320x200 graphics mode, alternate red/cyan/white palette
+		outp(0x3d9, 0x10); // color control: brighter version of the current palette
+
+		WaitVBL(17);
+
+		outp(0x3d9, 0x00); // color control: darker version of the current palette
+
+		WaitVBL(8);
+
+		outp(0x3d8, 0x06); // mode control: Video Serializers Disabled
+	}
 }
 
 
@@ -412,18 +423,20 @@ void FadeOut(void)
 
 void FadeIn(void)
 {
-	// TODO Implement me: FadeIn
-//	WaitVBL(1);
-//
-//	SetPalette(&colors[0][0]);
-//
-//	WaitVBL(8);
-//
-//	SetPalette(&colors[1][0]);
-//
-//	WaitVBL(8);
-//
-//	SetPalette(&colors[3][0]);
+	if (isCGA())
+	{
+		WaitVBL(1);
+
+		outp(0x3d8, 0x06); // mode control: Video Serializers Disabled
+
+		WaitVBL(8);
+
+		outp(0x3d8, 0x0e); // mode control: Video Serializers Enabled
+
+		WaitVBL(8);
+
+		outp(0x3d9, 0x10); // color control: brighter version of the current palette
+	}
 }
 
 
