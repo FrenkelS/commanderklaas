@@ -11,7 +11,7 @@
 #define PIXELS_PER_BYTE 2
 #define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
 #define TILE_SIZE ((16 / PIXELS_PER_BYTE) * 16)
-#define TILE_SIZE_IN_SEGMENTS (TILE_SIZE / 16)
+#define TILE_SIZE_IN_PARAGRAPHS (TILE_SIZE / 16)
 
 #define NUMBANKS 4
 
@@ -48,7 +48,6 @@ static const uint8_t colors[4][17]=
 spritetype image;
 spritetype huge *spritetable;
 static uint8_t far *chars;		// 8*8 tileset
-static uint8_t huge *tiles;		// 16*16 tileset
 static pictype huge *pictable;
 
 static boolean renderDirect;
@@ -240,6 +239,7 @@ void LoadGraphics(void)
 	grheadtype far *grhead;
 	unsigned int i;
 	void huge *latchbuffer;
+	segment_t tileseg;		// 16*16 tileset
 	void huge *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
@@ -260,8 +260,8 @@ void LoadGraphics(void)
 	chars = Z_MallocPtr(grhead->numTile8s * CHAR_SIZE);
 	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 8) * 8);
 
-	tiles = Z_MallocPtr((uint32_t)grhead->numTile16s * TILE_SIZE);
-	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
+	tileseg = Z_MallocSeg((uint32_t)grhead->numTile16s * TILE_SIZE);
+	planar2chunky(MY_FP(tileseg, 0), MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
@@ -313,37 +313,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = MY_FP_SEG(tiles) + i * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tileseg + i * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = tile_anim3[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 4:
-			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim2[i] = MY_FP_SEG(tiles) + (i + 2) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim3[i] = MY_FP_SEG(tiles) + (i + 3) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i + 3) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim2[i] = MY_FP_SEG(tiles) + (i + 2) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim2[i] = MY_FP_SEG(tiles) + (i - 2) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim1[i] = MY_FP_SEG(tiles) + (i - 3) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim2[i] = MY_FP_SEG(tiles) + (i - 2) * TILE_SIZE_IN_SEGMENTS;
-			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i - 3) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 		}
 	}

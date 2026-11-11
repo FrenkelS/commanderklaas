@@ -11,6 +11,7 @@
 #define PIXELS_PER_BYTE 4
 #define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
 #define TILE_SIZE ((16 / PIXELS_PER_BYTE) * 16)
+#define TILE_SIZE_IN_PARAGRAPHS (TILE_SIZE / 16)
 
 #define NUMBANKS 2
 
@@ -34,7 +35,7 @@ typedef struct {
 static spritetypecga spritetablecga[NUMSPRITES * 2];
 
 
-static uint16_t oldtiles[BIGPORTSIZE];
+static segment_t oldtiles[BIGPORTSIZE];
 
 
 static const uint8_t ega2cga[16] =
@@ -61,7 +62,6 @@ static const uint8_t ega2cga[16] =
 spritetype image;
 spritetype huge *spritetable;
 static uint8_t far *chars;		// 8*8 tileset
-static uint8_t far *tiles;		// 16*16 tileset
 static pictype huge *pictable;
 
 static boolean renderDirect;
@@ -72,14 +72,14 @@ static uint8_t far *drawptr;	// back buffer
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
-static unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
-static unsigned int *animtabletable[4] =
+static segment_t *animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
-static unsigned int *animtable;
+static segment_t *animtable;
 
 
 static boolean isCGA(void)
@@ -239,6 +239,7 @@ void LoadGraphics(void)
 	grheadtype far *grhead;
 	unsigned int i;
 	void huge *latchbuffer;
+	segment_t tileseg;		// 16*16 tileset
 	void huge *spritebuffer;
 	int w, h;
 	uint8_t far *srcs;
@@ -264,8 +265,8 @@ void LoadGraphics(void)
 	chars = Z_MallocPtr(grhead->numTile8s * CHAR_SIZE);
 	planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 8) * 8);
 
-	tiles = Z_MallocPtr((uint32_t)grhead->numTile16s * TILE_SIZE);
-	planar2chunky(&tiles[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
+	tileseg = Z_MallocSeg((uint32_t)grhead->numTile16s * TILE_SIZE);
+	planar2chunky(MY_FP(tileseg, 0), MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
 
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
@@ -344,37 +345,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * TILE_SIZE;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tileseg + i * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i + 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 4:
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i + 3) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i + 3) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i - 3) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i - 3) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 		}
 	}
@@ -469,10 +470,10 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(unsigned int si, unsigned int di)
+static void DrawTile16(segment_t si, unsigned int di)
 {
 	int h;
-	uint8_t far *src = &tiles[si];
+	uint8_t far *src = MY_FP(si, 0);
 	uint8_t far *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
@@ -495,9 +496,7 @@ static void DrawPage(void)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
-			unsigned int si;
-			si = viewporttoplefttile[_tileoff];
-			si = animtable[si];
+			segment_t si = animtable[viewporttoplefttile[_tileoff]];
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
@@ -739,7 +738,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	else
 	{
 		int h;
-		unsigned char far *src = &tiles[animtable[tilenum]]; // convert tile number to memory address (and handle animation)
+		uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
 
 		if (renderDirect)
 		{
@@ -754,7 +753,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		}
 		else
 		{
-			unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
+			uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
 
 			// start drawing
 			for (h = 0; h < 16; h++)

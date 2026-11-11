@@ -346,9 +346,9 @@ void LoadGraphics(void)
 		latchptr = addHugePointer(latchptr, LATCHSIZE);
 	}
 
-	charseg  = grhead->offTile8s  / 16 + 0xA700;
-	tileseg  = grhead->offTile16s / 16 + 0xA700;
-	picseg   = grhead->offPics    / 16 + 0xA700;
+	charseg  = 0xA700 + grhead->offTile8s  / 16;
+	tileseg  = 0xA700 + grhead->offTile16s / 16;
+	picseg   = 0xA700 + grhead->offPics    / 16;
 	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
 
 	// latch buffer is no longer needed:
