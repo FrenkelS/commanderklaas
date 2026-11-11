@@ -11,6 +11,7 @@
 #define PIXELS_PER_BYTE 2
 #define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
 #define TILE_SIZE ((16 / PIXELS_PER_BYTE) * 16)
+#define TILE_SIZE_IN_SEGMENTS (TILE_SIZE / 16)
 
 #define NUMBANKS 4
 
@@ -34,7 +35,7 @@ typedef struct {
 static spritetypetandy spritetabletandy[NUMSPRITES];
 
 
-static uint16_t oldtiles[BIGPORTSIZE];
+static segment_t oldtiles[BIGPORTSIZE];
 
 
 static const uint8_t colors[4][17]=
@@ -58,14 +59,14 @@ static uint8_t far *drawptr;	// back buffer
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
-static unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
-static unsigned int *animtabletable[4] =
+static segment_t *animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
-static unsigned int *animtable;
+static segment_t *animtable;
 
 
 static boolean isTandy(void)
@@ -165,7 +166,7 @@ static void SetGraphicsMode(void)
 }
 
 
-static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize, size_t n)
+static void planar2chunky(uint8_t huge *dst, uint8_t far *src, int32_t planesize, size_t n)
 {
 	uint8_t far *bptr = src;
 	uint8_t far *gptr = addHugePointer(bptr, planesize);
@@ -193,7 +194,8 @@ static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize,
 			           | ((r & 0x40) >> 4)
 			           | ((i & 0x40) >> 3);
 
-			*dst++ = ch | cl;
+			*dst = ch | cl;
+			dst = increaseHugePointer(dst);
 
 			b <<= 2;
 			g <<= 2;
@@ -311,37 +313,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * TILE_SIZE;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = MY_FP_SEG(tiles) + i * TILE_SIZE_IN_SEGMENTS;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i + 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = tile_anim3[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
 			break;
 
 		case 4:
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i + 3) * TILE_SIZE;
+			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim2[i] = MY_FP_SEG(tiles) + (i + 2) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim3[i] = MY_FP_SEG(tiles) + (i + 3) * TILE_SIZE_IN_SEGMENTS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim2[i] = MY_FP_SEG(tiles) + (i + 2) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = MY_FP_SEG(tiles) + (i + 1) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim2[i] = MY_FP_SEG(tiles) + (i - 2) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i - 3) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = MY_FP_SEG(tiles) + (i + 0) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim1[i] = MY_FP_SEG(tiles) + (i - 3) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim2[i] = MY_FP_SEG(tiles) + (i - 2) * TILE_SIZE_IN_SEGMENTS;
+			tile_anim3[i] = MY_FP_SEG(tiles) + (i - 1) * TILE_SIZE_IN_SEGMENTS;
 			break;
 		}
 	}
@@ -433,10 +435,10 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(unsigned int si, unsigned int di)
+static void DrawTile16(segment_t si, unsigned int di)
 {
 	int h;
-	uint8_t far *src = &tiles[si];
+	uint8_t far *src = MY_FP(si, 0);
 	uint8_t far *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
@@ -459,9 +461,7 @@ static void DrawPage(void)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
-			unsigned int si;
-			si = viewporttoplefttile[_tileoff];
-			si = animtable[si];
+			segment_t si = animtable[viewporttoplefttile[_tileoff]];
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
@@ -586,7 +586,7 @@ void RF_Refresh(void)
 
 	while (ptr < coverlistptr)
 	{
-		oldtiles[*ptr] = 0xff;
+		oldtiles[*ptr] = -1;
 		ptr++;
 	}
 }
@@ -711,7 +711,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	else
 	{
 		int h;
-		unsigned char far *src = &tiles[animtable[tilenum]]; // convert tile number to memory address (and handle animation)
+		uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
 
 		if (renderDirect)
 		{
@@ -726,7 +726,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		}
 		else
 		{
-			unsigned char far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
+			uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
 
 			// start drawing
 			for (h = 0; h < 16; h++)

@@ -950,7 +950,7 @@ void RF_Refresh(void)
 	{
 		while (ptr < coverlistptr)
 		{
-			oldtiles[*ptr] = 0xff;
+			oldtiles[*ptr] = -1;
 			ptr++;
 		}
 	}
@@ -958,7 +958,7 @@ void RF_Refresh(void)
 	{
 		while (ptr < coverlistptr)
 		{
-			oldtiles2[*ptr] = 0xff;
+			oldtiles2[*ptr] = -1;
 			ptr++;
 		}
 	}

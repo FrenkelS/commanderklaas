@@ -310,7 +310,7 @@ void LoadGraphics(void)
 		planar2chunkymasked(spritetablecga[i * 2 + 0].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
 
 		// create shifted copy of the sprite
-		spritetablecga[i * 2 + 1].width  = (spritetable[i * 4].width * 8 / PIXELS_PER_BYTE) + 1;
+		spritetablecga[i * 2 + 1].width  = (spritetable[i * 4].width * 8 / PIXELS_PER_BYTE) + 1; // TODO is + 1 always necessary?
 		spritetablecga[i * 2 + 1].height = spritetable[i * 4].height;
 		spritetablecga[i * 2 + 1].shape  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
 		spritetablecga[i * 2 + 1].mask   = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
@@ -614,7 +614,7 @@ void RF_Refresh(void)
 
 	while (ptr < coverlistptr)
 	{
-		oldtiles[*ptr] = 0xff;
+		oldtiles[*ptr] = -1;
 		ptr++;
 	}
 }
