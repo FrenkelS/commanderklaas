@@ -1181,15 +1181,6 @@ int main(MAINARGS)
 	}
 #endif
 
-#if (VERSION != VER_130) && (!defined OLDKEYBOARD)
-	passtobios = true;
-	if (argc > 1 && (argv[1][1] == 'K' || argv[1][1] == 'k'))
-	{
-		passtobios = false;
-		puts("Keystrokes will not be passed to bios");
-	}
-#endif
-
 	CheckGraphicsCard();
 
 #if (VERSION > VER_130) && (defined USE_LZW)

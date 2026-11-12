@@ -6,7 +6,6 @@
 
 static volatile int NBKscan;
 volatile char keydown[128];
-boolean passtobios;
 
 
 #if defined __DJGPP__ 
@@ -59,19 +58,12 @@ static void interrupt far Int9Isr(void)
 		keydown[(size_t)k] = true;
 	}
 
-	if (passtobios)
-	{
-		_chain_intr(oldint9);
-	}
-	else
-	{
-		// Tell the XT keyboard controller to clear the key
-		uint8_t temp;
-		outp(0x61, (temp = inp(0x61)) | 0x80);
-		outp(0x61, temp);
+	// Tell the XT keyboard controller to clear the key
+	uint8_t temp;
+	outp(0x61, (temp = inp(0x61)) | 0x80);
+	outp(0x61, temp);
 
-		outp(0x20, 0x20); // we got the interrupt here
-	}
+	outp(0x20, 0x20); // we got the interrupt here
 }
 
 

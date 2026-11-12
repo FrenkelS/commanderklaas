@@ -129,14 +129,6 @@ void SetupKBD ();
 void interrupt Int9ISR ();
 #else
 extern volatile char	keydown[128];
-extern boolean passtobios;
-// NOTES:
-// - passtobios only exists in version 1.31
-//   and above. It's okay to have extern declarations for variables that don't
-//   actually exist, as long as the variables aren't used anywhere in the code.
-//   Wrapping the variables in #if checks would just make this file even harder
-//   to read. There are far more extern declarations for variables that don't
-//   actually exist in the compiled executable in this file.
 #endif
 
 /*
