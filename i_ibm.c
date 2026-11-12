@@ -44,6 +44,7 @@ static volatile int intcount; // counter for extraints, call OldInt8 at 0
 static void interrupt far Int9Isr(void)
 {
 	uint8_t k = inp(0x60); // get the key pressed
+	uint8_t temp;
 
 	if (k & 0x80)
 	{
@@ -59,7 +60,6 @@ static void interrupt far Int9Isr(void)
 	}
 
 	// Tell the XT keyboard controller to clear the key
-	uint8_t temp;
 	outp(0x61, (temp = inp(0x61)) | 0x80);
 	outp(0x61, temp);
 

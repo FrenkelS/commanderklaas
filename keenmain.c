@@ -1097,6 +1097,11 @@ int main(MAINARGS)
 {
 	int16_t joyX, joyY;
 
+#if VERSION > VER_120 && VERSION != VER_130
+	UNUSED(argc);
+	UNUSED(argv);
+#endif
+
 #if VERSION == VER_132
 	{
 		extern char far introscn[];
