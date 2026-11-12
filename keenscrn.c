@@ -1573,7 +1573,7 @@ boolean ClipMapKeen(objtype *ob)
 void ControlMapKeen(ControlStruct ctrl, objtype *ob)
 {
 	int16_t x, y, tileleft, tiletop, tileright, tilebottom;
-	int16_t spotX, spotY, move, anim;
+	int16_t spotX = 0, spotY = 0, move, anim;
 	boolean blocked;
 
 #if (EPISODE == 3)

@@ -1121,7 +1121,7 @@ void huge * bloadinLZW(char *filename)
 static void LZW_Decompress(void)
 {
 	unsigned char *ptr;
-	unsigned int code, nextcode, prevcode, prevval;
+	unsigned int code, nextcode, prevcode = 0, prevval = 0;
 	boolean fresh;
 
 	nextcode = STARTCODE;
