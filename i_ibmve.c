@@ -7,6 +7,9 @@
 
 #define SCREENWIDTH	48
 
+#define TILE_SIZE ((16 / 8) * 16)
+#define TILE_SIZE_IN_PARAGRAPHS (TILE_SIZE / 16)
+
 #define SC_INDEX	0x3C4
 #define SC_MAPMASK	2
 
@@ -23,7 +26,7 @@
 #define ATR_PELPAN	19
 
 
-static uint16_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
+static segment_t oldtiles[BIGPORTSIZE], oldtiles2[BIGPORTSIZE];
 
 
 static const uint8_t colors[4][17]=
@@ -86,7 +89,6 @@ spritetype image;
 spritetype huge *spritetable;
 static segment_t drawseg;
 static segment_t charseg;		// 8*8 tileset
-static segment_t tileseg;		// 16*16 tileset
 static pictype huge *pictable;
 static segment_t picseg;		// any size picture set
 static segment_t egasprites[5];	// spriteptr for each plane
@@ -103,14 +105,14 @@ static cardtype videocard;
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
-static unsigned int tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
-static unsigned int *animtabletable[4] =
+static segment_t *animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
-static unsigned int *animtable;
+static segment_t *animtable;
 
 
 //=========================================================
@@ -269,8 +271,6 @@ static void SetGraphicsMode(void)
 //
 ////////////////////////////////////////////////////////////////////
 
-#define TILE_SIZE ((16 / 8) * 16)
-
 void LoadGraphics(void)
 {
 	long spriteplanesize;
@@ -283,6 +283,7 @@ void LoadGraphics(void)
 	void huge *spritebuffer;
 	void huge *latchbuffer;
 	void huge *latchptr;
+	segment_t tileseg;		// 16*16 tileset
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
 	unsigned char far *planedst[5];
@@ -589,37 +590,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = i * TILE_SIZE;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tileseg + i * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i + 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = tile_anim2[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 
 		case 4:
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i + 3) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i + 3) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i + 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i + 1) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			i++;
-			tile_anim0[i] = (i + 0) * TILE_SIZE;
-			tile_anim1[i] = (i - 3) * TILE_SIZE;
-			tile_anim2[i] = (i - 2) * TILE_SIZE;
-			tile_anim3[i] = (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim1[i] = tileseg + (i - 3) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
+			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
 			break;
 		}
 	}
@@ -771,10 +772,10 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(unsigned int si, unsigned int di)
+static void DrawTile16(segment_t si, unsigned int di)
 {
 	int i;
-	unsigned char far *src = MY_FP(tileseg, si + __djgpp_conventional_base);
+	unsigned char far *src = MY_FP(si, 0 + __djgpp_conventional_base);
 	unsigned char far *dst = MY_FP(drawseg, di + __djgpp_conventional_base);
 
 	for (i = 0; i < 16; i++)
@@ -795,15 +796,13 @@ static void DrawPage(void)
 	int w;
 	int _tileoff = 0;
 	unsigned int _drawoff = 0;
-	uint16_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
+	segment_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
-			unsigned int si;
-			si = viewporttoplefttile[_tileoff];
-			si = animtable[si];
+			segment_t si = animtable[viewporttoplefttile[_tileoff]];
 			if (si != oldtilesptr[_tileoff])
 			{
 				oldtilesptr[_tileoff] = si;
@@ -1095,7 +1094,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 		int i;
 		volatile unsigned char al;
 
-		unsigned char far *src = MY_FP(tileseg, animtable[tilenum] + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+		unsigned char far *src = MY_FP(animtable[tilenum], 0 + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
 		unsigned char far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
 
 		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
