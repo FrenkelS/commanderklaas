@@ -242,6 +242,8 @@ void LoadGraphics(void)
 	segment_t tileseg;		// 16*16 tileset
 	void huge *spritebuffer;
 	int w, h;
+	uint8_t ts;
+	uint8_t tm;
 	uint8_t far *srcs;
 	uint8_t far *srcm;
 	uint8_t far *dsts;
@@ -311,7 +313,7 @@ void LoadGraphics(void)
 		planar2chunkymasked(spritetablecga[i * 2 + 0].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
 
 		// create shifted copy of the sprite
-		spritetablecga[i * 2 + 1].width  = (spritetable[i * 4].width * 8 / PIXELS_PER_BYTE) + 1; // TODO is + 1 always necessary?
+		spritetablecga[i * 2 + 1].width  = (spritetable[i * 4].width * 8 / PIXELS_PER_BYTE) + 1;
 		spritetablecga[i * 2 + 1].height = spritetable[i * 4].height;
 		spritetablecga[i * 2 + 1].shape  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
 		spritetablecga[i * 2 + 1].mask   = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
@@ -320,6 +322,10 @@ void LoadGraphics(void)
 		srcm = spritetablecga[i * 2 + 0].mask;
 		dsts = spritetablecga[i * 2 + 1].shape;
 		dstm = spritetablecga[i * 2 + 1].mask;
+
+		ts = 0x00;
+		tm = 0xff;
+
 		for (h = 0; h < spritetablecga[i * 2 + 0].height; h++)
 		{
 			uint8_t sp = 0x00;
@@ -335,6 +341,38 @@ void LoadGraphics(void)
 			}
 			*dsts++ = sp | 0x00;
 			*dstm++ = mp | 0x0f;
+			ts |= (sp | 0x00);
+			tm &= (mp | 0x0f);
+		}
+
+		if (ts == 0x00 && tm == 0xff)
+		{
+			uint8_t far *oldshape = spritetablecga[i * 2 + 1].shape;
+			uint8_t far *oldmask  = spritetablecga[i * 2 + 1].mask;
+
+			spritetablecga[i * 2 + 1].width--;
+			spritetablecga[i * 2 + 1].shape = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
+			spritetablecga[i * 2 + 1].mask  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
+
+			w = spritetablecga[i * 2 + 1].width;
+
+			srcs = oldshape;
+			srcm = oldmask;
+			dsts = spritetablecga[i * 2 + 1].shape;
+			dstm = spritetablecga[i * 2 + 1].mask;
+
+			for (h = 0; h < spritetablecga[i * 2 + 0].height; h++)
+			{
+				_fmemcpy(dsts, srcs, w);
+				_fmemcpy(dstm, srcm, w);
+				dsts += w;
+				dstm += w;
+				srcs += w + 1;
+				srcm += w + 1;
+			}
+
+			Z_FreePtr(oldshape);
+			Z_FreePtr(oldmask);
 		}
 	}
 
