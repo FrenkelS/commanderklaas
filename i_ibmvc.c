@@ -69,6 +69,12 @@ static boolean renderDirect;
 static uint8_t far *screenptr;
 static uint8_t far *drawptr;	// back buffer
 
+
+typedef enum {NOcard,MDAcard,CGAcard,PCjr,Tandy,EGAcard,MCGAcard,VGAcard} cardtype;
+
+static cardtype videocard;
+
+
 static uint16_t far *viewporttoplefttile;
 
 #define MAXTILES 700
@@ -82,17 +88,61 @@ static segment_t *animtabletable[4] =
 static segment_t *animtable;
 
 
-static boolean isCGA(void)
+static cardtype VideoID(void)
 {
-	return true;
+	union REGS regs;
+	uint8_t __far* fp;
+
+	regs.h.ah = 0x12;
+	regs.h.al = 0x00;
+	regs.h.bl = 0x32;
+	int86(0x10, &regs, &regs);
+
+	if (regs.h.al == 0x12)
+	{
+		regs.h.ah = 0x1a;
+		regs.h.al = 0x00;
+		regs.h.bl = 0;
+		int86(0x10, &regs, &regs);
+		return (0x0a <= regs.h.bl && regs.h.bl <= 0x0c) ? MCGAcard : VGAcard;
+	}
+
+	regs.h.ah = 0x12;
+	regs.h.bl = 0x10;
+	int86(0x10, &regs, &regs);
+	if (regs.h.bl & 3)
+		return EGAcard;
+
+	regs.h.ah = 0x0f;
+	int86(0x10, &regs, &regs);
+	if (regs.h.al == 7)
+		return MDAcard;
+
+	fp = MY_FP(0xffff, 0x000e + __djgpp_conventional_base);
+	if (*fp == 0xfd)
+		return PCjr;
+
+	if (*fp == 0xff)
+	{
+		fp = MY_FP(0xfc00, 0 + __djgpp_conventional_base);
+		if (*fp == 0x21)
+			return Tandy;
+	}
+
+	return CGAcard;
 }
 
 
 void CheckGraphicsCard(void)
 {
-	if (isCGA())
+	videocard = VideoID();
+	if (videocard == CGAcard)
 	{
 		puts("CGA card detected");
+	}
+	else if (videocard != MDAcard)
+	{
+		puts("CGA compatible card detected");
 	}
 	else
 	{
@@ -116,14 +166,33 @@ void SetPalette(const uint8_t far *pal)
 }
 
 
+static void I_SetPaletteNonCGA(uint8_t paletteRegisterNumber, uint8_t color)
+{
+	union REGS regs;
+
+	if (color > 7)
+		color |= 0x10;
+
+	regs.h.ah = 0x10;
+	regs.h.al = 0x00;
+	regs.h.bl = paletteRegisterNumber;
+	regs.h.bh = color;
+	int86(0x10, &regs, &regs);
+}
+
+
 void SetBorderColor(uint8_t borderColor)
 {
-	if (isCGA())
-	{
-		if (borderColor == 3)
-			borderColor = 0;
+	if (borderColor == 3)
+		borderColor = 0;
 
+	if (videocard == CGAcard)
+	{
 		outp(0x3d9, borderColor | 0x10);
+	}
+	else
+	{
+		I_SetPaletteNonCGA(0, borderColor);
 	}
 }
 
@@ -139,10 +208,14 @@ static void SetGraphicsMode(void)
 	regs.h.al = 4;
 	int86(0x10, &regs, &regs);
 
-	if (isCGA())
+	if (videocard == CGAcard)
 	{
 		outp(0x3d8, 0x0e); // mode control: 320x200 graphics mode, alternate red/cyan/white palette
 		outp(0x3d9, 0x10); // color control: brighter version of the current palette
+	}
+	else
+	{
+		I_SetPaletteNonCGA(2, 12);
 	}
 
 	drawptr = Z_MallocPtr(SCREENWIDTH * 256u);
@@ -465,7 +538,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 void FadeOut(void)
 {
-	if (isCGA())
+	if (videocard == CGAcard)
 	{
 		WaitVBL(1);
 
@@ -480,6 +553,26 @@ void FadeOut(void)
 
 		outp(0x3d8, 0x06); // mode control: Video Serializers Disabled
 	}
+	else
+	{
+		WaitVBL(1);
+
+		I_SetPaletteNonCGA(1, 11);
+		I_SetPaletteNonCGA(2, 12);
+		I_SetPaletteNonCGA(3, 15);
+
+		WaitVBL(17);
+
+		I_SetPaletteNonCGA(1, 3);
+		I_SetPaletteNonCGA(2, 4);
+		I_SetPaletteNonCGA(3, 7);
+
+		WaitVBL(8);
+
+		I_SetPaletteNonCGA(1, 0);
+		I_SetPaletteNonCGA(2, 0);
+		I_SetPaletteNonCGA(3, 0);
+	}
 }
 
 
@@ -491,7 +584,7 @@ void FadeOut(void)
 
 void FadeIn(void)
 {
-	if (isCGA())
+	if (videocard == CGAcard)
 	{
 		WaitVBL(1);
 
@@ -504,6 +597,26 @@ void FadeIn(void)
 		WaitVBL(8);
 
 		outp(0x3d9, 0x10); // color control: brighter version of the current palette
+	}
+	else
+	{
+		WaitVBL(1);
+
+		I_SetPaletteNonCGA(1, 0);
+		I_SetPaletteNonCGA(2, 0);
+		I_SetPaletteNonCGA(3, 0);
+
+		WaitVBL(8);
+
+		I_SetPaletteNonCGA(1, 3);
+		I_SetPaletteNonCGA(2, 4);
+		I_SetPaletteNonCGA(3, 7);
+
+		WaitVBL(8);
+
+		I_SetPaletteNonCGA(1, 11);
+		I_SetPaletteNonCGA(2, 12);
+		I_SetPaletteNonCGA(3, 15);
 	}
 }
 
