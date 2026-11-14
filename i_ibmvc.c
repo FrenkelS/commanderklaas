@@ -91,7 +91,7 @@ static segment_t *animtable;
 static cardtype VideoID(void)
 {
 	union REGS regs;
-	uint8_t __far* fp;
+	uint8_t far* fp;
 
 	regs.h.ah = 0x12;
 	regs.h.al = 0x00;
