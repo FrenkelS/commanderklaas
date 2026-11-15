@@ -36,6 +36,8 @@
 
 char	ch,str[80];	// scratch space
 
+soundtype soundmode;
+
 inputtype playermode[3];
 
 #ifdef OLDKEYBOARD

@@ -15,7 +15,6 @@ static void interrupt far (*oldint9)(void);
 #endif
 
 
-soundtype soundmode;
 static uint8_t far *SoundData;
 static int16_t far * volatile sndPtr; // Pointer to frequency of current sound
 static volatile uint8_t sndPriority; // current sound's priority
@@ -299,8 +298,6 @@ void StartupSound(void)
 	outp(0x40, 0x20);
 
 	_enable();
-
-	soundmode = spkr;
 }
 
 
