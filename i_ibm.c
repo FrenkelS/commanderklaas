@@ -16,7 +16,7 @@ static void interrupt far (*oldint9)(void);
 
 
 soundtype soundmode;
-uint8_t huge *SoundData;
+static uint8_t far *SoundData;
 static int16_t far * volatile sndPtr; // Pointer to frequency of current sound
 static volatile uint8_t sndPriority; // current sound's priority
 
@@ -272,6 +272,17 @@ static void interrupt far UpdateSPKR(void)
 
 void StartupSound(void)
 {
+#ifdef SOUNDSLINKED
+	{
+		extern char far _sounds[];
+		SoundData = _sounds;
+	}
+#else
+	strcpy(str, "SOUNDS.");
+	strcat(str, _extension);
+	SoundData = bloadin(str);
+#endif
+
 	sndPtr      = NULL;
 	sndPriority = 0;
 

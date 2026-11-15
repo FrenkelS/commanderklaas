@@ -1193,17 +1193,6 @@ int main(MAINARGS)
 #endif
 	LoadGraphics();
 
-#ifdef SOUNDSLINKED
-	{
-		extern char far _sounds[];
-		SoundData = _sounds;
-	}
-#else
-	strcpy(str, "SOUNDS.");
-	strcat(str, _extension);
-	SoundData = bloadin(str);
-#endif
-
 	InitRndT(true);
 	InitRnd(true);
 

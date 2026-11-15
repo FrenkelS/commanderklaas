@@ -73,7 +73,6 @@ typedef struct {char id[4];
 
 
 extern soundtype soundmode;
-extern uint8_t huge *SoundData;
 
 
 /*
