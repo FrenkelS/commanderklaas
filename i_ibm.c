@@ -5,7 +5,6 @@
 
 
 static volatile int NBKscan;
-volatile char keydown[128];
 
 
 #if defined __DJGPP__ 

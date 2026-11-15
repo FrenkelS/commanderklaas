@@ -42,6 +42,8 @@ inputtype playermode[3];
 
 #ifdef OLDKEYBOARD
 volatile boolean		keydown[128];
+#else
+volatile char keydown[128];
 #endif
 
 static int16_t JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
