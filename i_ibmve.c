@@ -85,8 +85,6 @@ static const unsigned int ylookup[264] =
 };
 
 
-spritetype image;
-spritetype huge *spritetable;
 static segment_t drawseg;
 static segment_t charseg;		// 8*8 tileset
 static pictype huge *pictable;

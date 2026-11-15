@@ -59,8 +59,6 @@ static const uint8_t ega2cga[16] =
 };
 
 
-spritetype image;
-spritetype huge *spritetable;
 static uint8_t far *chars;		// 8*8 tileset
 static pictype huge *pictable;
 

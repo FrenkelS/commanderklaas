@@ -208,7 +208,7 @@ typedef struct
 
 
 extern spritetype image;
-extern spritetype huge *spritetable;	// grfile headers
+extern spritetype far *spritetable;	// grfile headers
 
 extern void (*uservect)(void);
 

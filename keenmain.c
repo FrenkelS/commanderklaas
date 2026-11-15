@@ -37,6 +37,9 @@ drawtype tilelist[100];
 static drawtype *tilelistptr;
 uint16_t spritesshown, tilesshown;
 
+spritetype image;
+spritetype far *spritetable;
+
 uint16_t tics;
 uint32_t lasttimecount;
 
