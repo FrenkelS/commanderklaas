@@ -6,6 +6,8 @@
 =====================
 */
 #if defined __TURBOC__
+#include <io.h>
+
 #define _M_I86 1
 
 typedef unsigned char  uint8_t;
@@ -15,10 +17,18 @@ typedef   signed short  int16_t;
 typedef unsigned long  uint32_t;
 typedef   signed long   int32_t;
 
-#if __TURBOC__ < 0x0297
 #define PACKEDATTR_PRE
 #define PACKEDATTR_POST
 
+
+#if __TURBOC__ < 0x0297
+#define outpw outport
+
+void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
+#endif
+
+
+#if __TURBOC__ <= 0x0297
 #define _disable disable
 #define _enable  enable
 
@@ -27,13 +37,15 @@ typedef   signed long   int32_t;
 #define _dos_getvect getvect
 #define _dos_setvect setvect
 
-#define outpw outport
-
 #define _dos_freemem freemem
 int _dos_allocmem(unsigned int size, segment_t* seg);
-
-void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
 #endif
+
+
+#else
+// No Borland
+#include <stdint.h>
+#include <unistd.h>
 #endif
 
 
@@ -45,8 +57,6 @@ void _fmemcpy(void far *__dest, const void far *__src, size_t __n);
 =====================
 */
 #if defined __WATCOMC__
-#include <stdint.h>
-
 #define bioskey _bios_keybrd
 
 #define PACKEDATTR_PRE	_Packed
@@ -71,8 +81,6 @@ void hardresume(int __axret);
 =====================
 */
 #if defined __GNUC__
-#include <stdint.h>
-
 #define PACKEDATTR_PRE
 #define PACKEDATTR_POST __attribute__((packed))
 
@@ -112,7 +120,6 @@ void hardresume(int __axret);
 #if defined __DJGPP__
 #include <dpmi.h>
 #include <go32.h>
-#include <unistd.h>
 #include <sys/nearptr.h>
 
 #define _M_I386 1

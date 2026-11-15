@@ -27,7 +27,6 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdlib.h>
-#include <io.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>
