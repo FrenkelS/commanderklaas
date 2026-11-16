@@ -10,6 +10,9 @@
 
 #define _M_I86 1
 
+#define LITTLE_ENDIAN 1234
+#define BYTE_ORDER LITTLE_ENDIAN
+
 typedef unsigned char  uint8_t;
 typedef   signed char   int8_t;
 typedef unsigned short uint16_t;
@@ -59,6 +62,8 @@ int _dos_allocmem(unsigned int size, segment_t* seg);
 =====================
 */
 #if defined __WATCOMC__
+#include <endian.h>
+
 #define bioskey _bios_keybrd
 
 #define PACKEDATTR_PRE	_Packed
@@ -94,11 +99,31 @@ void hardresume(int __axret);
 /*
 =====================
 =
+= Atari ST
+=
+=====================
+*/
+#if defined __atarist__
+#include <endian.h>
+#include <support.h>
+
+#define itoa _ltoa
+#define ltoa _ltoa
+
+#define O_BINARY 0
+#endif
+
+
+/*
+=====================
+=
 = gcc-ia16
 =
 =====================
 */
 #if defined __IA16_SYS_MSDOS
+#include <machine/endian.h>
+
 #define bioskey _bios_keybrd
 
 #define _chain_intr(func) func()
@@ -122,6 +147,7 @@ void hardresume(int __axret);
 #if defined __DJGPP__
 #include <dpmi.h>
 #include <go32.h>
+#include <machine/endian.h>
 #include <sys/nearptr.h>
 
 #define _M_I386 1
@@ -188,6 +214,8 @@ _dos_setvect(vector, handler)
 #define MY_FP_OFF FP_OFF
 #endif
 
+void _ffread( void huge *ptr, long size, int n, FILE *fp);
+void _ffwrite(void huge *ptr, long size, int n, FILE *fp);
 #else
 #define MY_FP(seg, ofs) (void*)(((seg)<<4)+(ofs))
 
@@ -198,4 +226,24 @@ _dos_setvect(vector, handler)
 #define huge
 
 #define _fmemcpy memcpy
+#define _ffread  fread
+#define _ffwrite fwrite
+#endif
+
+
+/*
+=====================
+=
+= Endianness
+=
+=====================
+*/
+#if BYTE_ORDER == LITTLE_ENDIAN
+#define SHORT(x)	(x)
+#define LONG(x)		(x)
+#endif
+
+#if BYTE_ORDER == BIG_ENDIAN
+#define SHORT	__builtin_bswap16
+#define LONG	__builtin_bswap32
 #endif

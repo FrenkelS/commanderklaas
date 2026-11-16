@@ -339,11 +339,7 @@ void ReadLevel(int16_t number)
 {
 	void far *buffPtr;
 	int16_t i, handle;
-#if BIGBUFFERSIZE > 0x10000
-	int32_t size;
-#else
-	int16_t size;	// BUG: causes problems with level files larger than 32k
-#endif
+	off_t size;
 	char numbuf[4];
 	char filename[12];
 	struct stat fileinfo;

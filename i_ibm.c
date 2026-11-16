@@ -179,6 +179,56 @@ char NoBiosKey0Lo(void)
 }
 
 
+#if defined _M_I86
+#define BUFFERSIZE 512
+
+void _ffread(void huge *ptr, long size, int n, FILE *fp)
+{
+	char huge* dest = ptr;
+	char buffer[BUFFERSIZE];
+
+	size *= n;
+
+	while (size >= BUFFERSIZE)
+	{
+		fread(buffer, BUFFERSIZE, 1, fp);
+		_fmemcpy(dest, &buffer[0], BUFFERSIZE);
+		dest += BUFFERSIZE;
+		size -= BUFFERSIZE;
+	}
+
+	if (size > 0)
+	{
+		fread(buffer, size, 1, fp);
+		_fmemcpy(dest, &buffer[0], size);
+	}
+}
+
+
+void _ffwrite(void huge *ptr, long size, int n, FILE *fp)
+{
+	char huge* src = ptr;
+	char buffer[BUFFERSIZE];
+
+	size *= n;
+
+	while (size >= BUFFERSIZE)
+	{
+		_fmemcpy(&buffer[0], src, BUFFERSIZE);
+		src  += BUFFERSIZE;
+		size -= BUFFERSIZE;
+		fwrite(buffer, BUFFERSIZE, 1, fp);
+	}
+
+	if (size > 0)
+	{
+		_fmemcpy(&buffer[0], src, size);
+		fwrite(buffer, size, 1, fp);
+	}
+}
+#endif
+
+
 long getTimecount(void)
 {
 	return timecount;

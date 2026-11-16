@@ -525,33 +525,10 @@ void ClearKeys (void)
 ==============================================
 */
 
-#define BUFFERSIZE 512
-
-static void _ffread(void huge* ptr, long size, FILE* fp)
-{
-	char huge* dest = ptr;
-	char buffer[BUFFERSIZE];
-
-	while (size >= BUFFERSIZE)
-	{
-		fread(buffer, BUFFERSIZE, 1, fp);
-		_fmemcpy(dest, &buffer[0], BUFFERSIZE);
-		dest += BUFFERSIZE;
-		size -= BUFFERSIZE;
-	}
-
-	if (size > 0)
-	{
-		fread(buffer, size, 1, fp);
-		_fmemcpy(dest, &buffer[0], size);
-	}
-}
-
-
 void LoadFile(char *filename,char huge *buffer)
 {
 	int handle;
-	long length;
+	off_t length;
 	struct stat fileinfo;
 	FILE *fp;
 
@@ -561,7 +538,7 @@ void LoadFile(char *filename,char huge *buffer)
 	close(handle);
 
 	fp = fopen(filename, "rb");
-	_ffread(buffer, length, fp);
+	_ffread(buffer, length, 1, fp);
 	fclose(fp);
 }
 
@@ -576,31 +553,10 @@ void LoadFile(char *filename,char huge *buffer)
 ==============================================
 */
 
-static void _ffwrite(void huge* ptr, long size, FILE* fp)
-{
-	char huge* src = ptr;
-	char buffer[BUFFERSIZE];
-
-	while (size >= BUFFERSIZE)
-	{
-		_fmemcpy(&buffer[0], src, BUFFERSIZE);
-		src  += BUFFERSIZE;
-		size -= BUFFERSIZE;
-		fwrite(buffer, BUFFERSIZE, 1, fp);
-	}
-
-	if (size > 0)
-	{
-		_fmemcpy(&buffer[0], src, size);
-		fwrite(buffer, size, 1, fp);
-	}
-}
-
-
 void SaveFile(char *filename, void huge *buffer, long size)
 {
 	FILE *fp = fopen(filename, "wb");
-	_ffwrite(buffer, size, fp);
+	_ffwrite(buffer, size, 1, fp);
 	fclose(fp);
 }
 
@@ -620,7 +576,7 @@ void SaveFile(char *filename, void huge *buffer, long size)
 void huge *bloadin (char *filename)
 {
  int handle;
- long length;
+ off_t length;
  char huge *location;
  struct stat fileinfo;
 
@@ -869,7 +825,7 @@ void PrintInt (int val)
 long Verify(char *filename)
 {
  int handle;
- long size;
+ off_t size;
  struct stat fileinfo;
 
  if ((handle=open(filename,O_BINARY))==-1) return 0;
@@ -1074,7 +1030,9 @@ void huge * bloadinLZW(char *filename)
 
 	handle = open(filename, O_BINARY);	// BUG? result isn't checked!
 	read(handle, &length, sizeof(length));
+	length = LONG(length);
 	read(handle, &lzw_maxcodelen, sizeof(lzw_maxcodelen));
+	lzw_maxcodelen = SHORT(lzw_maxcodelen);
 	close(handle);	// BUG? why close and then re-open the file?
 
 	lzw_dest = Z_MallocPtr(length);	// this quits if allocation failed
