@@ -1063,7 +1063,8 @@ static void LZW_Decompress(void);
 void huge * bloadinLZW(char *filename)
 {
 	int handle;
-	long length, complength;
+	int32_t length;
+	off_t complength;
 	char huge *dest;
 	char huge *buffer;
 	struct stat fileinfo;

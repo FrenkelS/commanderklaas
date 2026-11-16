@@ -17,6 +17,8 @@ typedef   signed short  int16_t;
 typedef unsigned long  uint32_t;
 typedef   signed long   int32_t;
 
+typedef long off_t;
+
 #define PACKEDATTR_PRE
 #define PACKEDATTR_POST
 
