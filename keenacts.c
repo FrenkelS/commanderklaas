@@ -2838,7 +2838,9 @@ exittype LevelLoop(int16_t currentlevel)
 #elif VERSION == VER_100
 	LevelDone = cheatmode = 0;
 #else
-	LevelDone = cheatmode = ankhtime = 0;
+	ankhtime  = 0;
+	cheatmode = false;
+	LevelDone = ex_nothing; 
 #endif
 
 	LoadLevel(currentlevel);
