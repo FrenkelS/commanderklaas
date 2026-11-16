@@ -1,3 +1,5 @@
+#include <mint/osbind.h>
+
 #include "keendef.h"
 
 
@@ -16,6 +18,9 @@ typedef struct {
 
 static pictypeatarist pictableatarist[NUMPICS];
 
+static int16_t oldrez;
+static int16_t oldcolors[16];
+static uint8_t *physbase;
 
 static uint8_t far *chars;		// 8*8 tileset
 static pictype huge *pictable;
@@ -23,6 +28,30 @@ static pictype huge *pictable;
 static boolean renderDirect;
 
 static uint8_t drawptr[SCREENWIDTH * 256u];	// back buffer
+
+
+static segment_t oldtiles[BIGPORTSIZE];
+
+
+static const int16_t palette[16] =
+{
+	0x000, // black
+	0x005, // blue
+	0x050, // green
+	0x055, // cyan
+	0x500, // red
+	0x505, // magenta
+	0x520, // brown
+	0x555, // light gray
+	0x222, // dark gray
+	0x227, // light blue
+	0x272, // light green
+	0x277, // light cyan
+	0x722, // light red
+	0x727, // light magenta
+	0x772, // yellow
+	0x777  // white
+};
 
 
 void CheckGraphicsCard(void)
@@ -49,8 +78,27 @@ void SetBorderColor(uint8_t borderColor)
 
 static void SetGraphicsMode(void)
 {
-	// TODO
+	int c;
+
+	oldrez = Getrez();
+	Setscreen(-1L, -1L, 0);
+
+	for (c = 0; c < 16; c++)
+		oldcolors[c] = Setcolor(c, palette[c]);
+
+	physbase = Physbase();
+
 	renderDirect = true;
+}
+
+
+void ShutdownGraphics(void)
+{
+	int c;
+
+	Setscreen(-1L, -1L, oldrez);
+	for (c = 0; c < 16; c++)
+		Setcolor(c, oldcolors[c]);
 }
 
 
@@ -78,7 +126,7 @@ void LoadGraphics(void)
 	strcat(filename, _extension);
 
 #ifdef USE_LZW
-	if (grhead->compression)
+	if (SHORT(grhead->compression))
 		latchbuffer = bloadinLZW(filename);
 	else
 #endif
@@ -90,14 +138,28 @@ void LoadGraphics(void)
 	// TODO tileseg = Z_MallocSeg((uint32_t)grhead->numTile16s * TILE_SIZE);
 	// TODO planar2chunky(MY_FP(tileseg, 0), MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
 
-	pictable = MY_FP(MY_FP_SEG(grhead), grhead->picinfoOff);
+	pictable = MY_FP(MY_FP_SEG(grhead), SHORT(grhead->picinfoOff));
 
-	for (i = 0; i < grhead->numPics; i++)
+	for (i = 0; i < SHORT(grhead->numPics); i++)
 	{
-		pictableatarist[i].width  = pictable[i].width * 8 / PIXELS_PER_BYTE;
-		pictableatarist[i].height = pictable[i].height;
-		pictableatarist[i].shape  = Z_MallocPtr(pictableatarist[i].width * pictableatarist[i].height);
-		// TODO planar2chunky(pictableatarist[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + grhead->offPics / 16, pictable[i].shapeoff), grhead->latchsize, pictable[i].width * pictable[i].height);
+		uint8_t *src;
+		uint8_t *dst;
+		pictableatarist[i].width  = SHORT(pictable[i].width);
+		pictableatarist[i].height = SHORT(pictable[i].height);
+		pictableatarist[i].shape  = Z_MallocPtr(pictableatarist[i].width * pictableatarist[i].height * 4);
+
+		src = MY_FP(MY_FP_SEG(latchbuffer) + LONG(grhead->offPics) / 16, SHORT(pictable[i].shapeoff));
+		dst = pictableatarist[i].shape;
+		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
+		src += LONG(grhead->latchsize);
+		dst += pictableatarist[i].width * pictableatarist[i].height;
+		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
+		src += LONG(grhead->latchsize);
+		dst += pictableatarist[i].width * pictableatarist[i].height;
+		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
+		src += LONG(grhead->latchsize);
+		dst += pictableatarist[i].width * pictableatarist[i].height;
+		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
 	}
 
 	// latch buffer is no longer needed:
@@ -109,7 +171,8 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
+	// TODO DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
+	DrawPic(15, 76, ONEMOMENPIC);
 
 	// TODO strcpy(filename, "EGASPRIT.");
 	// TODO strcat(filename, _extension);
@@ -121,7 +184,7 @@ void LoadGraphics(void)
 //#endif
 //		spritebuffer = bloadin(filename);
 //
-//	spritetable = MY_FP(MY_FP_SEG(grhead), grhead->sprinfoOff);
+	spritetable = MY_FP(MY_FP_SEG(grhead), SHORT(grhead->sprinfoOff));
 //
 //	for (i = 0; i < grhead->numSprites; i++)
 //	{
@@ -187,10 +250,28 @@ void LoadGraphics(void)
 
 void DrawPic(int xcoord, int ycoord, int picnum)
 {
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(picnum);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	int w, h, p;
+	uint8_t far *src = pictableatarist[picnum].shape;
+
+	if (renderDirect)
+	{
+		for (p = 0; p < 4; p++)
+		{
+			for (h = 0; h < pictableatarist[picnum].height; h++)
+			{
+				for (w = 0; w < pictableatarist[picnum].width; w++)
+				{
+					uint8_t far *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
+					dst += p * 2;
+					*dst = *src++;
+				}
+			}
+		}
+	}
+	else
+	{
+		Quit("Implement me: %s %i", __FILE__, __LINE__);
+	}
 }
 
 
@@ -202,7 +283,27 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 void FadeOut(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	int i, k;
+
+	for (k = 0; k < 3; k++) // TODO 8
+	{
+		WaitVBL(3);
+
+		for (i = 0; i < 16; i++)
+		{
+			int c = palette[i];
+			int r = ((c >> 8) & 7) - k;
+			int g = ((c >> 4) & 7) - k;
+			int b = ((c >> 0) & 7) - k;
+
+			if (r < 0) r = 0;
+			if (g < 0) g = 0;
+			if (b < 0) b = 0;
+
+			c = (r << 8) | (g << 4) | (b << 0);
+			Setcolor(i, c);
+		}
+	}
 }
 
 
@@ -220,7 +321,7 @@ void FadeIn(void)
 
 void clearPageCounter(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// Do nothing
 }
 
 
@@ -247,7 +348,7 @@ void RF_Refresh(void)
 
 void RF_ForceRefresh(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	memset(oldtiles, 0xff, sizeof(oldtiles));
 }
 
 

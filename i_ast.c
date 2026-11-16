@@ -1,3 +1,5 @@
+#include <mint/osbind.h>
+
 #include "keendef.h"
 
 
@@ -9,7 +11,18 @@
 
 void StartupKbd(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
+}
+
+
+//========
+//
+// ShutdownKbd
+//
+//========
+
+static void ShutdownKbd(void)
+{
 }
 
 
@@ -70,7 +83,7 @@ unsigned int getTimecountAsUint16_t(void)
 void setTimecount(long tc)
 {
 	UNUSED(tc);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -86,7 +99,18 @@ void setTimecount(long tc)
 
 void StartupSound(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
+}
+
+
+//========
+//
+// ShutdownSound
+//
+//========
+
+static void ShutdownSound(void)
+{
 }
 
 
@@ -154,8 +178,8 @@ void WaitEndSound(void)
 
 void WaitVBL(int num)
 {
-	UNUSED(num);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	while (num--)
+		Vsync();
 }
 
 
@@ -297,7 +321,7 @@ void far *normalizeFarPointer(void far *ptr)
 
 unsigned long GetSystemTime(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 	return 0;
 }
 
@@ -325,12 +349,15 @@ int ErrorHandler(void)
 =====================
 */
 
+void ShutdownGraphics(void);
+
 void Quit(char *error, ...)
 {
+	ShutdownGraphics();
+
 	if (!*error)
 	{
 		SaveCtrls();
-		exit(0);
 	}
 	else
 	{
@@ -338,6 +365,16 @@ void Quit(char *error, ...)
 		va_start(argptr, error);
 		vprintf(error, argptr);
 		va_end(argptr);
-		exit(1);
 	}
+
+	if (KBDstarted)
+	{
+		ShutdownKbd();
+	}
+	if (SNDstarted)
+	{
+		ShutdownSound();
+	}
+
+	exit(0);
 }
