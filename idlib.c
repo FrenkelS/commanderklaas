@@ -1245,11 +1245,12 @@ void RLEExpand(unsigned char far *src, unsigned char far *dst)
 
 void RLEWExpand(uint16_t far *source, uint16_t far *dest)
 {
-  long length;
-  unsigned int value,count,i;
+  int32_t length;
+  uint16_t value,count,i;
   uint16_t far *end;
 
-  length = *(long far *)source;
+  length = *(int32_t far *)source;
+  length = LONG(length);
   end = dest + (length)/2;
 
   source+=2;		// skip length words
@@ -1259,6 +1260,7 @@ void RLEWExpand(uint16_t far *source, uint16_t far *dest)
   do
   {
     value = *source++;
+    value = SHORT(value);
     if (value != RLETAG)
     //
     // uncompressed
@@ -1271,6 +1273,9 @@ void RLEWExpand(uint16_t far *source, uint16_t far *dest)
     //
       count = *source++;
       value = *source++;
+
+      count = SHORT(count);
+      value = SHORT(value);
 
       for (i=1;i<=count;i++)
         *dest++ = value;

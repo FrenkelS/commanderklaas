@@ -68,8 +68,9 @@ char NoBiosKey0Lo(void)
 
 long getTimecount(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return 0;
+	static long timecount;
+	// TODO
+	return timecount++;
 }
 
 

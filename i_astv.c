@@ -285,7 +285,7 @@ void FadeOut(void)
 {
 	int i, k;
 
-	for (k = 0; k < 3; k++) // TODO 8
+	for (k = 0; k < 8; k++)
 	{
 		WaitVBL(3);
 
@@ -325,6 +325,18 @@ void clearPageCounter(void)
 }
 
 
+//====================
+//
+// VidRefresh
+//
+//====================
+
+static void VidRefresh(int pox, int poy)
+{
+	Quit("Implement me: %s %i", __FILE__, __LINE__);
+}
+
+
 /*
 =====================
 =
@@ -335,7 +347,16 @@ void clearPageCounter(void)
 
 void RF_Refresh(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	register int16_t *ptr;
+
+	VidRefresh(originx >> 8, originy >> 8);
+	ptr = coverlist;
+
+	while (ptr < coverlistptr)
+	{
+		oldtiles[*ptr] = -1;
+		ptr++;
+	}
 }
 
 
