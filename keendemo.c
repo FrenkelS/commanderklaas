@@ -199,7 +199,7 @@ void DemoLoop(void)
 {
 	char scorefile[13] = "SCORES.";
 	char names[3][15] = {"Yorpy","Gargile","Zzapp!"};
-	int16_t i;
+	int i;
 
 	strcat(scorefile, _extension);
 	strcat(helpfile, _extension);
@@ -213,7 +213,7 @@ void DemoLoop(void)
 	PrepareText(helptextPtr = bloadin(helpfile));
 	PrepareText(storytxtPtr = bloadin(storyfile));
 #if VERSION >= VER_100
-	PrepareText(endtextPtr = bloadin(endfile));
+	PrepareText(endtextPtr  = bloadin(endfile));
 	PrepareText(previewsPtr = bloadin(previewfile));
 #endif
 #else
@@ -225,7 +225,7 @@ void DemoLoop(void)
 
 		PrepareText(helptextPtr = helptext);
 		PrepareText(storytxtPtr = storytxt);
-		PrepareText(endtextPtr = endtext);
+		PrepareText(endtextPtr  = endtext);
 		PrepareText(previewsPtr = previews);
 	}
 #endif
@@ -243,7 +243,8 @@ void DemoLoop(void)
 	if (access(scorefile, 0) != 0)
 	{
 		// highscore file doesn't exist, use defaults:
-		for (i=0; i<7; i++)
+		highscoretype tmphighscores;
+		for (i = 0; i < HIGHSCORE_NUMENTRIES; i++)
 		{
 			highscores.scores[i] = 100;
 #if VERSION >= VER_100
@@ -251,17 +252,45 @@ void DemoLoop(void)
 			highscores.citiesSaved[i] = 0;
 #endif
 			strcpy(highscores.names[i], names[i%3]);
-			highscores.gotJoystick[i] = false;
-			highscores.gotBattery[i] = false;
-			highscores.gotVacuum[i] = false;
+			highscores.gotJoystick[i]  = false;
+			highscores.gotBattery[i]   = false;
+			highscores.gotVacuum[i]    = false;
 			highscores.gotEverclear[i] = false;
 		}
-		SaveFile(scorefile, (char huge *)&highscores, sizeof(highscores));
+
+		tmphighscores = highscores;
+		for (i = 0; i < HIGHSCORE_NUMENTRIES; i++)
+		{
+			tmphighscores.scores[i]       = LONG(tmphighscores.scores[i]);
+			tmphighscores.gotJoystick[i]  = SHORT(tmphighscores.gotJoystick[i]);
+			tmphighscores.gotBattery[i]   = SHORT(tmphighscores.gotBattery[i]);
+			tmphighscores.gotEverclear[i] = SHORT(tmphighscores.gotEverclear[i]);
+			tmphighscores.gotVacuum[i]    = SHORT(tmphighscores.gotVacuum[i]);
+#if VERSION >= VER_100
+			tmphighscores.citiesSaved[i]  = SHORT(tmphighscores.citiesSaved[i]);
+			tmphighscores._unused[i]      = SHORT(tmphighscores._unused[i]);
+#endif
+		}
+
+		SaveFile(scorefile, (char huge *)&tmphighscores, sizeof(tmphighscores));
 	}
 	else
 	{
 		// highscore file exists, read it:
 		LoadFile(scorefile, (char huge *)&highscores);
+
+		for (i = 0; i < HIGHSCORE_NUMENTRIES; i++)
+		{
+			highscores.scores[i]       = LONG(highscores.scores[i]);
+			highscores.gotJoystick[i]  = SHORT(highscores.gotJoystick[i]);
+			highscores.gotBattery[i]   = SHORT(highscores.gotBattery[i]);
+			highscores.gotEverclear[i] = SHORT(highscores.gotEverclear[i]);
+			highscores.gotVacuum[i]    = SHORT(highscores.gotVacuum[i]);
+#if VERSION >= VER_100
+			highscores.citiesSaved[i]  = SHORT(highscores.citiesSaved[i]);
+			highscores._unused[i]      = SHORT(highscores._unused[i]);
+#endif
+		}
 	}
 
 	FadeOut();	// fade out the "one moment" pic
