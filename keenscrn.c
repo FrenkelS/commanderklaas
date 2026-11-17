@@ -1810,7 +1810,7 @@ boolean CheckMapKeenTiles(int16_t num, objtype *ob, int16_t spotX, int16_t spotY
 		Print("Your ship is missing\nthese parts:\n\n\n\n\n");
 		Print("    GO GET THEM!\n");
 		Print("   press a ");
-		switch (playermode[1])
+		switch (ctrls.playermode[1])
 		{
 		case keyboard:
 			Print("key:");
@@ -1989,7 +1989,7 @@ boolean CheckMapKeenTiles(int16_t num, objtype *ob, int16_t spotX, int16_t spotY
 		}
 		sy = y + 4;
 		Print("\n         press a ");
-		switch (playermode[1])
+		switch (ctrls.playermode[1])
 		{
 		case keyboard:
 			Print("key:");

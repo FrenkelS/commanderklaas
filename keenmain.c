@@ -536,7 +536,7 @@ boolean DoFkeys(void)
 	int16_t i = 0;
 
 #if (VERSION >= VER_100) && (VERSION <= VER_120)
-	if (joystickok && playermode[1] != joystick1 && JoyButton())
+	if (joystickok && ctrls.playermode[1] != joystick1 && JoyButton())
 	{
 		while (JoyButton());
 		key = KEY_F4;
@@ -545,10 +545,12 @@ boolean DoFkeys(void)
 	NoBiosKey1();
 #endif
 
+#if VERSION <= VER_120
 	if (key == 0)	//useless in v1.3+ (key is an array, this checks if the address of the array is 0)
 	{
 		return false;
 	}
+#endif
 
 	oldtime = getTimecount();
 #if VERSION <= VER_120
@@ -578,11 +580,11 @@ boolean DoFkeys(void)
 		ch = toupper(GetChar());
 		if (ch == 'N')
 		{
-			soundmode = off;
+			ctrls.soundmode = off;
 		}
 		else if (ch == 'Y')
 		{
-			soundmode = spkr;
+			ctrls.soundmode = spkr;
 		}
 		i++;
 		break;
@@ -1206,7 +1208,7 @@ int main(MAINARGS)
 	KBDstarted = true;
 
 	LoadCtrls();
-	playermode[1] = keyboard;	// always start in keyboard mode (in case joystick is no longer present, I guess)
+	ctrls.playermode[1] = keyboard;	// always start in keyboard mode (in case joystick is no longer present, I guess)
 
 	levelheader = (LevelDef far *)Z_MallocPtr(BIGBUFFERSIZE);
 #if VERSION <= VER_100

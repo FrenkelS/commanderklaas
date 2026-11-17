@@ -72,9 +72,6 @@ typedef struct {char id[4];
 		unsigned int freqdata[];} SPKRtable;
 
 
-extern soundtype soundmode;
-
-
 /*
 ============================================================================
 
@@ -105,10 +102,6 @@ typedef enum BIOSKEY {
 #define CHAR_ENTER 13
 
 typedef enum {keyboard,mouse,joystick1,joystick2} inputtype;
-
-extern inputtype playermode[3];	// 1&2 are used, 0 is just space
-
-extern uint8_t		key[8];	// scan codes for key control
 
 
 int JoyButton (void);
@@ -212,7 +205,6 @@ extern spritetype far *spritetable;	// grfile headers
 
 extern void (*uservect)(void);
 
-extern int16_t			MouseSensitivity;
 
 /*
 ============================================================================
@@ -269,6 +261,23 @@ extern int16_t mapwwide,mapheight;
 //
 #define SETTILE(x,y,plane,value) *(mapplane[plane]+((y)*mapwwide+(x)))=value
 #define GETTILE(x,y,plane) (*(mapplane[plane]+((y)*mapwwide+(x)) ))
+
+
+typedef struct {
+	int16_t soundmode;
+	int16_t playermode[3];	// 1&2 are used, 0 is just space
+	int16_t JoyXlow[3];		// 1&2 are used, 0 is just space
+	int16_t JoyYlow[3];		// 1&2 are used, 0 is just space
+	int16_t JoyXhigh[3];	// 1&2 are used, 0 is just space
+	int16_t JoyYhigh[3];	// 1&2 are used, 0 is just space
+	int16_t MouseSensitivity;
+	uint8_t key[8];			// scan codes for key control
+	uint8_t keyB1;
+	uint8_t keyB2;
+} ctrlstype;
+
+
+extern ctrlstype ctrls;
 
 
 void LoadCtrls (void);

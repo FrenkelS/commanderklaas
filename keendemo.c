@@ -2041,12 +2041,12 @@ boolean MainMenuLoop(int16_t screen)
 
 			c = NoBiosKey1() & 0xFF;
 
-			if (c && playermode[1] != keyboard)	// this seems odd
+			if (c && ctrls.playermode[1] != keyboard)	// this seems odd
 			{
 				ctrl.button1 = true;
 			}
 
-			if ((c == ' ' || c == '\r') && playermode[1] == keyboard)
+			if ((c == ' ' || c == '\r') && ctrls.playermode[1] == keyboard)
 			{
 				ctrl.button1 = true;
 			}
@@ -2184,7 +2184,7 @@ void DrawMainMenu(void)
 	Print("   Restart Demo\n\n");
 #endif
 	Print("Use the ");
-	switch (playermode[1])
+	switch (ctrls.playermode[1])
 	{
 	case keyboard:
 		Print("arrows");

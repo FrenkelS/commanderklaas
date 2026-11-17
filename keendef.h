@@ -83,6 +83,7 @@ VERIFY_SIZE(grheadtype, 54);
 VERIFY_SIZE(grheadtype, 48);
 #endif
 VERIFY_SIZE(LevelDef, 16);
+VERIFY_SIZE(ctrlstype, 44);
 
 /*
 =============================================================================

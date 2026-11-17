@@ -36,9 +36,7 @@
 
 char	ch,str[80];	// scratch space
 
-soundtype soundmode;
-
-inputtype playermode[3];
+ctrlstype ctrls;
 
 #ifdef OLDKEYBOARD
 volatile boolean		keydown[128];
@@ -46,12 +44,6 @@ volatile boolean		keydown[128];
 volatile char keydown[128];
 #endif
 
-static int16_t JoyXlow [3], JoyXhigh [3], JoyYlow [3], JoyYhigh [3]; // 1&2 are used, 0 is just space
-
-int16_t MouseSensitivity;
-
-uint8_t key[8];
-static uint8_t keyB1,keyB2;
 
 #ifdef OLDKEYBOARD
 void interrupt far (*oldint9)(void) = NULL;
@@ -157,11 +149,11 @@ void CalibrateJoy (int joynum)
 
 	dx=(xh-xl) / 4;
 	dy=(yh-yl) / 4;
-	JoyXlow[joynum]=xl+dx;
-	JoyXhigh[joynum]=xh-dx;
-	JoyYlow[joynum]=yl+dy;
-	JoyYhigh[joynum]=yh-dy;
-	playermode[1]=joystick1;
+	ctrls.JoyXlow[ joynum]= xl + dx;
+	ctrls.JoyXhigh[joynum]= xh - dx;
+	ctrls.JoyYlow[ joynum]= yl + dy;
+	ctrls.JoyYhigh[joynum]= yh - dy;
+	ctrls.playermode[1] = joystick1;
 
 done:
 	ClearKeys();
@@ -279,14 +271,14 @@ void CalibrateKeys (void)
   {
     sx=26;
     sy=i+7;
-    printscan (key[i]);
+    printscan(ctrls.key[i]);
   }
   sx=26;
   sy=15;
-  printscan (keyB1);
+  printscan(ctrls.keyB1);
   sx=26;
   sy=16;
-  printscan (keyB2);
+  printscan(ctrls.keyB2);
 
   do
   {
@@ -309,11 +301,11 @@ void CalibrateKeys (void)
     ClearKeys();
     Print("\r                  ");
     if (select<8)
-      key[select]=new;
+      ctrls.key[select] = new;
     if (select==8)
-      keyB1=new;
+      ctrls.keyB1 = new;
     if (select==9)
-      keyB2=new;
+      ctrls.keyB2 = new;
     sy=select+7;
     sx=26;
     Print("        ");
@@ -321,7 +313,7 @@ void CalibrateKeys (void)
     printscan (new);
     ch='0';				// so the loop continues
   } while (ch>='0' && ch<='9');
-  playermode[1]=keyboard;
+  ctrls.playermode[1] = keyboard;
 }
 
 //=========================================================================
@@ -340,31 +332,31 @@ static ControlStruct ControlKBD ()
      ymove=0;
  ControlStruct action;
 
- if (keydown [key[north]])
+ if (keydown[ctrls.key[north]])
   ymove=-1;
- if (keydown [key[east]])
+ if (keydown[ctrls.key[east]])
   xmove=1;
- if (keydown [key[south]])
+ if (keydown[ctrls.key[south]])
   ymove=1;
- if (keydown [key[west]])
+ if (keydown[ctrls.key[west]])
   xmove=-1;
 
- if (keydown [key[northeast]])
+ if (keydown[ctrls.key[northeast]])
  {
    ymove=-1;
    xmove=1;
  }
- if (keydown [key[northwest]])
+ if (keydown[ctrls.key[northwest]])
  {
    ymove=-1;
    xmove=-1;
  }
- if (keydown [key[southeast]])
+ if (keydown[ctrls.key[southeast]])
  {
    ymove=1;
    xmove=1;
  }
- if (keydown [key[southwest]])
+ if (keydown[ctrls.key[southwest]])
  {
    ymove=1;
    xmove=-1;
@@ -383,8 +375,8 @@ static ControlStruct ControlKBD ()
    case  4: action.dir = southeast; break;
  }
 
- action.button1 = keydown [keyB1];
- action.button2 = keydown [keyB2];
+ action.button1 = keydown[ctrls.keyB1];
+ action.button2 = keydown[ctrls.keyB2];
 
  return (action);
 }
@@ -409,17 +401,17 @@ static ControlStruct ControlJoystick (int joynum)
  ReadJoystick (joynum,&joyx,&joyy);
  if ( (joyx>500) | (joyy>500) )
  {
-   joyx=JoyXlow [joynum] + 1;	/* no joystick connected, do nothing */
-   joyy=JoyYlow [joynum] + 1;
+   joyx = ctrls.JoyXlow[joynum] + 1;	/* no joystick connected, do nothing */
+   joyy = ctrls.JoyYlow[joynum] + 1;
  }
 
- if (joyx > JoyXhigh [joynum])
+ if (joyx > ctrls.JoyXhigh[joynum])
    xmove = 1;
- else if (joyx < JoyXlow [joynum])
+ else if (joyx < ctrls.JoyXlow[joynum])
    xmove = -1;
- if (joyy > JoyYhigh [joynum])
+ if (joyy > ctrls.JoyYhigh[joynum])
    ymove = 1;
- else if (joyy < JoyYlow [joynum])
+ else if (joyy < ctrls.JoyYlow[joynum])
    ymove = -1;
 
  switch (ymove*3+xmove)
@@ -464,7 +456,7 @@ ControlStruct ControlPlayer (int player)
 {
  ControlStruct ret;
 
-   switch (playermode[player])
+   switch (ctrls.playermode[player])
    {
      case keyboard : ret = ControlKBD (); break;
      case mouse    : ret = ControlMouse (); break;
@@ -907,8 +899,6 @@ char *_extension = "PCR";
 void LoadCtrls (void)
 {
   int handle;
-  int16_t tmpenum;
-  int16_t tmpenums[3];
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
@@ -917,53 +907,56 @@ void LoadCtrls (void)
   // set up default control panel settings
   //
   {
-    soundmode=spkr;
-    playermode[1] = keyboard;
-    playermode[2] = joystick1;
+    ctrls.soundmode = spkr;
+    ctrls.playermode[1] = keyboard;
+    ctrls.playermode[2] = joystick1;
 
-    JoyXlow [1] = JoyXlow [2] = 20;
-    JoyXhigh[1] = JoyXhigh[2] = 60;
-    JoyYlow [1] = JoyYlow [2] = 20;
-    JoyYhigh[1] = JoyYhigh[2] = 60;
-    MouseSensitivity = 5;
+    ctrls.JoyXlow [1] = ctrls.JoyXlow [2] = 20;
+    ctrls.JoyXhigh[1] = ctrls.JoyXhigh[2] = 60;
+    ctrls.JoyYlow [1] = ctrls.JoyYlow [2] = 20;
+    ctrls.JoyYhigh[1] = ctrls.JoyYhigh[2] = 60;
+    ctrls.MouseSensitivity = 5;
 
-    key[0] = 0x48;
-    key[1] = 0x49;
-    key[2] = 0x4d;
-    key[3] = 0x51;
-    key[4] = 0x50;
-    key[5] = 0x4f;
-    key[6] = 0x4b;
-    key[7] = 0x47;
-    keyB1 = 0x1d;
-    keyB2 = 0x38;
+    ctrls.key[0] = 0x48;
+    ctrls.key[1] = 0x49;
+    ctrls.key[2] = 0x4d;
+    ctrls.key[3] = 0x51;
+    ctrls.key[4] = 0x50;
+    ctrls.key[5] = 0x4f;
+    ctrls.key[6] = 0x4b;
+    ctrls.key[7] = 0x47;
+    ctrls.keyB1  = 0x1d;
+    ctrls.keyB2  = 0x38;
   }
   else
   {
-    read(handle, &tmpenum, sizeof(tmpenum));
-    soundmode = tmpenum;
-    read(handle, &tmpenums, sizeof(tmpenums));
-    playermode[0] = tmpenums[0];
-    playermode[1] = tmpenums[1];
-    playermode[2] = tmpenums[2];
-    read(handle, &JoyXlow, sizeof(JoyXlow));
-    read(handle, &JoyYlow, sizeof(JoyYlow));
-    read(handle, &JoyXhigh, sizeof(JoyXhigh));
-    read(handle, &JoyYhigh, sizeof(JoyYhigh));
-    read(handle, &MouseSensitivity, sizeof(MouseSensitivity));
-    read(handle, &key, sizeof(key));
-    read(handle, &keyB1, sizeof(keyB1));
-    read(handle, &keyB2, sizeof(keyB2));
-
+    read(handle, &ctrls, sizeof(ctrls));
     close(handle);
+
+    ctrls.soundmode        = SHORT(ctrls.soundmode);
+    ctrls.playermode[0]    = SHORT(ctrls.playermode[0]);
+    ctrls.playermode[1]    = SHORT(ctrls.playermode[1]);
+    ctrls.playermode[2]    = SHORT(ctrls.playermode[2]);
+    ctrls.JoyXlow[0]       = SHORT(ctrls.JoyXlow[0]);
+    ctrls.JoyXlow[1]       = SHORT(ctrls.JoyXlow[1]);
+    ctrls.JoyXlow[2]       = SHORT(ctrls.JoyXlow[2]);
+    ctrls.JoyYlow[0]       = SHORT(ctrls.JoyYlow[0]);
+    ctrls.JoyYlow[1]       = SHORT(ctrls.JoyYlow[1]);
+    ctrls.JoyYlow[2]       = SHORT(ctrls.JoyYlow[2]);
+    ctrls.JoyXhigh[0]      = SHORT(ctrls.JoyXhigh[0]);
+    ctrls.JoyXhigh[1]      = SHORT(ctrls.JoyXhigh[1]);
+    ctrls.JoyXhigh[2]      = SHORT(ctrls.JoyXhigh[2]);
+    ctrls.JoyYhigh[0]      = SHORT(ctrls.JoyYhigh[0]);
+    ctrls.JoyYhigh[1]      = SHORT(ctrls.JoyYhigh[1]);
+    ctrls.JoyYhigh[2]      = SHORT(ctrls.JoyYhigh[2]);
+    ctrls.MouseSensitivity = SHORT(ctrls.MouseSensitivity);
   }
 }
 
 void SaveCtrls (void)
 {
   int handle;
-  int16_t tmpenum;
-  int16_t tmpenums[3];
+  ctrlstype tmpctrls;
 
   strcpy (str,"CTLPANEL.");
   strcat (str,_extension);
@@ -971,21 +964,25 @@ void SaveCtrls (void)
   if ((handle = open(str, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC, S_IREAD | S_IWRITE)) == -1)
     return;
 
-  tmpenum = soundmode;
-  write(handle, &tmpenum, sizeof(tmpenum));
-  tmpenums[0] = playermode[0];
-  tmpenums[1] = playermode[1];
-  tmpenums[2] = playermode[2];
-  write(handle, &tmpenums, sizeof(tmpenums));
-  write(handle, &JoyXlow, sizeof(JoyXlow));
-  write(handle, &JoyYlow, sizeof(JoyYlow));
-  write(handle, &JoyXhigh, sizeof(JoyXhigh));
-  write(handle, &JoyYhigh, sizeof(JoyYhigh));
-  write(handle, &MouseSensitivity, sizeof(MouseSensitivity));
-  write(handle, &key, sizeof(key));
-  write(handle, &keyB1, sizeof(keyB1));
-  write(handle, &keyB2, sizeof(keyB2));
-
+  tmpctrls = ctrls;
+  tmpctrls.soundmode        = SHORT(tmpctrls.soundmode);
+  tmpctrls.playermode[0]    = SHORT(tmpctrls.playermode[0]);
+  tmpctrls.playermode[1]    = SHORT(tmpctrls.playermode[1]);
+  tmpctrls.playermode[2]    = SHORT(tmpctrls.playermode[2]);
+  tmpctrls.JoyXlow[0]       = SHORT(tmpctrls.JoyXlow[0]);
+  tmpctrls.JoyXlow[1]       = SHORT(tmpctrls.JoyXlow[1]);
+  tmpctrls.JoyXlow[2]       = SHORT(tmpctrls.JoyXlow[2]);
+  tmpctrls.JoyYlow[0]       = SHORT(tmpctrls.JoyYlow[0]);
+  tmpctrls.JoyYlow[1]       = SHORT(tmpctrls.JoyYlow[1]);
+  tmpctrls.JoyYlow[2]       = SHORT(tmpctrls.JoyYlow[2]);
+  tmpctrls.JoyXhigh[0]      = SHORT(tmpctrls.JoyXhigh[0]);
+  tmpctrls.JoyXhigh[1]      = SHORT(tmpctrls.JoyXhigh[1]);
+  tmpctrls.JoyXhigh[2]      = SHORT(tmpctrls.JoyXhigh[2]);
+  tmpctrls.JoyYhigh[0]      = SHORT(tmpctrls.JoyYhigh[0]);
+  tmpctrls.JoyYhigh[1]      = SHORT(tmpctrls.JoyYhigh[1]);
+  tmpctrls.JoyYhigh[2]      = SHORT(tmpctrls.JoyYhigh[2]);
+  tmpctrls.MouseSensitivity = SHORT(tmpctrls.MouseSensitivity);
+  write(handle, &tmpctrls, sizeof(tmpctrls));
   close(handle);
 }
 

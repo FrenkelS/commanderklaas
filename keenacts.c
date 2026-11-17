@@ -2959,7 +2959,7 @@ exittype LevelLoop(int16_t currentlevel)
 		//
 		if (objlist[0].think == KeenWalk)
 		{
-			if (keydown[key[north]])
+			if (keydown[ctrls.key[north]])
 			{
 				originy -= tics * (PIXGLOBAL/2);
 				if (objlist[0].y - originy > 7*TILEGLOBAL)
@@ -2975,7 +2975,7 @@ exittype LevelLoop(int16_t currentlevel)
 					originy = originymin;
 				}
 			}
-			if (keydown[key[south]])
+			if (keydown[ctrls.key[south]])
 			{
 				originy += tics * (PIXGLOBAL/2);
 				if (objlist[0].y - originy < 3*TILEGLOBAL)

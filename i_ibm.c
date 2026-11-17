@@ -279,7 +279,7 @@ static void interrupt far UpdateSPKR(void)
 		else
 		{
 			// play frequency
-			if (soundmode == off)
+			if (ctrls.soundmode == off)
 			{
 				outp(0x61, inp(0x61) & 0xfc); // turn speaker off
 			}
@@ -511,25 +511,25 @@ ControlStruct ControlMouse(void)
  action.button2 = (regs.w.bx & 2) >> 1;
 #endif
 
- if ((newx-320)/2>MouseSensitivity)
+ if ((newx - 320) / 2 > ctrls.MouseSensitivity)
  {
    xmove = 1;
-   newx = newx - MouseSensitivity*2;
+   newx = newx - ctrls.MouseSensitivity * 2;
  }
- else if ((newx-320)/2<-MouseSensitivity)
+ else if ((newx - 320) / 2 < -ctrls.MouseSensitivity)
  {
    xmove = -1;
-   newx = newx + MouseSensitivity*2;
+   newx = newx + ctrls.MouseSensitivity * 2;
  }
- if ((newy-100)>MouseSensitivity)
+ if ((newy - 100) > ctrls.MouseSensitivity)
  {
    ymove = 1;
-   newy = newy - MouseSensitivity;
+   newy = newy - ctrls.MouseSensitivity;
  }
- else if ((newy-100)<-MouseSensitivity)
+ else if ((newy - 100) < -ctrls.MouseSensitivity)
  {
    ymove = -1;
-   newy = newy + MouseSensitivity;
+   newy = newy + ctrls.MouseSensitivity;
  }
 
   regs.h.ah = 0;
