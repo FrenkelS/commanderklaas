@@ -104,16 +104,19 @@ void ShutdownGraphics(void)
 
 static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
 {
-	memcpy(dst, src, n);
-	src += planesize;
-	dst += n;
-	memcpy(dst, src, n);
-	src += planesize;
-	dst += n;
-	memcpy(dst, src, n);
-	src += planesize;
-	dst += n;
-	memcpy(dst, src, n);
+	uint8_t far *bptr = src;
+	uint8_t far *gptr = bptr + planesize;
+	uint8_t far *rptr = gptr + planesize;
+	uint8_t far *iptr = rptr + planesize;
+	size_t j;
+
+	for (j = 0; j < n; j++)
+	{
+		*dst++ = *bptr++;
+		*dst++ = *gptr++;
+		*dst++ = *rptr++;
+		*dst++ = *iptr++;
+	}
 }
 
 
@@ -251,21 +254,24 @@ void LoadGraphics(void)
 
 void DrawPic(int xcoord, int ycoord, int picnum)
 {
-	int w, h, p;
+	int w, h;
 	uint8_t far *src = pictableatarist[picnum].shape;
 
 	if (renderDirect)
 	{
-		for (p = 0; p < 4; p++)
+		for (h = 0; h < pictableatarist[picnum].height; h++)
 		{
-			for (h = 0; h < pictableatarist[picnum].height; h++)
+			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				for (w = 0; w < pictableatarist[picnum].width; w++)
-				{
-					uint8_t far *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
-					dst += p * 2;
-					*dst = *src++;
-				}
+				uint8_t far *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
+				*dst = *src++;
+				dst += 2;
+				*dst = *src++;
+				dst += 2;
+				*dst = *src++;
+				dst += 2;
+				*dst = *src++;
+				dst += 2;
 			}
 		}
 	}
