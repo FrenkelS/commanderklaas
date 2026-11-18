@@ -35,7 +35,7 @@ int GetNBKscan(void)
 
 void ClearNBKscan(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -47,7 +47,7 @@ void ClearNBKscan(void)
 
 int NoBiosKey1(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 	return 0;
 }
 
@@ -76,8 +76,7 @@ long getTimecount(void)
 
 unsigned int getTimecountAsUint16_t(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return 0;
+	return getTimecount();
 }
 
 

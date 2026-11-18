@@ -3,8 +3,8 @@
 #include "keendef.h"
 
 
-#define SCREENWIDTH_TANDY	160
-#define SCREENWIDTH			(SCREENWIDTH_TANDY / 20 * 24)
+#define SCREENWIDTH_ATARI_ST	160
+#define SCREENWIDTH				(SCREENWIDTH_ATARI_ST / 20 * 24)
 
 #define PIXELS_PER_BYTE 2
 #define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
@@ -17,17 +17,6 @@ typedef struct {
 } pictypeatarist;
 
 static pictypeatarist pictableatarist[NUMPICS];
-
-static int16_t oldrez;
-static int16_t oldcolors[16];
-static uint8_t *physbase;
-
-static uint8_t *chars;		// 8*8 tileset
-static pictype *pictable;
-
-static boolean renderDirect;
-
-static uint8_t drawptr[SCREENWIDTH * 256u];	// back buffer
 
 
 static segment_t oldtiles[BIGPORTSIZE];
@@ -52,6 +41,31 @@ static const int16_t palette[16] =
 	0x772, // yellow
 	0x777  // white
 };
+
+
+static uint8_t *chars;		// 8*8 tileset
+static pictype *pictable;
+
+static boolean renderDirect;
+
+static int16_t oldrez;
+static int16_t oldcolors[16];
+static uint8_t *physbase;
+
+static uint8_t *screenptr;
+static uint8_t drawptr[SCREENWIDTH * 256u * 4];	// back buffer
+
+static uint16_t *viewporttoplefttile;
+
+#define MAXTILES 700
+static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+
+static segment_t *animtabletable[4] =
+{
+	tile_anim0, tile_anim1, tile_anim2, tile_anim3
+};
+
+static segment_t *animtable;
 
 
 void CheckGraphicsCard(void)
@@ -280,14 +294,23 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		{
 			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				uint8_t *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
+				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
 				movep(*src++, dst);
 			}
 		}
 	}
 	else
 	{
-		Quit("Implement me: %s %i", __FILE__, __LINE__);
+		uint32_t *dst = (uint32_t*)&screenptr[ycoord * SCREENWIDTH + xcoord * 4];
+		
+		for (h = 0; h < pictableatarist[picnum].height; h++)
+		{
+			for (w = 0; w < pictableatarist[picnum].width; w++)
+			{
+				*dst++ = *src++;
+			}
+			dst += (SCREENWIDTH / sizeof(uint32_t)) - pictableatarist[picnum].width;
+		}
 	}
 }
 
@@ -332,7 +355,68 @@ void FadeOut(void)
 
 void FadeIn(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	int i, k;
+
+	for (k = 0; k < 8; k++)
+	{
+		WaitVBL(2);
+
+		for (i = 0; i < 16; i++)
+		{
+			int c = palette[i];
+			int r = ((c >> 8) & 7);
+			int g = ((c >> 4) & 7);
+			int b = ((c >> 0) & 7);
+
+			if (k < r) r = k;
+			if (k < g) g = k;
+			if (k < b) b = k;
+
+			c = (r << 8) | (g << 4) | (b << 0);
+			Setcolor(i, c);
+		}
+	}
+}
+
+
+static void DrawTile16(segment_t si, unsigned int di)
+{
+//	int h;
+//	uint8_t *src = MY_FP(si, 0);
+//	uint8_t *dst = &drawptr[di];
+//
+//	for (h = 0; h < 16; h++)
+//	{
+//		memcpy(dst, src, 16 / PIXELS_PER_BYTE);
+//		dst += SCREENWIDTH;
+//		src += 16 / PIXELS_PER_BYTE;
+//	}
+}
+
+
+static void DrawPage(void)
+{
+//	int h;
+//	int w;
+//	int _tileoff = 0;
+//	unsigned int _drawoff = 0;
+//
+//	for (h = 0; h < PORTTILESHIGH; h++)
+//	{
+//		for (w = 0; w < PORTTILESWIDE; w++)
+//		{
+//			segment_t si = animtable[viewporttoplefttile[_tileoff]];
+//			if (si != oldtiles[_tileoff])
+//			{
+//				oldtiles[_tileoff] = si;
+//				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / PIXELS_PER_BYTE) + _drawoff);
+//			}
+//			_tileoff++;
+//			_drawoff += (16 / PIXELS_PER_BYTE);
+//		}
+//		viewporttoplefttile += mapwwide - PORTTILESWIDE;
+//		_drawoff += 16 * SCREENWIDTH - (16 / PIXELS_PER_BYTE) * PORTTILESWIDE;
+//	}
 }
 
 
@@ -350,7 +434,76 @@ void clearPageCounter(void)
 
 static void VidRefresh(int pox, int poy)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	unsigned int i;
+	unsigned int screenstart = 0;
+	uint32_t *src;
+	uint8_t *dst;
+	int w, h;
+
+	renderDirect = false;
+
+	// VidInitDraw
+	//screenstart  = 2 * (16 / PIXELS_PER_BYTE);
+	//screenstart += (pox & 15) / PIXELS_PER_BYTE;
+	//screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+
+
+	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
+
+	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
+
+//
+// refresh background tiles
+//
+	DrawPage();
+
+	screenptr = &drawptr[0];
+
+//
+// draw sprites (if any)
+//
+	for (i = 0; i < spritesshown; i++)
+	{
+		DrawSprite(spritelist[i].x, spritelist[i].y, spritelist[i].num);
+	}
+
+//
+// draw foreground tiles (if any)
+//
+	for (i = 0; i < tilesshown; i++)
+	{
+		DrawTile(tilelist[i].x, tilelist[i].y, tilelist[i].num);
+	}
+
+//
+// run user refresh vector (if not NULL)
+//
+	//screenptr = &drawptr[screenstart & 0xffc0];
+	screenptr = &drawptr[screenstart];
+	if (uservect != NULL)
+	{
+		uservect();
+	}
+
+
+//
+// blit buffer
+//
+	src = (uint32_t*)&drawptr[screenstart];
+	dst = physbase;
+
+	for (h = 0; h < 200; h++)
+	{
+		for (w = 0; w < SCREENWIDTH_ATARI_ST / 8; w++)
+		{
+			movep(*src++, &dst[0]);
+			movep(*src++, &dst[1]);
+			dst += 8;
+		}
+		src += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) / 4;
+	}
+
+	renderDirect = true;
 }
 
 
