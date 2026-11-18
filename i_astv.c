@@ -13,7 +13,7 @@
 typedef struct {
 	int width;
 	int height;
-	uint8_t far *shape;
+	uint8_t *shape;
 } pictypeatarist;
 
 static pictypeatarist pictableatarist[NUMPICS];
@@ -22,8 +22,8 @@ static int16_t oldrez;
 static int16_t oldcolors[16];
 static uint8_t *physbase;
 
-static uint8_t far *chars;		// 8*8 tileset
-static pictype huge *pictable;
+static uint8_t *chars;		// 8*8 tileset
+static pictype *pictable;
 
 static boolean renderDirect;
 
@@ -60,7 +60,7 @@ void CheckGraphicsCard(void)
 }
 
 
-void SetPalette(const uint8_t far *pal)
+void SetPalette(const uint8_t *pal)
 {
 	UNUSED(pal);
 	Quit("Implement me: %s %i", __FILE__, __LINE__);
@@ -104,10 +104,10 @@ void ShutdownGraphics(void)
 
 static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
 {
-	uint8_t far *bptr = src;
-	uint8_t far *gptr = bptr + planesize;
-	uint8_t far *rptr = gptr + planesize;
-	uint8_t far *iptr = rptr + planesize;
+	uint8_t *bptr = src;
+	uint8_t *gptr = bptr + planesize;
+	uint8_t *rptr = gptr + planesize;
+	uint8_t *iptr = rptr + planesize;
 	size_t j;
 
 	for (j = 0; j < n; j++)
@@ -129,16 +129,16 @@ static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
 void LoadGraphics(void)
 {
 	char filename[13];
-	grheadtype far *grhead;
+	grheadtype *grhead;
 	unsigned int i;
-	void huge *latchbuffer;
+	void *latchbuffer;
 	//segment_t tileseg;		// 16*16 tileset
-	//void huge *spritebuffer;
+	//void *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
 
-	grhead = (grheadtype far*)bloadin(filename);
+	grhead = (grheadtype*)bloadin(filename);
 
 	strcpy(filename, "EGALATCH.");
 	strcat(filename, _extension);
@@ -364,7 +364,7 @@ static void VidRefresh(int pox, int poy)
 
 void RF_Refresh(void)
 {
-	register int16_t *ptr;
+	int16_t *ptr;
 
 	VidRefresh(originx >> 8, originy >> 8);
 	ptr = coverlist;
@@ -441,7 +441,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 }
 
 
-void DoDrawPicFile(void far *buffer)
+void DoDrawPicFile(void *buffer)
 {
 	UNUSED(buffer);
 	Quit("Implement me: %s %i", __FILE__, __LINE__);
