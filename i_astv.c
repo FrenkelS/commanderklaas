@@ -102,6 +102,21 @@ void ShutdownGraphics(void)
 }
 
 
+static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
+{
+	memcpy(dst, src, n);
+	src += planesize;
+	dst += n;
+	memcpy(dst, src, n);
+	src += planesize;
+	dst += n;
+	memcpy(dst, src, n);
+	src += planesize;
+	dst += n;
+	memcpy(dst, src, n);
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -142,24 +157,10 @@ void LoadGraphics(void)
 
 	for (i = 0; i < SHORT(grhead->numPics); i++)
 	{
-		uint8_t *src;
-		uint8_t *dst;
 		pictableatarist[i].width  = SHORT(pictable[i].width);
 		pictableatarist[i].height = SHORT(pictable[i].height);
 		pictableatarist[i].shape  = Z_MallocPtr(pictableatarist[i].width * pictableatarist[i].height * 4);
-
-		src = MY_FP(MY_FP_SEG(latchbuffer) + LONG(grhead->offPics) / 16, SHORT(pictable[i].shapeoff));
-		dst = pictableatarist[i].shape;
-		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
-		src += LONG(grhead->latchsize);
-		dst += pictableatarist[i].width * pictableatarist[i].height;
-		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
-		src += LONG(grhead->latchsize);
-		dst += pictableatarist[i].width * pictableatarist[i].height;
-		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
-		src += LONG(grhead->latchsize);
-		dst += pictableatarist[i].width * pictableatarist[i].height;
-		memcpy(dst, src, pictableatarist[i].width * pictableatarist[i].height);
+		ega2atarist(pictableatarist[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + LONG(grhead->offPics) / 16, SHORT(pictable[i].shapeoff)), LONG(grhead->latchsize), pictableatarist[i].width * pictableatarist[i].height);
 	}
 
 	// latch buffer is no longer needed:
