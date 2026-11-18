@@ -244,6 +244,23 @@ void LoadGraphics(void)
 }
 
 
+static void movep(uint32_t d, uint8_t *a)
+{
+#if defined C_ONLY
+	a[0] = (d >> 24) & 0xff;
+	a[2] = (d >> 16) & 0xff;
+	a[4] = (d >>  8) & 0xff;
+	a[6] = (d >>  0) & 0xff;
+#else
+	__asm__ (
+		"movep.l %[d], 0(%[a])"
+		:
+		: [d]"d"(d), [a]"a"(a)
+	);
+#endif
+}
+
+
 //============
 //
 // DrawPic (int xcoord, int ycoord, int picnum)
@@ -255,7 +272,7 @@ void LoadGraphics(void)
 void DrawPic(int xcoord, int ycoord, int picnum)
 {
 	int w, h;
-	uint8_t far *src = pictableatarist[picnum].shape;
+	uint32_t *src = (uint32_t*)pictableatarist[picnum].shape;
 
 	if (renderDirect)
 	{
@@ -263,15 +280,8 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		{
 			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				uint8_t far *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
-				*dst = *src++;
-				dst += 2;
-				*dst = *src++;
-				dst += 2;
-				*dst = *src++;
-				dst += 2;
-				*dst = *src++;
-				dst += 2;
+				uint8_t *dst = &physbase[(ycoord + h) * 160 + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
+				movep(*src++, dst);
 			}
 		}
 	}
