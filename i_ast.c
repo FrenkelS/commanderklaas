@@ -257,14 +257,14 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 }
 
 
-void Z_FreePtr(void far *ptr)
+void Z_FreePtr(void *ptr)
 {
 	// TODO fix memory leak
 	UNUSED(ptr);
 }
 
 
-void huge *Z_MallocPtr(uint32_t size)
+void *Z_MallocPtr(uint32_t size)
 {
 	segment_t seg = Z_MallocSeg(size);
 	return MY_FP(seg, 0);
@@ -289,14 +289,14 @@ segment_t Z_MallocSeg(uint32_t size)
 }
 
 
-void huge *increaseHugePointer(void huge *ptr)
+void *increaseHugePointer(void *ptr)
 {
 	uint8_t *p = ptr;
 	return p + 1;
 }
 
 
-void huge *addHugePointer(void huge *ptr, int32_t size)
+void *addHugePointer(void *ptr, int32_t size)
 {
 	UNUSED(ptr);
 	UNUSED(size);
@@ -305,7 +305,7 @@ void huge *addHugePointer(void huge *ptr, int32_t size)
 }
 
 
-void far *normalizeFarPointer(void far *ptr)
+void *normalizeFarPointer(void *ptr)
 {
 	UNUSED(ptr);
 	Quit("Implement me: %s %i", __FILE__, __LINE__);
