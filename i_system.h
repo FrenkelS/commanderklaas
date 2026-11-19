@@ -47,7 +47,6 @@ void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount);
 int GetJoystickButtons(void);
 
 void Z_FreePtr(void far *ptr);
-void Z_FreeSeg(segment_t seg);
 void huge *Z_MallocPtr(uint32_t size);
 segment_t Z_MallocSeg(uint32_t size);
 void huge *increaseHugePointer(void huge *ptr);

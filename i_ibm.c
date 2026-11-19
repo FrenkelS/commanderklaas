@@ -647,17 +647,11 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 
 void Z_FreePtr(void far *ptr)
 {
-	Z_FreeSeg(MY_FP_SEG(ptr));
-}
-
-
-void Z_FreeSeg(segment_t seg)
-{
 #if defined _M_I386
 	// TODO fix memory leak
-	UNUSED(seg);
+	UNUSED(ptr);
 #else
-	_dos_freemem(seg);
+	_dos_freemem(MY_FP_SEG(ptr));
 #endif
 }
 

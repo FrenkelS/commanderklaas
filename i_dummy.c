@@ -209,12 +209,6 @@ void Z_FreePtr(void far *ptr)
 }
 
 
-void Z_FreeSeg(segment_t seg)
-{
-	UNUSED(seg);
-}
-
-
 void huge *Z_MallocPtr(uint32_t size)
 {
 	UNUSED(size);
