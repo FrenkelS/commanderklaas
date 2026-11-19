@@ -245,7 +245,12 @@ int GetJoystickButtons(void)
 
 void *Z_MallocPtr(uint32_t size)
 {
-	return malloc(size);
+	void *ptr = malloc(size);
+	if (!ptr)
+	{
+		Quit("Out of memory!");
+	}
+	return ptr;
 }
 
 
