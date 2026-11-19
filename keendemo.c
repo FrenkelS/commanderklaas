@@ -1950,7 +1950,8 @@ boolean MainMenuLoop(int16_t screen)
 	int16_t i, anim;
 	int16_t menupos;
 	boolean startgame;
-	int16_t c, delay;
+	char c;
+	int16_t delay;
 	ControlStruct ctrl;
 
 #if VERSION >= VER_100
@@ -2068,7 +2069,7 @@ boolean MainMenuLoop(int16_t screen)
 				WaitVBL(7);
 			}
 
-			c = NoBiosKey1() & 0xFF;
+			c = NoBiosKey1();
 
 			if (c && ctrls.playermode[1] != keyboard)	// this seems odd
 			{

@@ -26,7 +26,7 @@ typedef struct
 void StartupKbd(void);
 int GetNBKscan(void);
 void ClearNBKscan(void);
-int NoBiosKey1(void);
+char NoBiosKey1(void);
 void NoBiosKey0(void);
 char NoBiosKey0Lo(void);
 

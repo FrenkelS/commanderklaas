@@ -111,6 +111,7 @@ void ClearNBKscan(void)
 //
 //========
 
+// 0 is just a modifier key
 static const char scanascii[128] =
 {
 	0,27,49,50,51,52,53,54,55,56,57,48,45,61,8,9,113, // 'q'
@@ -122,21 +123,12 @@ static const char scanascii[128] =
 	0,0,0,0,0,0,0,0
 };
 
-int NoBiosKey1(void)
+char NoBiosKey1(void)
 {
 	// check key ready
 	if (NBKscan & 0x80)
 	{
-		char NBKascii = scanascii[(size_t)(NBKscan & 0x7f)];
-		if (NBKascii == 0)
-		{
-			// just a modifier key
-			return 0;
-		}
-		else
-		{
-			return ((NBKscan & 0x7f) << 8) | NBKascii;
-		}
+		return scanascii[NBKscan & 0x7f];
 	}
 	else
 	{

@@ -45,7 +45,7 @@ void ClearNBKscan(void)
 //
 //========
 
-int NoBiosKey1(void)
+char NoBiosKey1(void)
 {
 	// TODO
 	return 0;

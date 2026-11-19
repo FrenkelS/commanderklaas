@@ -731,7 +731,8 @@ void ExpWinV (int width, int height)
 
 char GetChar(void)
 {
- int cycle,key;
+ int cycle;
+ char key;
 
 #ifdef OLDKEYBOARD
 
@@ -740,11 +741,7 @@ char GetChar(void)
 
 #else
 
-#if VERSION == VER_130
 #define CHECKKEY() NoBiosKey1()
-#else
-#define CHECKKEY() (NoBiosKey1() & 0xFF)
-#endif
 #define GETKEY() NoBiosKey0Lo()
 
 #endif

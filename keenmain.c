@@ -543,8 +543,6 @@ boolean DoFkeys(void)
 		while (JoyButton());
 		key = KEY_F4;
 	}
-#elif VERSION > VER_120
-	NoBiosKey1();
 #endif
 
 #if VERSION <= VER_120

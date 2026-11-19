@@ -2357,13 +2357,14 @@ void MortWindow(int16_t width, int16_t height)
 
 boolean BossDelay(int16_t vbls)
 {
-	int16_t i, key;
+	int16_t i;
+	char key;
 
 	for (i = 0; i < vbls; i++)
 	{
 		WaitVBL(1);
 
-		key = NoBiosKey1() & 0xFF;
+		key = NoBiosKey1();
 		if (key == CHAR_ESCAPE || key == ' ' || JoyButton())
 		{
 			ClearKeys();
@@ -2388,7 +2389,7 @@ boolean BossTypeText(char *text)
 {
 	char str[2];
 	uint16_t i;
-	int16_t key;
+	char key;
 
 	str[1] = 0;	// terminating 0
 	for (i = 0; strlen(text) > i; i++)
@@ -2397,7 +2398,7 @@ boolean BossTypeText(char *text)
 		Print(str);
 		WaitVBL(6);
 
-		key = NoBiosKey1() & 0xFF;
+		key = NoBiosKey1();
 		if (key == CHAR_ESCAPE || key == ' ' || JoyButton())
 		{
 			ClearKeys();
