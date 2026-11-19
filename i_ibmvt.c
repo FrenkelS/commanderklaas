@@ -4,6 +4,8 @@
 
 #include "keendef.h"
 
+segment_t Z_MallocSeg(uint32_t size);
+
 
 #define SCREENWIDTH_TANDY	160
 #define SCREENWIDTH			(SCREENWIDTH_TANDY / 20 * 24)

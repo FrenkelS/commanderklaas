@@ -257,21 +257,7 @@ static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
 }
 
 
-void Z_FreePtr(void *ptr)
-{
-	// TODO fix memory leak
-	UNUSED(ptr);
-}
-
-
-void *Z_MallocPtr(uint32_t size)
-{
-	segment_t seg = Z_MallocSeg(size);
-	return MY_FP(seg, 0);
-}
-
-
-segment_t Z_MallocSeg(uint32_t size)
+static segment_t Z_MallocSeg(uint32_t size)
 {
 	segment_t seg;
 
@@ -286,6 +272,20 @@ segment_t Z_MallocSeg(uint32_t size)
 	}
 
 	return seg;
+}
+
+
+void *Z_MallocPtr(uint32_t size)
+{
+	segment_t seg = Z_MallocSeg(size);
+	return MY_FP(seg, 0);
+}
+
+
+void Z_FreePtr(void *ptr)
+{
+	// TODO fix memory leak
+	UNUSED(ptr);
 }
 
 

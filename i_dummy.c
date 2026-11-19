@@ -216,13 +216,6 @@ void huge *Z_MallocPtr(uint32_t size)
 }
 
 
-segment_t Z_MallocSeg(uint32_t size)
-{
-	UNUSED(size);
-	return 0;
-}
-
-
 void huge *increaseHugePointer(void huge *ptr)
 {
 	UNUSED(ptr);
