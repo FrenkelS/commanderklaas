@@ -325,6 +325,7 @@ void Quit(char *error, ...)
 		va_start(argptr, error);
 		vprintf(error, argptr);
 		va_end(argptr);
+		printf("\n");
 	}
 
 	if (KBDstarted)
