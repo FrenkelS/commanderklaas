@@ -145,7 +145,7 @@ void LoadGraphics(void)
 	char filename[13];
 	grheadtype *grhead;
 	unsigned int i;
-	void *latchbuffer;
+	uint8_t *latchbuffer;
 	//segment_t tileseg;		// 16*16 tileset
 	//void *spritebuffer;
 
@@ -170,14 +170,14 @@ void LoadGraphics(void)
 	// TODO tileseg = Z_MallocSeg((uint32_t)grhead->numTile16s * TILE_SIZE);
 	// TODO planar2chunky(MY_FP(tileseg, 0), MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
 
-	pictable = MY_FP(MY_FP_SEG(grhead), SHORT(grhead->picinfoOff));
+	pictable = (pictype*)((uint8_t*)grhead + SHORT(grhead->picinfoOff));
 
 	for (i = 0; i < SHORT(grhead->numPics); i++)
 	{
 		pictableatarist[i].width  = SHORT(pictable[i].width);
 		pictableatarist[i].height = SHORT(pictable[i].height);
 		pictableatarist[i].shape  = Z_MallocPtr(pictableatarist[i].width * pictableatarist[i].height * 4);
-		ega2atarist(pictableatarist[i].shape, MY_FP(MY_FP_SEG(latchbuffer) + LONG(grhead->offPics) / 16, SHORT(pictable[i].shapeoff)), LONG(grhead->latchsize), pictableatarist[i].width * pictableatarist[i].height);
+		ega2atarist(pictableatarist[i].shape, latchbuffer + LONG(grhead->offPics) + SHORT(pictable[i].shapeoff), LONG(grhead->latchsize), pictableatarist[i].width * pictableatarist[i].height);
 	}
 
 	// latch buffer is no longer needed:
@@ -202,7 +202,7 @@ void LoadGraphics(void)
 //#endif
 //		spritebuffer = bloadin(filename);
 //
-	spritetable = MY_FP(MY_FP_SEG(grhead), SHORT(grhead->sprinfoOff));
+	spritetable = (spritetype*)((uint8_t *)grhead + SHORT(grhead->sprinfoOff));
 //
 //	for (i = 0; i < grhead->numSprites; i++)
 //	{

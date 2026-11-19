@@ -217,10 +217,13 @@ _dos_setvect(vector, handler)
 void _ffread( void huge *ptr, long size, int n, FILE *fp);
 void _ffwrite(void huge *ptr, long size, int n, FILE *fp);
 #else
+
+#if defined __DJGPP__ || defined __WATCOMC__
 #define MY_FP(seg, ofs) (void*)(((seg)<<4)+(ofs))
 
 #define MY_FP_SEG(p) (((uint32_t)(p))>>4)
 #define MY_FP_OFF(p) (((uint32_t)(p))&15)
+#endif
 
 #define far
 #define huge

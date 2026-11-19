@@ -244,48 +244,15 @@ int GetJoystickButtons(void)
 ===========================================
 */
 
-static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
-{
-	uint8_t *ptr = malloc(__size * 16 + 15);
-
-	// align ptr
-	ptr = (uint8_t *)((((uint32_t)ptr) + 15) & ~15);
-
-	*__seg = MY_FP_SEG(ptr);
-
-	return 0;
-}
-
-
-static segment_t Z_MallocSeg(uint32_t size)
-{
-	segment_t seg;
-
-/* allocate a block with extra space */
-	int r = _dos_allocmem((size + 15) / 16, &seg);
-	if (r != 0)
-	//
-	// not enough memory!
-	//
-	{
-		Quit ("Out of memory!  Try unloading your TSRs!");
-	}
-
-	return seg;
-}
-
-
 void *Z_MallocPtr(uint32_t size)
 {
-	segment_t seg = Z_MallocSeg(size);
-	return MY_FP(seg, 0);
+	return malloc(size);
 }
 
 
 void Z_FreePtr(void *ptr)
 {
-	// TODO fix memory leak
-	UNUSED(ptr);
+	free(ptr);
 }
 
 
