@@ -35,9 +35,8 @@ int NoBiosKey1(void)
 }
 
 
-int NoBiosKey0(void)
+void NoBiosKey0(void)
 {
-	return 0;
 }
 
 

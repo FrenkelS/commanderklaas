@@ -145,7 +145,7 @@ int NoBiosKey1(void)
 }
 
 
-int NoBiosKey0(void)
+void NoBiosKey0(void)
 {
 	// read key
 	while (true)
@@ -155,7 +155,7 @@ int NoBiosKey0(void)
 			NBKscan &= 0x7f;
 			if (scanascii[NBKscan])
 			{
-				return (NBKscan << 8) | scanascii[NBKscan];
+				return;
 			}
 		}
 	}

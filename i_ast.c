@@ -52,10 +52,9 @@ int NoBiosKey1(void)
 }
 
 
-int NoBiosKey0(void)
+void NoBiosKey0(void)
 {
 	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return 0;
 }
 
 

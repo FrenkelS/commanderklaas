@@ -27,7 +27,7 @@ void StartupKbd(void);
 int GetNBKscan(void);
 void ClearNBKscan(void);
 int NoBiosKey1(void);
-int NoBiosKey0(void);
+void NoBiosKey0(void);
 char NoBiosKey0Lo(void);
 
 long getTimecount(void);
