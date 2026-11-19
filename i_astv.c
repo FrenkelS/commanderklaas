@@ -494,13 +494,13 @@ static void VidRefresh(int pox, int poy)
 
 	for (h = 0; h < 200; h++)
 	{
-		for (w = 0; w < SCREENWIDTH_ATARI_ST / 8; w++)
+		for (w = 0; w < SCREENWIDTH_ATARI_ST / (2 * sizeof(uint32_t)); w++)
 		{
 			movep(*src++, &dst[0]);
 			movep(*src++, &dst[1]);
 			dst += 8;
 		}
-		src += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) / 4;
+		src += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) / sizeof(uint32_t);
 	}
 
 	renderDirect = true;
