@@ -102,8 +102,6 @@ typedef enum {NOcard,MDAcard,CGAcard,EGAcard,MCGAcard,VGAcard,
 static cardtype videocard;
 
 
-static uint16_t far *viewporttoplefttile;
-
 #define MAXTILES 700
 static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
 
@@ -785,7 +783,7 @@ static void DrawTile16(segment_t si, unsigned int di)
 }
 
 
-static void DrawPage(void)
+static void DrawPage(uint16_t far *viewporttoplefttile)
 {
 	int h;
 	int w;
@@ -828,6 +826,7 @@ static void VidRefresh(int pox, int poy)
 {
 	unsigned int screenstart;
 	int screenpan;
+	uint16_t far *viewporttoplefttile;
 	unsigned int i;
 
 	// VidInitDraw
@@ -862,7 +861,7 @@ static void VidRefresh(int pox, int poy)
 //
 // refresh background tiles
 //
-	DrawPage();
+	DrawPage(viewporttoplefttile);
 
 	screenseg = drawseg;
 
