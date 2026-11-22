@@ -496,11 +496,7 @@ void ClearKeys (void)
   for (i=0;i<128;i++)
     keydown [i]=0;
 #else
-#if VERSION == VER_130
-	ClearNBKscan();
-#else
   ClearNBKscan();
-#endif
   memset ((void*)keydown,0,sizeof(keydown));
 #endif
 }
