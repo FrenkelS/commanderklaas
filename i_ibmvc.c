@@ -718,7 +718,7 @@ static void VidRefresh(int pox, int poy)
 //
 // run user refresh vector (if not NULL)
 //
-	screenptr = &drawptr[screenstart & 0xffc0];
+	screenptr = &drawptr[screenstart & ~((16 * 8 / PIXELS_PER_BYTE) - 1)];
 	if (uservect != NULL)
 	{
 		uservect();
