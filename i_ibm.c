@@ -622,23 +622,16 @@ int GetJoystickButtons(void)
 ===========================================
 */
 
-#if defined _M_I386
-static unsigned int _dos_allocmem(unsigned int __size, segment_t *__seg)
-{
-	uint8_t *ptr = malloc(__size * 16 + 15);
-
-	// align ptr
-	ptr = (uint8_t *)((((uint32_t)ptr) + 15) & ~15);
-
-	*__seg = MY_FP_SEG(ptr);
-
-	return 0;
-}
-#endif
-
-
 segment_t Z_MallocSeg(uint32_t size)
 {
+#if defined _M_I386
+	uint8_t *ptr = malloc(size + 15);
+	if (!ptr)
+	{
+		Quit("Out of memory!  Try unloading your TSRs!");
+	}
+	return MY_FP_SEG(ptr);
+#else
 	segment_t seg;
 
 /* allocate a block with extra space */
@@ -656,6 +649,7 @@ segment_t Z_MallocSeg(uint32_t size)
 	}
 
 	return seg;
+#endif
 }
 
 
