@@ -855,7 +855,7 @@ static void VidRefresh(int pox, int poy)
 // Might be better to set that here, too, just to be safe.
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
-		
+
 	animtable = animtabletable[((getTimecountAsUint16_t() >> cyclespeed) & 6) >> 1];
 
 //
@@ -1104,8 +1104,28 @@ void DoDrawPicFile(void far *buffer)
 	segment_t segRed       = segGreen + 0x200;
 	segment_t segIntensity = segRed   + 0x200;
 
-	int picoff    = 0;
-	int screenoff = 4;
+	int picoff;
+	int screenoff;
+
+	unsigned int screenstart = 2 * (16 / 8) + SCREENWIDTH * 2 * 16;
+	if (EGApage != 0)
+		screenstart += 0x3000;
+
+	screenseg = 0xA000 + (screenstart >> 4);
+
+	outp(CRTC_INDEX, CRTC_STARTHIGH);
+	outp(CRTC_INDEX + 1, screenstart >> 8);
+	outp(CRTC_INDEX, CRTC_STARTLOW);
+	outp(CRTC_INDEX + 1, screenstart & 0xff);
+
+	WaitVBL(1);
+
+	outp(ATR_INDEX, ATR_PELPAN | 0x20);
+	outp(ATR_INDEX, 0);
+
+
+	picoff    = 0;
+	screenoff = 2 * (16 / 8);
 
 	outpw(GC_INDEX, GC_MODE);	// read mode 0
 	for (y = 0; y < 200; y++)

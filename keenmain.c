@@ -505,7 +505,6 @@ void DrawPicFile(char *filename)
 
 	originx = originy = 0;
 	RF_Clear();
-	RF_Refresh();
 
 	DoDrawPicFile(bigbuffer);
 

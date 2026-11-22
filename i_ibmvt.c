@@ -749,6 +749,9 @@ void DoDrawPicFile(void far *buffer)
 	uint8_t far *rptr = gptr + 0x2000;
 	uint8_t far *iptr = rptr + 0x2000;
 
+	unsigned int screenstart = 2 * (16 / PIXELS_PER_BYTE) + SCREENWIDTH * 2 * 16;
+	screenptr = &drawptr[screenstart & ~((16 * 8 / PIXELS_PER_BYTE) - 1)];
+
 	for (ycoord = 0; ycoord < 200; ycoord++)
 	{
 		int w;
