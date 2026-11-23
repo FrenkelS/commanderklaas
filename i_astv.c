@@ -52,8 +52,8 @@ static int16_t oldrez;
 static int16_t oldcolors[16];
 static uint8_t *physbase;
 
-static uint8_t *screenptr;
-static uint8_t drawptr[SCREENWIDTH * 256u * sizeof(uint32_t)];	// back buffer
+static uint32_t *screenptr;
+static uint32_t drawptr[SCREENWIDTH * 256u];	// back buffer
 
 
 #define MAXTILES 700
@@ -301,7 +301,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	}
 	else
 	{
-		uint32_t *dst = (uint32_t*)&screenptr[ycoord * SCREENWIDTH + xcoord * 4];
+		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH / sizeof(uint32_t) + xcoord];
 		
 		for (h = 0; h < pictableatarist[picnum].height; h++)
 		{
@@ -381,7 +381,7 @@ static void DrawTile16(uint8_t *si, unsigned int di)
 {
 	int h;
 	uint32_t *src = (uint32_t*)si;
-	uint32_t *dst = (uint32_t*)&drawptr[di];
+	uint32_t *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
 	{
@@ -410,10 +410,10 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff);
 			}
 			_tileoff++;
-			_drawoff += (16 / 8) * 4;
+			_drawoff += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 8) * 4 * PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH / sizeof(uint32_t) - (16 / 8) * PORTTILESWIDE;
 	}
 }
 
@@ -487,7 +487,7 @@ static void VidRefresh(int pox, int poy)
 //
 // blit buffer
 //
-	src = (uint32_t*)&drawptr[screenstart];
+	src = &drawptr[screenstart];
 	dst = physbase;
 
 	for (h = 0; h < 200; h++)
