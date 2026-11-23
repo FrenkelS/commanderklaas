@@ -6,8 +6,8 @@
 #define SCREENWIDTH_ATARI_ST	160
 #define SCREENWIDTH				(SCREENWIDTH_ATARI_ST / 20 * 24)
 
-#define PIXELS_PER_BYTE 2
-#define CHAR_SIZE (( 8 / PIXELS_PER_BYTE) *  8)
+#define CHAR_SIZE (( 8 / 2) *  8)
+#define TILE_SIZE ((16 / 2) * 16)
 
 
 typedef struct {
@@ -19,7 +19,7 @@ typedef struct {
 static pictypeatarist pictableatarist[NUMPICS];
 
 
-static segment_t oldtiles[BIGPORTSIZE];
+static uint8_t *oldtiles[BIGPORTSIZE];
 
 
 static const int16_t palette[16] =
@@ -53,18 +53,21 @@ static int16_t oldcolors[16];
 static uint8_t *physbase;
 
 static uint8_t *screenptr;
-static uint8_t drawptr[SCREENWIDTH * 256u * 4];	// back buffer
+static uint8_t drawptr[SCREENWIDTH * 256u * sizeof(uint32_t)];	// back buffer
 
 
 #define MAXTILES 700
-static segment_t tile_anim0[MAXTILES], tile_anim1[MAXTILES], tile_anim2[MAXTILES], tile_anim3[MAXTILES];
+static uint8_t *tile_anim0[MAXTILES];
+static uint8_t *tile_anim1[MAXTILES];
+static uint8_t *tile_anim2[MAXTILES];
+static uint8_t *tile_anim3[MAXTILES];
 
-static segment_t *animtabletable[4] =
+static uint8_t **animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
-static segment_t *animtable;
+static uint8_t **animtable;
 
 
 void CheckGraphicsCard(void)
@@ -121,9 +124,8 @@ static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
 	uint8_t *gptr = bptr + planesize;
 	uint8_t *rptr = gptr + planesize;
 	uint8_t *iptr = rptr + planesize;
-	size_t j;
 
-	for (j = 0; j < n; j++)
+	while (n--)
 	{
 		*dst++ = *bptr++;
 		*dst++ = *gptr++;
@@ -145,7 +147,7 @@ void LoadGraphics(void)
 	grheadtype *grhead;
 	unsigned int i;
 	uint8_t *latchbuffer;
-	//segment_t tileseg;		// 16*16 tileset
+	uint8_t *tiles;		// 16*16 tileset
 	//void *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
@@ -166,8 +168,8 @@ void LoadGraphics(void)
 	// TODO chars = Z_MallocPtr(grhead->numTile8s * CHAR_SIZE);
 	// TODO planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 8) * 8);
 
-	// TODO tileseg = Z_MallocSeg((uint32_t)grhead->numTile16s * TILE_SIZE);
-	// TODO planar2chunky(MY_FP(tileseg, 0), MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile16s / 16, 0), grhead->latchsize, grhead->numTile16s * (16 / 8) * 16);
+	tiles = Z_MallocPtr(SHORT(grhead->numTile16s) * TILE_SIZE);
+	ega2atarist(tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
 
 	pictable = (pictype*)((uint8_t*)grhead + SHORT(grhead->picinfoOff));
 
@@ -188,8 +190,7 @@ void LoadGraphics(void)
 	SetBorderColor(3);
 
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
-	// TODO DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
-	DrawPic(15, 76, ONEMOMENPIC);
+	DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
 
 	// TODO strcpy(filename, "EGASPRIT.");
 	// TODO strcat(filename, _extension);
@@ -214,46 +215,46 @@ void LoadGraphics(void)
 //	}
 //
 //	Z_FreePtr(spritebuffer);
-//
-//	for (i = 0; i < grhead->numTile16s; i++)
-//	{
-//		switch (nexttile[i])
-//		{
-//		case 1:
-//			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tileseg + i * TILE_SIZE_IN_PARAGRAPHS;
-//			break;
-//
-//		case 2:
-//			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tile_anim3[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			i++;
-//			tile_anim0[i] = tile_anim2[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			break;
-//
-//		case 4:
-//			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim3[i] = tileseg + (i + 3) * TILE_SIZE_IN_PARAGRAPHS;
-//			i++;
-//			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim2[i] = tileseg + (i + 2) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			i++;
-//			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tileseg + (i + 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			i++;
-//			tile_anim0[i] = tileseg + (i + 0) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim1[i] = tileseg + (i - 3) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim2[i] = tileseg + (i - 2) * TILE_SIZE_IN_PARAGRAPHS;
-//			tile_anim3[i] = tileseg + (i - 1) * TILE_SIZE_IN_PARAGRAPHS;
-//			break;
-//		}
-//	}
+
+	for (i = 0; i < SHORT(grhead->numTile16s); i++)
+	{
+		switch (nexttile[i])
+		{
+		case 1:
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tiles + i * TILE_SIZE;
+			break;
+
+		case 2:
+			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = tiles + (i + 1) * TILE_SIZE;
+			i++;
+			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			break;
+
+		case 4:
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
+			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE;
+			tile_anim3[i] = tiles + (i + 3) * TILE_SIZE;
+			i++;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
+			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE;
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			i++;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
+			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE;
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			i++;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
+			tile_anim1[i] = tiles + (i - 3) * TILE_SIZE;
+			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE;
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			break;
+		}
+	}
 }
 
 
@@ -293,7 +294,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		{
 			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
+				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * 4];
 				movep(*src++, dst);
 			}
 		}
@@ -304,11 +305,9 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		
 		for (h = 0; h < pictableatarist[picnum].height; h++)
 		{
-			for (w = 0; w < pictableatarist[picnum].width; w++)
-			{
-				*dst++ = *src++;
-			}
-			dst += (SCREENWIDTH / sizeof(uint32_t)) - pictableatarist[picnum].width;
+			memcpy(dst, src, pictableatarist[picnum].width * sizeof(uint32_t));
+			src += pictableatarist[picnum].width;
+			dst += (SCREENWIDTH / sizeof(uint32_t));
 		}
 	}
 }
@@ -378,44 +377,44 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(segment_t si, unsigned int di)
+static void DrawTile16(uint8_t *si, unsigned int di)
 {
-//	int h;
-//	uint8_t *src = MY_FP(si, 0);
-//	uint8_t *dst = &drawptr[di];
-//
-//	for (h = 0; h < 16; h++)
-//	{
-//		memcpy(dst, src, 16 / PIXELS_PER_BYTE);
-//		dst += SCREENWIDTH;
-//		src += 16 / PIXELS_PER_BYTE;
-//	}
+	int h;
+	uint32_t *src = (uint32_t*)si;
+	uint32_t *dst = (uint32_t*)&drawptr[di];
+
+	for (h = 0; h < 16; h++)
+	{
+		memcpy(dst, src, 16 / 8 * sizeof(uint32_t));
+		dst += SCREENWIDTH / sizeof(uint32_t);
+		src += 16 / 8;
+	}
 }
 
 
-static void DrawPage(uint16_t *viewporttoplefttile;)
+static void DrawPage(uint16_t *viewporttoplefttile)
 {
-//	int h;
-//	int w;
-//	int _tileoff = 0;
-//	unsigned int _drawoff = 0;
-//
-//	for (h = 0; h < PORTTILESHIGH; h++)
-//	{
-//		for (w = 0; w < PORTTILESWIDE; w++)
-//		{
-//			segment_t si = animtable[viewporttoplefttile[_tileoff]];
-//			if (si != oldtiles[_tileoff])
-//			{
-//				oldtiles[_tileoff] = si;
-//				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / PIXELS_PER_BYTE) + _drawoff);
-//			}
-//			_tileoff++;
-//			_drawoff += (16 / PIXELS_PER_BYTE);
-//		}
-//		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-//		_drawoff += 16 * SCREENWIDTH - (16 / PIXELS_PER_BYTE) * PORTTILESWIDE;
-//	}
+	int h;
+	int w;
+	int _tileoff = 0;
+	unsigned int _drawoff = 0;
+
+	for (h = 0; h < PORTTILESHIGH; h++)
+	{
+		for (w = 0; w < PORTTILESWIDE; w++)
+		{
+			uint8_t *si = animtable[viewporttoplefttile[_tileoff]];
+			if (si != oldtiles[_tileoff])
+			{
+				oldtiles[_tileoff] = si;
+				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff);
+			}
+			_tileoff++;
+			_drawoff += (16 / 8) * 4;
+		}
+		viewporttoplefttile += mapwwide - PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH - (16 / 8) * 4 * PORTTILESWIDE;
+	}
 }
 
 
@@ -443,9 +442,9 @@ static void VidRefresh(int pox, int poy)
 	renderDirect = false;
 
 	// VidInitDraw
-	//screenstart  = 2 * (16 / PIXELS_PER_BYTE);
-	//screenstart += (pox & 15) / PIXELS_PER_BYTE;
-	//screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart  = 2 * (16 / 8);
+	screenstart += (pox & 15) / 8;
+	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
@@ -478,8 +477,7 @@ static void VidRefresh(int pox, int poy)
 //
 // run user refresh vector (if not NULL)
 //
-	//screenptr = &drawptr[screenstart & 0xffc0];
-	screenptr = &drawptr[screenstart];
+	screenptr = &drawptr[screenstart & ~((16 * 8 / 8) - 1)];
 	if (uservect != NULL)
 	{
 		uservect();
@@ -524,7 +522,7 @@ void RF_Refresh(void)
 
 	while (ptr < coverlistptr)
 	{
-		oldtiles[*ptr] = -1;
+		oldtiles[*ptr] = NULL;
 		ptr++;
 	}
 }
