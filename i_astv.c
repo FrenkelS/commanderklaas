@@ -165,8 +165,8 @@ void LoadGraphics(void)
 #endif
 		latchbuffer = bloadin(filename);
 
-	// TODO chars = Z_MallocPtr(grhead->numTile8s * CHAR_SIZE);
-	// TODO planar2chunky(&chars[0], MY_FP(MY_FP_SEG(latchbuffer) + grhead->offTile8s / 16, 0), grhead->latchsize, grhead->numTile8s * (8 / 8) * 8);
+	chars = Z_MallocPtr(SHORT(grhead->numTile8s) * CHAR_SIZE);
+	ega2atarist(chars, latchbuffer + LONG(grhead->offTile8s),  LONG(grhead->latchsize), SHORT(grhead->numTile8s)  * ( 8 / 8) *  8);
 
 	tiles = Z_MallocPtr(SHORT(grhead->numTile16s) * TILE_SIZE);
 	ega2atarist(tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
@@ -294,7 +294,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		{
 			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * 4];
+				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
 				movep(*src++, dst);
 			}
 		}
@@ -496,7 +496,7 @@ static void VidRefresh(int pox, int poy)
 		{
 			movep(*src++, &dst[0]);
 			movep(*src++, &dst[1]);
-			dst += 8;
+			dst += 2 * sizeof(uint32_t);
 		}
 		src += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) / sizeof(uint32_t);
 	}
@@ -551,10 +551,27 @@ void RF_ForceRefresh(void)
 
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(charnum);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	int h;
+	uint32_t *src = (uint32_t*)&chars[charnum * CHAR_SIZE];
+
+	if (renderDirect)
+	{
+		for (h = 0; h < 8; h++)
+		{
+			uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * xcoord - 3 * (xcoord & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+			movep(*src++, dst);
+		}
+	}
+	else
+	{
+		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH / sizeof(uint32_t) + xcoord];
+		
+		for (h = 0; h < 8; h++)
+		{
+			*dst = *src++;
+			dst += (SCREENWIDTH / sizeof(uint32_t));
+		}
+	}
 }
 
 
