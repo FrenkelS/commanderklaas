@@ -438,14 +438,15 @@ static void VidRefresh(int pox, int poy)
 	uint16_t *viewporttoplefttile;
 	uint32_t *src;
 	uint8_t *dst;
-	int w, h;
+	size_t w;
+	int h;
 
 	renderDirect = false;
 
 	// VidInitDraw
 	screenstart  = 2 * (16 / 8);
 	screenstart += (pox & 15) / 8;
-	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart += (poy & 15) * SCREENWIDTH / sizeof(uint32_t) + SCREENWIDTH * 2 * 16;
 
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
@@ -589,7 +590,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	UNUSED(xcoord);
 	UNUSED(ycoord);
 	UNUSED(spritenum);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -606,7 +607,7 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	UNUSED(xcoord);
 	UNUSED(ycoord);
 	UNUSED(tilenum);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
