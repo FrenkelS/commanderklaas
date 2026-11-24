@@ -19,7 +19,7 @@ typedef struct {
 static pictypeatarist pictableatarist[NUMPICS];
 
 
-static uint8_t *oldtiles[BIGPORTSIZE];
+static uint32_t *oldtiles[BIGPORTSIZE];
 
 
 static const int16_t palette[16] =
@@ -57,17 +57,17 @@ static uint32_t drawptr[SCREENWIDTH * 256u];	// back buffer
 
 
 #define MAXTILES 700
-static uint8_t *tile_anim0[MAXTILES];
-static uint8_t *tile_anim1[MAXTILES];
-static uint8_t *tile_anim2[MAXTILES];
-static uint8_t *tile_anim3[MAXTILES];
+static uint32_t *tile_anim0[MAXTILES];
+static uint32_t *tile_anim1[MAXTILES];
+static uint32_t *tile_anim2[MAXTILES];
+static uint32_t *tile_anim3[MAXTILES];
 
-static uint8_t **animtabletable[4] =
+static uint32_t **animtabletable[4] =
 {
 	tile_anim0, tile_anim1, tile_anim2, tile_anim3
 };
 
-static uint8_t **animtable;
+static uint32_t **animtable;
 
 
 void CheckGraphicsCard(void)
@@ -149,7 +149,7 @@ void LoadGraphics(void)
 	grheadtype *grhead;
 	unsigned int i;
 	uint8_t *latchbuffer;
-	uint8_t *tiles;		// 16*16 tileset
+	uint32_t *tiles;		// 16*16 tileset
 	//void *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
@@ -171,7 +171,7 @@ void LoadGraphics(void)
 	ega2atarist(chars, latchbuffer + LONG(grhead->offTile8s),  LONG(grhead->latchsize), SHORT(grhead->numTile8s)  * ( 8 / 8) *  8);
 
 	tiles = Z_MallocPtr(SHORT(grhead->numTile16s) * TILE_SIZE);
-	ega2atarist((uint32_t*)tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
+	ega2atarist(tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
 
 	pictable = (pictype*)((uint8_t*)grhead + SHORT(grhead->picinfoOff));
 
@@ -223,37 +223,37 @@ void LoadGraphics(void)
 		switch (nexttile[i])
 		{
 		case 1:
-			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tiles + i * TILE_SIZE;
+			tile_anim0[i] = tile_anim1[i] = tile_anim2[i] = tile_anim3[i] = tiles + i * TILE_SIZE / sizeof(uint32_t);
 			break;
 
 		case 2:
-			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = tiles + (i + 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tile_anim3[i] = tiles + (i + 1) * TILE_SIZE / sizeof(uint32_t);
 			i++;
-			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tile_anim2[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tile_anim3[i] = tiles + (i - 1) * TILE_SIZE / sizeof(uint32_t);
 			break;
 
 		case 4:
-			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
-			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE;
-			tile_anim3[i] = tiles + (i + 3) * TILE_SIZE;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim3[i] = tiles + (i + 3) * TILE_SIZE / sizeof(uint32_t);
 			i++;
-			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
-			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE;
-			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim2[i] = tiles + (i + 2) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE / sizeof(uint32_t);
 			i++;
-			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE;
-			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE;
-			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tiles + (i + 1) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE / sizeof(uint32_t);
 			i++;
-			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE;
-			tile_anim1[i] = tiles + (i - 3) * TILE_SIZE;
-			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE;
-			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE;
+			tile_anim0[i] = tiles + (i + 0) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim1[i] = tiles + (i - 3) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim2[i] = tiles + (i - 2) * TILE_SIZE / sizeof(uint32_t);
+			tile_anim3[i] = tiles + (i - 1) * TILE_SIZE / sizeof(uint32_t);
 			break;
 		}
 	}
@@ -379,10 +379,9 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(uint8_t *si, unsigned int di)
+static void DrawTile16(uint32_t *src, unsigned int di)
 {
 	int h;
-	uint32_t *src = (uint32_t*)si;
 	uint32_t *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
@@ -405,7 +404,7 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
-			uint8_t *si = animtable[viewporttoplefttile[_tileoff]];
+			uint32_t *si = animtable[viewporttoplefttile[_tileoff]];
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
@@ -494,13 +493,13 @@ static void VidRefresh(int pox, int poy)
 
 	for (h = 0; h < 200; h++)
 	{
-		for (w = 0; w < SCREENWIDTH_ATARI_ST / (2 * sizeof(uint32_t)); w++)
+		for (w = 0; w < (SCREENWIDTH_ATARI_ST / sizeof(uint32_t)) / 2; w++)
 		{
 			movep(*src++, &dst[0]);
 			movep(*src++, &dst[1]);
 			dst += 2 * sizeof(uint32_t);
 		}
-		src += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) / sizeof(uint32_t);
+		src += SCREENWIDTH / sizeof(uint32_t) - SCREENWIDTH_ATARI_ST / sizeof(uint32_t);
 	}
 
 	renderDirect = true;
@@ -539,7 +538,7 @@ void RF_Refresh(void)
 
 void RF_ForceRefresh(void)
 {
-	memset(oldtiles, 0xff, sizeof(oldtiles));
+	memset(oldtiles, 0, sizeof(oldtiles));
 }
 
 
