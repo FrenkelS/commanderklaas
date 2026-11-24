@@ -243,10 +243,10 @@ extern int level;
 typedef struct { int16_t width;
 		 int16_t height;
 		 int16_t planes;
-		 int16_t screenx;
-		 int16_t screeny;
-		 int16_t screenw;
-		 int16_t screenh;
+		 int16_t screenx;	// never used
+		 int16_t screeny;	// never used
+		 int16_t screenw;	// never used
+		 int16_t screenh;	// never used
 		 uint16_t planesize;
 	       } LevelDef;
 

@@ -373,7 +373,7 @@ void ReadLevel(int16_t number)
 #else
 	buffPtr = (char far *)bigbuffer+((BIGBUFFERSIZE-1)-size);
 #endif
-    buffPtr = (char far *)(((uint32_t)buffPtr + 1) & ~1);
+	buffPtr = (char far *)(((uint32_t)buffPtr + 1) & ~1);
 
 	LoadFile(filename, buffPtr);
 	RLEWExpand(buffPtr, (uint16_t far*)bigbuffer);
