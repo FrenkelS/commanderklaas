@@ -238,7 +238,7 @@ static void ShutdownSound(void)
 void PlaySound(int sound)
 {
 	UNUSED(sound);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -250,7 +250,7 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -262,7 +262,7 @@ void PauseSound(void)
 
 void ContinueSound(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 
@@ -275,7 +275,7 @@ void ContinueSound(void)
 
 void WaitEndSound(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	// TODO
 }
 
 

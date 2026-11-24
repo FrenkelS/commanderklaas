@@ -174,7 +174,7 @@ void DrawAboutId(void)
 	
 #else
 	
-	static const char lines[11][40] =
+	static char lines[11][40] =
 	{
 		"We are a group of Software Artists\n",
 #if VERSION < VER_134
