@@ -13,7 +13,7 @@
 typedef struct {
 	int width;
 	int height;
-	uint8_t *shape;
+	uint32_t *shape;
 } pictypeatarist;
 
 static pictypeatarist pictableatarist[NUMPICS];
@@ -43,7 +43,7 @@ static const int16_t palette[16] =
 };
 
 
-static uint8_t *chars;		// 8*8 tileset
+static uint32_t *chars;		// 8*8 tileset
 static pictype *pictable;
 
 static boolean renderDirect;
@@ -118,12 +118,14 @@ void ShutdownGraphics(void)
 }
 
 
-static void ega2atarist(uint8_t *dst, uint8_t *src, int32_t planesize, size_t n)
+static void ega2atarist(uint32_t *d, uint8_t *src, int32_t planesize, size_t n)
 {
 	uint8_t *bptr = src;
 	uint8_t *gptr = bptr + planesize;
 	uint8_t *rptr = gptr + planesize;
 	uint8_t *iptr = rptr + planesize;
+
+	uint8_t *dst = (uint8_t*)d;
 
 	while (n--)
 	{
@@ -169,7 +171,7 @@ void LoadGraphics(void)
 	ega2atarist(chars, latchbuffer + LONG(grhead->offTile8s),  LONG(grhead->latchsize), SHORT(grhead->numTile8s)  * ( 8 / 8) *  8);
 
 	tiles = Z_MallocPtr(SHORT(grhead->numTile16s) * TILE_SIZE);
-	ega2atarist(tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
+	ega2atarist((uint32_t*)tiles, latchbuffer + LONG(grhead->offTile16s), LONG(grhead->latchsize), SHORT(grhead->numTile16s) * (16 / 8) * 16);
 
 	pictable = (pictype*)((uint8_t*)grhead + SHORT(grhead->picinfoOff));
 
@@ -552,7 +554,7 @@ void RF_ForceRefresh(void)
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
 	int h;
-	uint32_t *src = (uint32_t*)&chars[charnum * CHAR_SIZE];
+	uint32_t *src = &chars[charnum * CHAR_SIZE / sizeof(uint32_t)];
 
 	if (renderDirect)
 	{
