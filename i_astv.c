@@ -3,7 +3,7 @@
 #include "keendef.h"
 
 
-#define SCREENWIDTH_ATARI_ST	160
+#define SCREENWIDTH_ATARI_ST	40
 #define SCREENWIDTH				(SCREENWIDTH_ATARI_ST / 20 * 24)
 
 #define CHAR_SIZE (( 8 / 2) *  8)
@@ -204,7 +204,7 @@ void LoadGraphics(void)
 //#endif
 //		spritebuffer = bloadin(filename);
 //
-	spritetable = (spritetype*)((uint8_t *)grhead + SHORT(grhead->sprinfoOff));
+	spritetable = (spritetype*)((uint8_t*)grhead + SHORT(grhead->sprinfoOff));
 //
 //	for (i = 0; i < grhead->numSprites; i++)
 //	{
@@ -296,20 +296,20 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 		{
 			for (w = 0; w < pictableatarist[picnum].width; w++)
 			{
-				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
 				movep(*src++, dst);
 			}
 		}
 	}
 	else
 	{
-		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH / sizeof(uint32_t) + xcoord];
+		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH + xcoord];
 		
 		for (h = 0; h < pictableatarist[picnum].height; h++)
 		{
 			memcpy(dst, src, pictableatarist[picnum].width * sizeof(uint32_t));
 			src += pictableatarist[picnum].width;
-			dst += (SCREENWIDTH / sizeof(uint32_t));
+			dst += SCREENWIDTH;
 		}
 	}
 }
@@ -379,15 +379,14 @@ void FadeIn(void)
 }
 
 
-static void DrawTile16(uint32_t *src, unsigned int di)
+static void DrawTile16(uint32_t *src, uint32_t *dst)
 {
 	int h;
-	uint32_t *dst = &drawptr[di];
 
 	for (h = 0; h < 16; h++)
 	{
 		memcpy(dst, src, 16 / 8 * sizeof(uint32_t));
-		dst += SCREENWIDTH / sizeof(uint32_t);
+		dst += SCREENWIDTH;
 		src += 16 / 8;
 	}
 }
@@ -408,13 +407,13 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
-				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff);
+				DrawTile16(si, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
 			}
 			_tileoff++;
 			_drawoff += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH / sizeof(uint32_t) - (16 / 8) * PORTTILESWIDE;
+		_drawoff += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
 	}
 }
 
@@ -446,7 +445,7 @@ static void VidRefresh(int pox, int poy)
 	// VidInitDraw
 	screenstart  = 2 * (16 / 8);
 	screenstart += (pox & 15) / 8;
-	screenstart += (poy & 15) * SCREENWIDTH / sizeof(uint32_t) + SCREENWIDTH * 2 * 16;
+	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
@@ -494,13 +493,13 @@ static void VidRefresh(int pox, int poy)
 
 	for (h = 0; h < 200; h++)
 	{
-		for (w = 0; w < (SCREENWIDTH_ATARI_ST / sizeof(uint32_t)) / 2; w++)
+		for (w = 0; w < SCREENWIDTH_ATARI_ST / 2; w++)
 		{
 			movep(*src++, &dst[0]);
 			movep(*src++, &dst[1]);
 			dst += 2 * sizeof(uint32_t);
 		}
-		src += SCREENWIDTH / sizeof(uint32_t) - SCREENWIDTH_ATARI_ST / sizeof(uint32_t);
+		src += SCREENWIDTH - SCREENWIDTH_ATARI_ST;
 	}
 
 	renderDirect = true;
@@ -560,18 +559,18 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 	{
 		for (h = 0; h < 8; h++)
 		{
-			uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST + 4 * xcoord - 3 * (xcoord & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+			uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * xcoord - 3 * (xcoord & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
 			movep(*src++, dst);
 		}
 	}
 	else
 	{
-		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH / sizeof(uint32_t) + xcoord];
+		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH + xcoord];
 		
 		for (h = 0; h < 8; h++)
 		{
 			*dst = *src++;
-			dst += (SCREENWIDTH / sizeof(uint32_t));
+			dst += SCREENWIDTH;
 		}
 	}
 }
@@ -590,7 +589,39 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	UNUSED(xcoord);
 	UNUSED(ycoord);
 	UNUSED(spritenum);
-	// TODO
+
+	int w, h;
+	//uint32_t *src = (uint32_t*)spritetable[spritenum].shape;
+
+	if (renderDirect)
+	{
+		for (h = 0; h < SHORT(spritetable[spritenum].height); h++)
+		{
+			for (w = 0; w < SHORT(spritetable[spritenum].width); w++)
+			{
+				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+				//movep(*src++, dst);
+				movep(0xff00ffff, dst);
+			}
+		}
+	}
+	else
+	{
+		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH + xcoord];
+
+		for (h = 0; h < SHORT(spritetable[spritenum].height); h++)
+		{
+			for (w = 0; w < SHORT(spritetable[spritenum].width); w++)
+			{
+				*dst++ = 0xff00ffff;
+			}
+			//memset(dst, 0xff, SHORT(spritetable[spritenum].width) * sizeof(uint32_t));
+			//memcpy(dst, src, SHORT(spritetable[spritenum].width) * sizeof(uint32_t));
+			//src += SHORT(spritetable[spritenum].width);
+			//dst += SCREENWIDTH;
+			dst += SCREENWIDTH - SHORT(spritetable[spritenum].width);
+		}
+	}
 }
 
 

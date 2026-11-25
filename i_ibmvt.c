@@ -653,7 +653,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int w, h;
-	int spriteindex  = spritenum >> 2;
+	int spriteindex = spritenum >> 2;
 	int spriteshift = spritenum & 3; 
 	uint8_t far *src = spritetabletandy[spriteindex].shape;
 	uint8_t far *msk = spritetabletandy[spriteindex].mask;

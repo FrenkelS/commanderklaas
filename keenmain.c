@@ -146,7 +146,7 @@ boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 		return false;
 	}
 
-	tx_max = (px + image.width - 1) / 2;
+	tx_max = (px + SHORT(image.width) - 1) / 2;
 	if (tx_max > PORTTILESWIDE)
 	{
 		tx_max = PORTTILESWIDE;
@@ -166,7 +166,7 @@ boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 		return false;
 	}
 
-	ty_max = (py + image.height - 1) / 16;
+	ty_max = (py + SHORT(image.height) - 1) / 16;
 	if (ty_max > PORTTILESHIGH-1)
 	{
 		ty_max = PORTTILESHIGH-1;
@@ -266,7 +266,7 @@ boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 		return false;
 	}
 
-	tx_max = (px + image.width - 1)/2;	//BUG: shouldn't use sprite width for tiles!
+	tx_max = (px + SHORT(image.width) - 1)/2;	//BUG: shouldn't use sprite width for tiles!
 	if (tx_max > PORTTILESWIDE-1)
 	{
 		tx_max = PORTTILESWIDE-1;
@@ -286,7 +286,7 @@ boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 		return false;
 	}
 
-	ty_max = (py + image.height - 1)/16;	//BUG: shouldn't use sprite height for tiles!
+	ty_max = (py + SHORT(image.height) - 1)/16;	//BUG: shouldn't use sprite height for tiles!
 	if (ty_max > PORTTILESHIGH-1)
 	{
 		ty_max = PORTTILESHIGH-1;
