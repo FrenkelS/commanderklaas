@@ -625,11 +625,20 @@ int GetJoystickButtons(void)
 segment_t Z_MallocSeg(uint32_t size)
 {
 #if defined _M_I386
-	uint8_t *ptr = malloc(size + 15);
+	uint8_t *ptr = malloc(size + 16);
+
+	int x;
+
 	if (!ptr)
 	{
 		Quit("Out of memory!  Try unloading your TSRs!");
 	}
+
+	x = 0xf - ((uint32_t)ptr & 0xf);
+	ptr += x;
+	*ptr = x;
+	ptr++;
+
 	return MY_FP_SEG(ptr);
 #else
 	segment_t seg;
@@ -663,8 +672,15 @@ void huge *Z_MallocPtr(uint32_t size)
 void Z_FreePtr(void far *ptr)
 {
 #if defined _M_I386
-	// TODO fix memory leak
-	UNUSED(ptr);
+	uint8_t *p = ptr;
+	int x;
+
+	p--;
+
+	x = *p;
+	p -= x;
+
+	free(p);
 #else
 	_dos_freemem(MY_FP_SEG(ptr));
 #endif
