@@ -380,9 +380,7 @@ void *increaseHugePointer(void *ptr)
 
 void *normalizeFarPointer(void *ptr)
 {
-	UNUSED(ptr);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return NULL;
+	return ptr;
 }
 
 

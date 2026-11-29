@@ -1199,8 +1199,10 @@ static unsigned int LZW_ReadCode(void)
 
 void RLEExpand(unsigned char far *src, unsigned char far *dst)
 {
-	long srcLen = (*(long far *)src) - 1;
-	src += 4;
+	int32_t srcLen = *(int32_t far *)src;
+	srcLen = LONG(srcLen);
+	srcLen--;
+	src += sizeof(int32_t);
 
 	while (srcLen > 0)
 	{

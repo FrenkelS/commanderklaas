@@ -667,8 +667,32 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 
 void DoDrawPicFile(void *buffer)
 {
-	UNUSED(buffer);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	uint8_t *bptr = buffer;
+	uint8_t *gptr = bptr + 0x2000;
+	uint8_t *rptr = gptr + 0x2000;
+	uint8_t *iptr = rptr + 0x2000;
+
+	uint8_t *dst = physbase;
+
+	int n = SCREENWIDTH_ATARI_ST * 200 / 2;
+
+	unsigned int screenstart = 2 * (16 / 8) + SCREENWIDTH * 2 * 16;
+	screenptr = &drawptr[screenstart & ~(16 - 1)];
+
+	while (n--)
+	{
+		dst[0] = *bptr++;
+		dst[2] = *gptr++;
+		dst[4] = *rptr++;
+		dst[6] = *iptr++;
+
+		dst[1] = *bptr++;
+		dst[3] = *gptr++;
+		dst[5] = *rptr++;
+		dst[7] = *iptr++;
+
+		dst += 2 * sizeof(uint32_t);
+	}
 }
 
 
