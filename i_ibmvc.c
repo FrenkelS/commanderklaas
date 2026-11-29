@@ -222,6 +222,8 @@ static void SetGraphicsMode(void)
 }
 
 
+void huge *addHugePointer(void huge *ptr, int32_t size);
+
 static void planar2chunky(uint8_t far *dst, uint8_t far *src, int32_t planesize, size_t n)
 {
 	uint8_t far *bptr = src;

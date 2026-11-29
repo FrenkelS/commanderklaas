@@ -378,15 +378,6 @@ void *increaseHugePointer(void *ptr)
 }
 
 
-void *addHugePointer(void *ptr, int32_t size)
-{
-	UNUSED(ptr);
-	UNUSED(size);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return NULL;
-}
-
-
 void *normalizeFarPointer(void *ptr)
 {
 	UNUSED(ptr);

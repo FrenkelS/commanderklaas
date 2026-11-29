@@ -269,6 +269,8 @@ static void SetGraphicsMode(void)
 //
 ////////////////////////////////////////////////////////////////////
 
+void huge *addHugePointer(void huge *ptr, int32_t size);
+
 void LoadGraphics(void)
 {
 	long spriteplanesize;

@@ -222,14 +222,6 @@ void huge *increaseHugePointer(void huge *ptr)
 }
 
 
-void huge *addHugePointer(void huge *ptr, int32_t size)
-{
-	UNUSED(ptr);
-	UNUSED(size);
-	return NULL;
-}
-
-
 void far *normalizeFarPointer(void far *ptr)
 {
 	UNUSED(ptr);

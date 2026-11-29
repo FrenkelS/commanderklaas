@@ -49,7 +49,6 @@ int GetJoystickButtons(void);
 void huge *Z_MallocPtr(uint32_t size);
 void Z_FreePtr(void far *ptr);
 void huge *increaseHugePointer(void huge *ptr);
-void huge *addHugePointer(void huge *ptr, int32_t size);
 void far *normalizeFarPointer(void far *ptr);
 
 unsigned long GetSystemTime(void);

@@ -213,7 +213,7 @@ void LoadGraphics(void)
 //		spritetableatarist[i].shape  = Z_MallocPtr(spritetableatarist[i].width * spritetableatarist[i].height);
 //		spritetableatarist[i].mask   = Z_MallocPtr(spritetableatarist[i].width * spritetableatarist[i].height);
 //		planar2chunky(spritetableatarist[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
-//		planar2chunkymasked(spritetableatarist[i].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
+//		planar2chunkymasked(spritetableatarist[i].mask, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff) + 4 * grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
 //	}
 //
 //	Z_FreePtr(spritebuffer);
