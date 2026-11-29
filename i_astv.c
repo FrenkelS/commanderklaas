@@ -403,11 +403,11 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
-			uint32_t *si = animtable[viewporttoplefttile[_tileoff]];
-			if (si != oldtiles[_tileoff])
+			uint32_t *src = animtable[viewporttoplefttile[_tileoff]];
+			if (src != oldtiles[_tileoff])
 			{
-				oldtiles[_tileoff] = si;
-				DrawTile16(si, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
+				oldtiles[_tileoff] = src;
+				DrawTile16(src, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
 			}
 			_tileoff++;
 			_drawoff += (16 / 8);
@@ -635,10 +635,33 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(tilenum);
-	// TODO
+	if (tilenum & 0x8000)
+	{
+		// masked
+		Quit("Implement me: DrawTile masked");
+	}
+	else
+	{
+		uint32_t *src = animtable[tilenum];
+
+		if (renderDirect)
+		{
+			int w, h;
+
+			for (h = 0; h < 16; h++)
+			{
+				for (w = 0; w < 2; w++)
+				{
+					uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+					movep(*src++, dst);
+				}
+			}
+		}
+		else
+		{
+			DrawTile16(src, &drawptr[ycoord * SCREENWIDTH + xcoord]);
+		}
+	}
 }
 
 
