@@ -448,6 +448,7 @@ void Quit(char *error, ...)
 	{
 		ShutdownKbd();
 	}
+
 	if (SNDstarted)
 	{
 		ShutdownSound();

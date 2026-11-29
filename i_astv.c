@@ -685,10 +685,38 @@ void DoDrawPicFile(void *buffer)
 // always fills the entire width of the displayed screen area.
 void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
-	UNUSED(minY);
-	UNUSED(maxY);
-	UNUSED(dir);
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	uint32_t *src;
+	uint32_t *dst;
+	unsigned int blocksize;
+	const unsigned int constblocksize = ((maxY - minY) * 8) * SCREENWIDTH_ATARI_ST;
+
+	switch (dir)
+	{
+	case 0:	// move graphics down (scroll up)
+		minY *= SCREENWIDTH_ATARI_ST * 8;
+
+		src = (uint32_t*)&physbase[(minY + SCREENWIDTH_ATARI_ST * 8) * sizeof(uint32_t)];
+		dst = (uint32_t*)&physbase[minY * sizeof(uint32_t)];
+		blocksize = constblocksize;
+		while (blocksize--)
+		{
+			*dst++ = *src++;
+		}
+		break;
+
+	case 1:	// move graphics up (scroll down)
+		maxY *= SCREENWIDTH_ATARI_ST * 8;
+		maxY += SCREENWIDTH_ATARI_ST * 8 - 1;
+
+		src = (uint32_t*)&physbase[(maxY - SCREENWIDTH_ATARI_ST * 8) * sizeof(uint32_t)];
+		dst = (uint32_t*)&physbase[maxY * sizeof(uint32_t)];
+		blocksize = constblocksize;
+		while (blocksize--)
+		{
+			*dst-- = *src--;
+		}
+		break;
+	}
 }
 
 
