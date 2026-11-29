@@ -88,7 +88,7 @@ void SetBorderColor(uint8_t borderColor)
 	if (borderColor == 3)
 		borderColor = 0;
 
-	// TODO
+	Setcolor(0, palette[borderColor]);
 }
 
 
