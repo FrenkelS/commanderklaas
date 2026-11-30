@@ -5,13 +5,20 @@
 
 #define ACIA_RX_OVERRUN (1<<5)
 #define ACIA_RX_DATA    (1<<0)
+
+static volatile uint8_t *pMfpIsra  = (void*)0xfffa0f;
+static volatile uint8_t *pMfpIsrb  = (void*)0xfffa11;
+
 static volatile uint8_t *pAciaCtrl = (void*)0xfffc00;
 static volatile uint8_t *pAciaData = (void*)0xfffc02;
-static volatile uint8_t *pMfpIsrb  = (void*)0xfffa11;
 
 static volatile int NBKscan;
 
 static void *oldkeyboardisr;
+
+
+static volatile long timecount;
+
 
 
 __attribute__((interrupt)) static void I_KeyboardISR(void)
@@ -80,7 +87,6 @@ __attribute__((interrupt)) static void I_KeyboardISR(void)
 
 void StartupKbd(void)
 {
-	Super(0L);
 	oldkeyboardisr = *(void**)0x118;
 	*(void**)0x118 = I_KeyboardISR;
 }
@@ -178,9 +184,7 @@ char NoBiosKey0Lo(void)
 
 long getTimecount(void)
 {
-	static long timecount;
-	// TODO
-	return timecount++;
+	return timecount;
 }
 
 
@@ -192,8 +196,16 @@ unsigned int getTimecountAsUint16_t(void)
 
 void setTimecount(long tc)
 {
-	UNUSED(tc);
-	// TODO
+	timecount = tc;
+}
+
+
+__attribute__((interrupt)) static void I_TimerISR(void)
+{
+	timecount++;
+
+	// Clear interrupt
+	*pMfpIsra &= ~(1 << 5);
 }
 
 
@@ -209,7 +221,11 @@ void setTimecount(long tc)
 
 void StartupSound(void)
 {
-	// TODO
+	Super(0L);
+
+	// 6 -> 100
+	// 2457600 / (100 * 169) ~= 145.6 Hz
+	Xbtimer(XB_TIMERA, 6, 169, I_TimerISR);
 }
 
 
@@ -221,6 +237,7 @@ void StartupSound(void)
 
 static void ShutdownSound(void)
 {
+	Xbtimer(XB_TIMERA, 0, 0, NULL);
 }
 
 
