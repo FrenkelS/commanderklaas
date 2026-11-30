@@ -223,7 +223,7 @@ void LoadGraphics(void)
 		spritetableatarist[i * 4 + 0].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height * 4);
 		spritetableatarist[i * 4 + 0].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 		ega2atarist(spritetableatarist[i * 4 + 0].shape, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff), LONG(grhead->spritesize), spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
-//		planar2chunkymasked(spritetableatarist[i].mask, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4 + 0].shapeseg, spritetable[i * 4 + 0].shapeoff) + 4 * grhead->spritesize, spritetable[i * 4 + 0].width * spritetable[i * 4 + 0].height);
+		memcpy(spritetableatarist[i * 4 + 0].mask, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff) + LONG(grhead->spritesize) * 4, spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 
 		spritetableatarist[i * 4 + 1].width  = SHORT(spritetable[i * 4 + 1].width);
 		spritetableatarist[i * 4 + 1].height = SHORT(spritetable[i * 4 + 1].height);
@@ -614,6 +614,7 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	int w, h;
 	spritenum &= ~3;
 	uint32_t *src = spritetableatarist[spritenum].shape;
+	uint8_t  *msk = spritetableatarist[spritenum].mask;
 
 	if (renderDirect)
 	{
@@ -621,8 +622,16 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 		{
 			for (w = 0; w < spritetableatarist[spritenum].width; w++)
 			{
+				uint8_t *s   = (uint8_t*)src;
 				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
-				movep(*src++, dst);
+
+				dst[0] = (dst[0] & *msk) | *s++;
+				dst[2] = (dst[2] & *msk) | *s++;
+				dst[4] = (dst[4] & *msk) | *s++;
+				dst[6] = (dst[6] & *msk) | *s;
+
+				src++;
+				msk++;
 			}
 		}
 	}
@@ -632,9 +641,29 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 		for (h = 0; h < spritetableatarist[spritenum].height; h++)
 		{
-			memcpy(dst, src, spritetableatarist[spritenum].width * sizeof(uint32_t));
-			src += spritetableatarist[spritenum].width;
-			dst += SCREENWIDTH;
+			for (w = 0; w < spritetableatarist[spritenum].width; w++)
+			{
+				uint8_t *s = (uint8_t*)src;
+				uint8_t *d = (uint8_t*)dst;
+				*d = (*d & *msk) | *s;
+				s++;
+				d++;
+
+				*d = (*d & *msk) | *s;
+				s++;
+				d++;
+
+				*d = (*d & *msk) | *s;
+				s++;
+				d++;
+
+				*d = (*d & *msk) | *s;
+
+				src++;
+				msk++;
+				dst++;
+			}
+			dst += SCREENWIDTH - spritetableatarist[spritenum].width;
 		}
 	}
 }
