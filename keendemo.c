@@ -1506,6 +1506,8 @@ void CheckHighScore(void)
 
 	if (rank--)
 	{
+		highscoretype tmphighscores;
+
 		// player made it into the highscores!
 		// draw some stuff:
 		sx = leftedge = x+1;
@@ -1610,7 +1612,21 @@ void CheckHighScore(void)
 		highscores._unused[rank] = gamestate._unused;
 #endif
 
-		SaveFile(scorefile, (char huge *)&highscores, sizeof(highscores));
+		tmphighscores = highscores;
+		for (i = 0; i < HIGHSCORE_NUMENTRIES; i++)
+		{
+			tmphighscores.scores[i]       = LONG(tmphighscores.scores[i]);
+			tmphighscores.gotJoystick[i]  = SHORT(tmphighscores.gotJoystick[i]);
+			tmphighscores.gotBattery[i]   = SHORT(tmphighscores.gotBattery[i]);
+			tmphighscores.gotEverclear[i] = SHORT(tmphighscores.gotEverclear[i]);
+			tmphighscores.gotVacuum[i]    = SHORT(tmphighscores.gotVacuum[i]);
+#if VERSION >= VER_100
+			tmphighscores.citiesSaved[i]  = SHORT(tmphighscores.citiesSaved[i]);
+			tmphighscores._unused[i]      = SHORT(tmphighscores._unused[i]);
+#endif
+		}
+
+		SaveFile(scorefile, (char huge *)&tmphighscores, sizeof(tmphighscores));
 	}
 
 	do
