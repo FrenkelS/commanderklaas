@@ -19,6 +19,16 @@ typedef struct {
 static pictypeatarist pictableatarist[NUMPICS];
 
 
+typedef struct {
+	int width;
+	int height;
+	uint32_t *shape;
+	uint8_t  *mask;
+} spritetypeatarist;
+
+static spritetypeatarist spritetableatarist[NUMSPRITES * 4];
+
+
 static uint32_t *oldtiles[BIGPORTSIZE];
 
 
@@ -150,7 +160,7 @@ void LoadGraphics(void)
 	unsigned int i;
 	uint8_t *latchbuffer;
 	uint32_t *tiles;		// 16*16 tileset
-	//void *spritebuffer;
+	void *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
@@ -194,29 +204,44 @@ void LoadGraphics(void)
 	// display the "ONE MOMENT" pic while we're loading the remaining graphics:
 	DrawPic(15 + (2 * 16 / 8), 76, ONEMOMENPIC);
 
-	// TODO strcpy(filename, "EGASPRIT.");
-	// TODO strcat(filename, _extension);
+	strcpy(filename, "EGASPRIT.");
+	strcat(filename, _extension);
 
-//#ifdef USE_LZW
-//	if (grhead->compression)
-//		spritebuffer = bloadinLZW(filename);
-//	else
-//#endif
-//		spritebuffer = bloadin(filename);
-//
+#ifdef USE_LZW
+	if (grhead->compression)
+		spritebuffer = bloadinLZW(filename);
+	else
+#endif
+		spritebuffer = bloadin(filename);
+
 	spritetable = (spritetype*)((uint8_t*)grhead + SHORT(grhead->sprinfoOff));
-//
-//	for (i = 0; i < grhead->numSprites; i++)
-//	{
-//		spritetableatarist[i].width  = spritetable[i * 4].width * 8 / PIXELS_PER_BYTE;
-//		spritetableatarist[i].height = spritetable[i * 4].height;
-//		spritetableatarist[i].shape  = Z_MallocPtr(spritetableatarist[i].width * spritetableatarist[i].height);
-//		spritetableatarist[i].mask   = Z_MallocPtr(spritetableatarist[i].width * spritetableatarist[i].height);
-//		planar2chunky(spritetableatarist[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
-//		planar2chunkymasked(spritetableatarist[i].mask, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff) + 4 * grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
-//	}
-//
-//	Z_FreePtr(spritebuffer);
+
+	for (i = 0; i < SHORT(grhead->numSprites); i++)
+	{
+		spritetableatarist[i * 4 + 0].width  = SHORT(spritetable[i * 4 + 0].width);
+		spritetableatarist[i * 4 + 0].height = SHORT(spritetable[i * 4 + 0].height);
+		spritetableatarist[i * 4 + 0].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height * 4);
+		spritetableatarist[i * 4 + 0].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
+		ega2atarist(spritetableatarist[i * 4 + 0].shape, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff), LONG(grhead->spritesize), spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
+//		planar2chunkymasked(spritetableatarist[i].mask, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4 + 0].shapeseg, spritetable[i * 4 + 0].shapeoff) + 4 * grhead->spritesize, spritetable[i * 4 + 0].width * spritetable[i * 4 + 0].height);
+
+		spritetableatarist[i * 4 + 1].width  = SHORT(spritetable[i * 4 + 1].width);
+		spritetableatarist[i * 4 + 1].height = SHORT(spritetable[i * 4 + 1].height);
+		spritetableatarist[i * 4 + 1].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height * 4);
+		spritetableatarist[i * 4 + 1].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height);
+
+		spritetableatarist[i * 4 + 2].width  = SHORT(spritetable[i * 4 + 2].width);
+		spritetableatarist[i * 4 + 2].height = SHORT(spritetable[i * 4 + 2].height);
+		spritetableatarist[i * 4 + 2].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height * 4);
+		spritetableatarist[i * 4 + 2].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height);
+
+		spritetableatarist[i * 4 + 3].width  = SHORT(spritetable[i * 4 + 3].width);
+		spritetableatarist[i * 4 + 3].height = SHORT(spritetable[i * 4 + 3].height);
+		spritetableatarist[i * 4 + 3].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height * 4);
+		spritetableatarist[i * 4 + 3].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height);
+	}
+
+	Z_FreePtr(spritebuffer);
 
 	for (i = 0; i < SHORT(grhead->numTile16s); i++)
 	{
@@ -386,8 +411,8 @@ static void DrawTile16(uint32_t *src, uint32_t *dst)
 	for (h = 0; h < 16; h++)
 	{
 		memcpy(dst, src, 16 / 8 * sizeof(uint32_t));
-		dst += SCREENWIDTH;
 		src += 16 / 8;
+		dst += SCREENWIDTH;
 	}
 }
 
@@ -586,22 +611,18 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(spritenum);
-
 	int w, h;
-	//uint32_t *src = (uint32_t*)spritetable[spritenum].shape;
+	spritenum &= ~3;
+	uint32_t *src = spritetableatarist[spritenum].shape;
 
 	if (renderDirect)
 	{
-		for (h = 0; h < SHORT(spritetable[spritenum].height); h++)
+		for (h = 0; h < spritetableatarist[spritenum].height; h++)
 		{
-			for (w = 0; w < SHORT(spritetable[spritenum].width); w++)
+			for (w = 0; w < spritetableatarist[spritenum].width; w++)
 			{
 				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
-				//movep(*src++, dst);
-				movep(0xff00ffff, dst);
+				movep(*src++, dst);
 			}
 		}
 	}
@@ -609,17 +630,11 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	{
 		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH + xcoord];
 
-		for (h = 0; h < SHORT(spritetable[spritenum].height); h++)
+		for (h = 0; h < spritetableatarist[spritenum].height; h++)
 		{
-			for (w = 0; w < SHORT(spritetable[spritenum].width); w++)
-			{
-				*dst++ = 0xff00ffff;
-			}
-			//memset(dst, 0xff, SHORT(spritetable[spritenum].width) * sizeof(uint32_t));
-			//memcpy(dst, src, SHORT(spritetable[spritenum].width) * sizeof(uint32_t));
-			//src += SHORT(spritetable[spritenum].width);
-			//dst += SCREENWIDTH;
-			dst += SCREENWIDTH - SHORT(spritetable[spritenum].width);
+			memcpy(dst, src, spritetableatarist[spritenum].width * sizeof(uint32_t));
+			src += spritetableatarist[spritenum].width;
+			dst += SCREENWIDTH;
 		}
 	}
 }
