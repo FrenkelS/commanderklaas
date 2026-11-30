@@ -389,6 +389,8 @@ void SaveMenu(void)
 	int16_t save = 0;
 	char c;
 	char filename[13] = "SAVED?.";
+	gametype tmpgamestate;
+	int i;
 
 	strcat(filename, _extension);
 	if (!canSave)
@@ -451,7 +453,43 @@ void SaveMenu(void)
 	gamestate.worldoriginy = worldCamY;
 	gamestate.worldx = worldkeenx;
 	gamestate.worldy = worldkeeny;
-	SaveFile(filename, &gamestate, sizeof(gamestate));
+
+	tmpgamestate = gamestate;
+
+	tmpgamestate.gotJoystick  = SHORT(tmpgamestate.gotJoystick);
+	tmpgamestate.gotVacuum    = SHORT(tmpgamestate.gotVacuum);
+	tmpgamestate.gotEverclear = SHORT(tmpgamestate.gotEverclear);
+	tmpgamestate.gotPogo      = SHORT(tmpgamestate.gotPogo);
+	tmpgamestate.gotBattery   = SHORT(tmpgamestate.gotBattery);
+
+	for (i = 0; i < NUMKEYS; i++)
+	{
+		tmpgamestate.keys[i] = SHORT(tmpgamestate.keys[i]);
+	}
+
+	for (i = 0; i < NUMLEVELS; i++)
+	{
+		tmpgamestate.leveldone[i] = SHORT(tmpgamestate.leveldone[i]);
+	}
+
+	tmpgamestate.lives        = SHORT(tmpgamestate.lives);
+	tmpgamestate.ammo         = SHORT(tmpgamestate.ammo);
+	tmpgamestate.score        = LONG(tmpgamestate.score);
+	tmpgamestate.worldx       = LONG(tmpgamestate.worldx);
+	tmpgamestate.worldy       = LONG(tmpgamestate.worldy);
+	tmpgamestate.worldoriginx = LONG(tmpgamestate.worldoriginx);
+	tmpgamestate.worldoriginy = LONG(tmpgamestate.worldoriginy);
+
+	for (i = 0; i < NUMCITIES; i++)
+	{
+		tmpgamestate.citySaved[i] = SHORT(tmpgamestate.citySaved[i]);
+	}
+
+#if VERSION >= VER_100
+	tmpgamestate._unused = SHORT(tmpgamestate._unused);
+#endif
+
+	SaveFile(filename, &tmpgamestate, sizeof(tmpgamestate));
 
 #if VERSION >= VER_100
 	ExpWin(29, 3);
@@ -545,13 +583,13 @@ boolean RestoreMenu(void)
 					gamestate.leveldone[i] = SHORT(gamestate.leveldone[i]);
 				}
 
-				gamestate.lives = SHORT(gamestate.lives);
-				gamestate.ammo  = SHORT(gamestate.ammo);
-				gamestate.score  = LONG(gamestate.score);
-				gamestate.worldx  = LONG(gamestate.worldx);
-				gamestate.worldy  = LONG(gamestate.worldy);
-				gamestate.worldoriginx  = LONG(gamestate.worldoriginx);
-				gamestate.worldoriginy  = LONG(gamestate.worldoriginy);
+				gamestate.lives        = SHORT(gamestate.lives);
+				gamestate.ammo         = SHORT(gamestate.ammo);
+				gamestate.score        = LONG(gamestate.score);
+				gamestate.worldx       = LONG(gamestate.worldx);
+				gamestate.worldy       = LONG(gamestate.worldy);
+				gamestate.worldoriginx = LONG(gamestate.worldoriginx);
+				gamestate.worldoriginy = LONG(gamestate.worldoriginy);
 
 				for (i = 0; i < NUMCITIES; i++)
 				{
