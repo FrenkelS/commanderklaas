@@ -612,9 +612,9 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int w, h;
-	spritenum &= ~3;
-	uint32_t *src = spritetableatarist[spritenum].shape;
-	uint8_t  *msk = spritetableatarist[spritenum].mask;
+	spritenum &= ~3; // TODO
+	uint8_t *src = (uint8_t*)spritetableatarist[spritenum].shape;
+	uint8_t *msk =           spritetableatarist[spritenum].mask;
 
 	if (renderDirect)
 	{
@@ -622,48 +622,55 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 		{
 			for (w = 0; w < spritetableatarist[spritenum].width; w++)
 			{
-				uint8_t *s   = (uint8_t*)src;
 				uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
 
-				dst[0] = (dst[0] & *msk) | *s++;
-				dst[2] = (dst[2] & *msk) | *s++;
-				dst[4] = (dst[4] & *msk) | *s++;
-				dst[6] = (dst[6] & *msk) | *s;
-
+				*dst = (*dst & *msk) | *src;
 				src++;
+				dst += 2;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst += 2;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst += 2;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst += 2;
+
 				msk++;
 			}
 		}
 	}
 	else
 	{
-		uint32_t *dst = &screenptr[ycoord * SCREENWIDTH + xcoord];
+		uint8_t *dst = (uint8_t*)&screenptr[ycoord * SCREENWIDTH + xcoord];
 
 		for (h = 0; h < spritetableatarist[spritenum].height; h++)
 		{
 			for (w = 0; w < spritetableatarist[spritenum].width; w++)
 			{
-				uint8_t *s = (uint8_t*)src;
-				uint8_t *d = (uint8_t*)dst;
-				*d = (*d & *msk) | *s;
-				s++;
-				d++;
-
-				*d = (*d & *msk) | *s;
-				s++;
-				d++;
-
-				*d = (*d & *msk) | *s;
-				s++;
-				d++;
-
-				*d = (*d & *msk) | *s;
-
+				*dst = (*dst & *msk) | *src;
 				src++;
-				msk++;
 				dst++;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst++;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst++;
+
+				*dst = (*dst & *msk) | *src;
+				src++;
+				dst++;
+
+				msk++;
 			}
-			dst += SCREENWIDTH - spritetableatarist[spritenum].width;
+			dst += (SCREENWIDTH - spritetableatarist[spritenum].width) * sizeof(uint32_t);
 		}
 	}
 }
