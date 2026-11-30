@@ -341,6 +341,7 @@ void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount)
 	UNUSED(ycount);
 
 	*xcount = 500;
+	*ycount = 500;
 }
 
 
@@ -355,8 +356,7 @@ void ReadJoystick(int16_t joynum, int16_t *xcount, int16_t *ycount)
 
 int GetJoystickButtons(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	return 0;
+	return 0xff;
 }
 
 
