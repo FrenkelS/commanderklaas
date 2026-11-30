@@ -525,7 +525,43 @@ boolean RestoreMenu(void)
 			}
 			else if (size == sizeof(gamestate))
 			{
+				int i;
+
 				LoadFile(filename, (void *)&gamestate);
+
+				gamestate.gotJoystick  = SHORT(gamestate.gotJoystick);
+				gamestate.gotVacuum    = SHORT(gamestate.gotVacuum);
+				gamestate.gotEverclear = SHORT(gamestate.gotEverclear);
+				gamestate.gotPogo      = SHORT(gamestate.gotPogo);
+				gamestate.gotBattery   = SHORT(gamestate.gotBattery);
+
+				for (i = 0; i < NUMKEYS; i++)
+				{
+					gamestate.keys[i] = SHORT(gamestate.keys[i]);
+				}
+
+				for (i = 0; i < NUMLEVELS; i++)
+				{
+					gamestate.leveldone[i] = SHORT(gamestate.leveldone[i]);
+				}
+
+				gamestate.lives = SHORT(gamestate.lives);
+				gamestate.ammo  = SHORT(gamestate.ammo);
+				gamestate.score  = LONG(gamestate.score);
+				gamestate.worldx  = LONG(gamestate.worldx);
+				gamestate.worldy  = LONG(gamestate.worldy);
+				gamestate.worldoriginx  = LONG(gamestate.worldoriginx);
+				gamestate.worldoriginy  = LONG(gamestate.worldoriginy);
+
+				for (i = 0; i < NUMCITIES; i++)
+				{
+					gamestate.citySaved[i] = SHORT(gamestate.citySaved[i]);
+				}
+
+#if VERSION >= VER_100
+				gamestate._unused = SHORT(gamestate._unused);
+#endif
+
 				restoredGame = true;
 				return true;
 			}
