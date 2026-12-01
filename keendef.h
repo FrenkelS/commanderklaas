@@ -1,4 +1,8 @@
-/* Reconstructed Commander Keen 1-3 Source Code
+/* Commander Klaas
+ * Copyright (C) 2026 Frenkel Smeijers
+ *
+ * The code in this file is primarily based on:
+ * Reconstructed Commander Keen 1-3 Source Code
  * Copyright (C) 2021-2025 K1n9_Duk3
  *
  * This program is free software; you can redistribute it and/or modify
