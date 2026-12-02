@@ -441,7 +441,6 @@ void LoadGraphics(void)
 				dst[width] = extrabits;
 
 				// shift pixel data one bit/pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width + 1;
@@ -457,7 +456,6 @@ void LoadGraphics(void)
 				dst -= (width + 1);
 
 				// shift pixel data another pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width + 1;
@@ -499,7 +497,6 @@ void LoadGraphics(void)
 				src += width;
 
 				// shift pixel data one bit/pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width;
@@ -515,7 +512,6 @@ void LoadGraphics(void)
 				dst -= width;
 
 				// shift pixel data another pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width;
@@ -557,7 +553,6 @@ void LoadGraphics(void)
 				src += width;
 
 				// shift pixel data one bit/pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width;
@@ -573,7 +568,6 @@ void LoadGraphics(void)
 				dst -= width;
 
 				// shift pixel data another pixel to the right:
-				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
 				cx = width;
