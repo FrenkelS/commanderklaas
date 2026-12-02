@@ -315,7 +315,7 @@ void LoadGraphics(void)
 	unsigned char far *dst;
 	unsigned char al;
 	int cx;
-	unsigned char carry = 0;
+	unsigned char carry;
 	unsigned char newcarry;
 	uint16_t spriteSourceOff;
 	uint16_t spriteSourceSeg;
@@ -522,7 +522,7 @@ void LoadGraphics(void)
 				_fmemcpy(dst, src, width);
 				src += width;
 
-				// shift pixel data two bit/pixel to the right:
+				// shift pixel data two bits/pixels to the right:
 				carry = extrabits & 3;
 
 				cx = width;
