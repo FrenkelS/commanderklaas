@@ -399,10 +399,10 @@ void LoadGraphics(void)
 	spriteDestOff = 0;
 	for (i = 0; i < grhead->numSprites; i++)
 	{
-		size = spritetable[i*4].width * spritetable[i*4].height;
-		spriteSourceOff = spritetable[i*4].shapeoff;
-		spriteSourceSeg = spritetable[i*4].shapeseg;
-		spritetable[i*4].shapeoff = spriteDestOff;
+		size = spritetable[i * 4 + 0].width * spritetable[i * 4 + 0].height;
+		spriteSourceOff = spritetable[i * 4 + 0].shapeoff;
+		spriteSourceSeg = spritetable[i * 4 + 0].shapeseg;
+		spritetable[i * 4 + 0].shapeoff = spriteDestOff;
 
 		//
 		// copy the unshifted sprite data:
@@ -419,14 +419,14 @@ void LoadGraphics(void)
 		//
 		// create 1st shifted copy of the sprite:
 		//
-		size = (spritetable+i*4)[1].width * (spritetable+i*4)[1].height;
-		(spritetable+i*4)[1].shapeoff = spriteDestOff;
+		size = spritetable[i * 4 + 1].width * spritetable[i * 4 + 1].height;
+		spritetable[i * 4 + 1].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
 			planedst = MY_FP(egasprites[p], spriteDestOff);
 
-			width  = spritetable[i*4].width;
-			height = spritetable[i*4].height;
+			width  = spritetable[i * 4 + 0].width;
+			height = spritetable[i * 4 + 0].height;
 			extrabits = (p == 4) * 0xFF;
 
 			// create a copy of the image shifted 2 pixels to the right:
@@ -436,16 +436,11 @@ void LoadGraphics(void)
 			while (height--)
 			{
 				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
-				*dst++ = extrabits;
+				_fmemcpy(dst, src, width);
+				src += width;
+				dst[width] = extrabits;
 
 				// shift pixel data one bit/pixel to the right:
-				dst -= (width + 1);
-
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -459,9 +454,9 @@ void LoadGraphics(void)
 					*dst++ = al;
 				}
 
-				// shift pixel data another pixel to the right:
 				dst -= (width + 1);
 
+				// shift pixel data another pixel to the right:
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -483,14 +478,14 @@ void LoadGraphics(void)
 		//
 		// create 2nd shifted copy of the sprite:
 		//
-		size = (spritetable+i*4)[2].width * (spritetable+i*4)[2].height;
-		(spritetable+i*4)[2].shapeoff = spriteDestOff;
+		size = spritetable[i * 4 + 2].width * spritetable[i * 4 + 2].height;
+		spritetable[i * 4 + 2].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
 			planedst = MY_FP(egasprites[p], spriteDestOff);
 
-			width  = (spritetable+i*4)[2].width;
-			height = (spritetable+i*4)[2].height;
+			width  = spritetable[i * 4 + 2].width;
+			height = spritetable[i * 4 + 2].height;
 			extrabits = (p == 4) * 0xFF;
 
 			// create a copy of the image shifted 2 pixels to the right:
@@ -500,15 +495,10 @@ void LoadGraphics(void)
 			while (height--)
 			{
 				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
+				_fmemcpy(dst, src, width);
+				src += width;
 
 				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -522,9 +512,9 @@ void LoadGraphics(void)
 					*dst++ = al;
 				}
 
-				// shift pixel data another pixel to the right:
 				dst -= width;
 
+				// shift pixel data another pixel to the right:
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -546,14 +536,14 @@ void LoadGraphics(void)
 		//
 		// create 3rd shifted copy of the sprite:
 		//
-		size = (spritetable+i*4)[3].width * (spritetable+i*4)[3].height;
-		(spritetable+i*4)[3].shapeoff = spriteDestOff;
+		size = spritetable[i * 4 + 3].width * spritetable[i * 4 + 3].height;
+		spritetable[i * 4 + 3].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
 			planedst = MY_FP(egasprites[p], spriteDestOff);
 
-			width  = (spritetable+i*4)[3].width;
-			height = (spritetable+i*4)[3].height;
+			width  = spritetable[i * 4 + 3].width;
+			height = spritetable[i * 4 + 3].height;
 			extrabits = (p == 4) * 0xFF;
 
 			// create a copy of the image shifted 2 pixels to the right:
@@ -563,15 +553,10 @@ void LoadGraphics(void)
 			while (height--)
 			{
 				// copy the pixel data:
-				cx = width;
-				while (cx--)
-				{
-					*dst++ = *src++;
-				}
+				_fmemcpy(dst, src, width);
+				src += width;
 
 				// shift pixel data one bit/pixel to the right:
-				dst -= width;
-
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -585,9 +570,9 @@ void LoadGraphics(void)
 					*dst++ = al;
 				}
 
-				// shift pixel data another pixel to the right:
 				dst -= width;
 
+				// shift pixel data another pixel to the right:
 				al = (extrabits >> 1) | (carry << 7);
 				carry = extrabits & 1;
 
@@ -601,8 +586,6 @@ void LoadGraphics(void)
 					*dst++ = al;
 				}
 			}
-
-			planesrc[p] = planedst;	// not actually required here...
 		}
 		spriteDestOff += size;
 	}
