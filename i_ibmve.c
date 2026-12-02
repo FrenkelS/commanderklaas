@@ -440,30 +440,15 @@ void LoadGraphics(void)
 				src += width;
 				dst[width] = extrabits;
 
-				// shift pixel data one bit/pixel to the right:
-				carry = extrabits & 1;
+				// shift pixel data two bits/pixels to the right:
+				carry = extrabits & 3;
 
 				cx = width + 1;
 				while (cx--)
 				{
 					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				dst -= (width + 1);
-
-				// shift pixel data another pixel to the right:
-				carry = extrabits & 1;
-
-				cx = width + 1;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
+					newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
 					carry = newcarry;
 					*dst++ = al;
 				}
@@ -496,30 +481,15 @@ void LoadGraphics(void)
 				_fmemcpy(dst, src, width);
 				src += width;
 
-				// shift pixel data one bit/pixel to the right:
-				carry = extrabits & 1;
+				// shift pixel data two bits/pixels to the right:
+				carry = extrabits & 3;
 
 				cx = width;
 				while (cx--)
 				{
 					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				dst -= width;
-
-				// shift pixel data another pixel to the right:
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
+					newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
 					carry = newcarry;
 					*dst++ = al;
 				}
@@ -552,30 +522,15 @@ void LoadGraphics(void)
 				_fmemcpy(dst, src, width);
 				src += width;
 
-				// shift pixel data one bit/pixel to the right:
-				carry = extrabits & 1;
+				// shift pixel data two bit/pixel to the right:
+				carry = extrabits & 3;
 
 				cx = width;
 				while (cx--)
 				{
 					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
-					carry = newcarry;
-					*dst++ = al;
-				}
-
-				dst -= width;
-
-				// shift pixel data another pixel to the right:
-				carry = extrabits & 1;
-
-				cx = width;
-				while (cx--)
-				{
-					al = *dst;
-					newcarry = al & 1;
-					al = (al >> 1) | (carry << 7);
+					newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
 					carry = newcarry;
 					*dst++ = al;
 				}
