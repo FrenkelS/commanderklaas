@@ -310,7 +310,7 @@ void LoadGraphics(void)
 	segment_t tileseg;		// 16*16 tileset
 	char filename[13] = "?GAPICS.";
 	unsigned char far *planesrc[5];
-	unsigned char far *planedst[5];
+	unsigned char far *planedst;
 	unsigned char far *src;
 	unsigned char far *dst;
 	unsigned char al;
@@ -410,9 +410,9 @@ void LoadGraphics(void)
 		for (plane = 0; plane < 5; plane++)
 		{
 			planesrc[plane] = MY_FP(spriteSourceSeg + MY_FP_SEG(spritebuffer) + (grhead->spritesize * plane) / 16, spriteSourceOff);
-			planedst[plane] = MY_FP(egasprites[plane], spriteDestOff);
+			planedst        = MY_FP(egasprites[plane], spriteDestOff);
 
-			_fmemcpy(planedst[plane], planesrc[plane], size);
+			_fmemcpy(planedst, planesrc[plane], size);
 		}
 		spriteDestOff += size;
 
@@ -423,7 +423,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[1].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
+			planedst = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = spritetable[i*4].width;
 			height = spritetable[i*4].height;
@@ -431,7 +431,7 @@ void LoadGraphics(void)
 
 			// create a copy of the image shifted 2 pixels to the right:
 			src = planesrc[p];
-			dst = planedst[p];
+			dst = planedst;
 
 			while (height--)
 			{
@@ -476,7 +476,7 @@ void LoadGraphics(void)
 				}
 			}
 
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
+			planesrc[p] = planedst;	// next shift copies the shifted data we just created
 		}
 		spriteDestOff += size;
 
@@ -487,7 +487,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[2].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
+			planedst = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = (spritetable+i*4)[2].width;
 			height = (spritetable+i*4)[2].height;
@@ -495,7 +495,7 @@ void LoadGraphics(void)
 
 			// create a copy of the image shifted 2 pixels to the right:
 			src = planesrc[p];
-			dst = planedst[p];
+			dst = planedst;
 
 			while (height--)
 			{
@@ -539,7 +539,7 @@ void LoadGraphics(void)
 				}
 			}
 
-			planesrc[p] = planedst[p];	// next shift copies the shifted data we just created
+			planesrc[p] = planedst;	// next shift copies the shifted data we just created
 		}
 		spriteDestOff += size;
 
@@ -550,7 +550,7 @@ void LoadGraphics(void)
 		(spritetable+i*4)[3].shapeoff = spriteDestOff;
 		for (p = 0; p < 5; p++)
 		{
-			planedst[p] = MY_FP(egasprites[p], spriteDestOff);
+			planedst = MY_FP(egasprites[p], spriteDestOff);
 
 			width  = (spritetable+i*4)[3].width;
 			height = (spritetable+i*4)[3].height;
@@ -558,7 +558,7 @@ void LoadGraphics(void)
 
 			// create a copy of the image shifted 2 pixels to the right:
 			src = planesrc[p];
-			dst = planedst[p];
+			dst = planedst;
 
 			while (height--)
 			{
@@ -602,7 +602,7 @@ void LoadGraphics(void)
 				}
 			}
 
-			planesrc[p] = planedst[p];	// not actually required here...
+			planesrc[p] = planedst;	// not actually required here...
 		}
 		spriteDestOff += size;
 	}
