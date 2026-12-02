@@ -234,27 +234,37 @@ void LoadGraphics(void)
 
 	spritetable = (spritetype*)((uint8_t*)grhead + SHORT(grhead->sprinfoOff));
 
+	for (i = 0; i < SHORT(grhead->numSprites) * 4; i++)
+	{
+		spritetable[i].width  = SHORT(spritetable[i].width);
+		spritetable[i].height = SHORT(spritetable[i].height);
+		spritetable[i].xl     = SHORT(spritetable[i].xl);
+		spritetable[i].xh     = SHORT(spritetable[i].xh);
+		spritetable[i].yl     = SHORT(spritetable[i].yl);
+		spritetable[i].yh     = SHORT(spritetable[i].yh);
+	}
+
 	for (i = 0; i < SHORT(grhead->numSprites); i++)
 	{
-		spritetableatarist[i * 4 + 0].width  = SHORT(spritetable[i * 4 + 0].width);
-		spritetableatarist[i * 4 + 0].height = SHORT(spritetable[i * 4 + 0].height);
+		spritetableatarist[i * 4 + 0].width  = spritetable[i * 4 + 0].width;
+		spritetableatarist[i * 4 + 0].height = spritetable[i * 4 + 0].height;
 		spritetableatarist[i * 4 + 0].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height * 4);
 		spritetableatarist[i * 4 + 0].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
-		ega2atarist(spritetableatarist[i * 4 + 0].shape, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff), LONG(grhead->spritesize), spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
-		memcpy(spritetableatarist[i * 4 + 0].mask, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff) + LONG(grhead->spritesize) * 4, spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
+		ega2atarist(spritetableatarist[i * 4 + 0].shape, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff), LONG(grhead->spritesize),      spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
+		memcpy(     spritetableatarist[i * 4 + 0].mask,  spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff) + LONG(grhead->spritesize) * 4, spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 
-		spritetableatarist[i * 4 + 1].width  = SHORT(spritetable[i * 4 + 1].width);
-		spritetableatarist[i * 4 + 1].height = SHORT(spritetable[i * 4 + 1].height);
+		spritetableatarist[i * 4 + 1].width  = spritetable[i * 4 + 1].width;
+		spritetableatarist[i * 4 + 1].height = spritetable[i * 4 + 1].height;
 		spritetableatarist[i * 4 + 1].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height * 4);
 		spritetableatarist[i * 4 + 1].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height);
 
-		spritetableatarist[i * 4 + 2].width  = SHORT(spritetable[i * 4 + 2].width);
-		spritetableatarist[i * 4 + 2].height = SHORT(spritetable[i * 4 + 2].height);
+		spritetableatarist[i * 4 + 2].width  = spritetable[i * 4 + 2].width;
+		spritetableatarist[i * 4 + 2].height = spritetable[i * 4 + 2].height;
 		spritetableatarist[i * 4 + 2].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height * 4);
 		spritetableatarist[i * 4 + 2].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height);
 
-		spritetableatarist[i * 4 + 3].width  = SHORT(spritetable[i * 4 + 3].width);
-		spritetableatarist[i * 4 + 3].height = SHORT(spritetable[i * 4 + 3].height);
+		spritetableatarist[i * 4 + 3].width  = spritetable[i * 4 + 3].width;
+		spritetableatarist[i * 4 + 3].height = spritetable[i * 4 + 3].height;
 		spritetableatarist[i * 4 + 3].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height * 4);
 		spritetableatarist[i * 4 + 3].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height);
 	}

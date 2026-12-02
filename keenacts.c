@@ -323,10 +323,10 @@ void UpdateObonHitbox(void)
 	spr = obon.shapenum*4 + (obon.x >> (G_P_SHIFT+1)) % 4;
 	image = spritetable[spr];
 
-	obon.left   = obon.x + SHORT(image.xl);
-	obon.right  = obon.x + SHORT(image.xh);
-	obon.top    = obon.y + SHORT(image.yl);
-	obon.bottom = obon.y + SHORT(image.yh);
+	obon.left   = obon.x + image.xl;
+	obon.right  = obon.x + image.xh;
+	obon.top    = obon.y + image.yl;
+	obon.bottom = obon.y + image.yh;
 }
 
 
@@ -345,10 +345,10 @@ void UpdateObjHitbox(objtype *ob)
 	spr = ob->shapenum*4 + (ob->x >> (G_P_SHIFT+1)) % 4;
 	image = spritetable[spr];
 
-	ob->left   = ob->x + SHORT(image.xl);
-	ob->right  = ob->x + SHORT(image.xh);
-	ob->top    = ob->y + SHORT(image.yl);
-	ob->bottom = ob->y + SHORT(image.yh);
+	ob->left   = ob->x + image.xl;
+	ob->right  = ob->x + image.xh;
+	ob->top    = ob->y + image.yl;
+	ob->bottom = ob->y + image.yh;
 }
 
 
