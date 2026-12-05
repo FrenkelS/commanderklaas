@@ -28,6 +28,7 @@
 
 #include "keendef.h"
 
+void huge *addHugePointer(void huge *ptr, int32_t size);
 segment_t Z_MallocSeg(uint32_t size);
 
 
@@ -292,8 +293,6 @@ static void SetGraphicsMode(void)
 // LoadGraphics
 //
 ////////////////////////////////////////////////////////////////////
-
-void huge *addHugePointer(void huge *ptr, int32_t size);
 
 void LoadGraphics(void)
 {

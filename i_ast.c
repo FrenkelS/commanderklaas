@@ -26,6 +26,8 @@
 
 #include "keendef.h"
 
+void ShutdownGraphics(void);
+
 
 #define ACIA_RX_OVERRUN (1<<5)
 #define ACIA_RX_DATA    (1<<0)
@@ -454,8 +456,6 @@ int ErrorHandler(void)
 =
 =====================
 */
-
-void ShutdownGraphics(void);
 
 void Quit(char *error, ...)
 {

@@ -28,6 +28,7 @@
 
 #include "keendef.h"
 
+void huge *addHugePointer(void huge *ptr, int32_t size);
 segment_t Z_MallocSeg(uint32_t size);
 
 
@@ -187,8 +188,6 @@ static void SetGraphicsMode(void)
 	renderDirect = true;
 }
 
-
-void huge *addHugePointer(void huge *ptr, int32_t size);
 
 static void planar2chunky(uint8_t huge *dst, uint8_t far *src, int32_t planesize, size_t n)
 {
