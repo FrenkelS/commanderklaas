@@ -252,27 +252,140 @@ void LoadGraphics(void)
 
 	for (i = 0; i < SHORT(grhead->numSprites); i++)
 	{
+		int p;
+
 		spritetableatarist[i * 4 + 0].width  = spritetable[i * 4 + 0].width;
 		spritetableatarist[i * 4 + 0].height = spritetable[i * 4 + 0].height;
-		spritetableatarist[i * 4 + 0].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height * 4);
+		spritetableatarist[i * 4 + 0].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height * sizeof(uint32_t));
 		spritetableatarist[i * 4 + 0].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 		ega2atarist(spritetableatarist[i * 4 + 0].shape, spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff), LONG(grhead->spritesize),      spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 		memcpy(     spritetableatarist[i * 4 + 0].mask,  spritebuffer + SHORT(spritetable[i * 4 + 0].shapeseg) * 16 + SHORT(spritetable[i * 4 + 0].shapeoff) + LONG(grhead->spritesize) * 4, spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
 
+		memset(spritetableatarist[i * 4 + 0].mask, 0, spritetableatarist[i * 4 + 0].width * spritetableatarist[i * 4 + 0].height);
+
 		spritetableatarist[i * 4 + 1].width  = spritetable[i * 4 + 1].width;
 		spritetableatarist[i * 4 + 1].height = spritetable[i * 4 + 1].height;
-		spritetableatarist[i * 4 + 1].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height * 4);
+		spritetableatarist[i * 4 + 1].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height * sizeof(uint32_t));
 		spritetableatarist[i * 4 + 1].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height);
+
+		for (p = 0; p < 4; p++)
+		{
+			uint8_t *src = ((uint8_t*)spritetableatarist[i * 4 + 0].shape) + p;
+			uint8_t *dst = ((uint8_t*)spritetableatarist[i * 4 + 1].shape) + p;
+			int height;
+
+			for (height = 0; height < spritetableatarist[i * 4 + 0].height; height++)
+			{
+				int width;
+				uint8_t carry = 0;
+
+				// copy the pixel data:
+				for (width = 0; width < spritetableatarist[i * 4 + 0].width; width++)
+				{
+					*dst = *src;
+					src += sizeof(uint32_t);
+					dst += sizeof(uint32_t);
+				}
+
+				*dst = 0;
+				dst -= spritetableatarist[i * 4 + 0].width * sizeof(uint32_t);
+
+				// shift pixel data two bits/pixels to the right:
+				for (width = 0; width < spritetableatarist[i * 4 + 1].width; width++)
+				{
+					uint8_t al = *dst;
+					uint8_t newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
+					carry = newcarry;
+					*dst = al;
+					dst += sizeof(uint32_t);
+				}
+			}
+		}
+
+		memset(spritetableatarist[i * 4 + 1].mask, 0, spritetableatarist[i * 4 + 1].width * spritetableatarist[i * 4 + 1].height);
 
 		spritetableatarist[i * 4 + 2].width  = spritetable[i * 4 + 2].width;
 		spritetableatarist[i * 4 + 2].height = spritetable[i * 4 + 2].height;
-		spritetableatarist[i * 4 + 2].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height * 4);
+		spritetableatarist[i * 4 + 2].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height * sizeof(uint32_t));
 		spritetableatarist[i * 4 + 2].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height);
+
+		for (p = 0; p < 4; p++)
+		{
+			uint8_t *src = ((uint8_t*)spritetableatarist[i * 4 + 1].shape) + p;
+			uint8_t *dst = ((uint8_t*)spritetableatarist[i * 4 + 2].shape) + p;
+			int height;
+
+			for (height = 0; height < spritetableatarist[i * 4 + 1].height; height++)
+			{
+				int width;
+				uint8_t carry = 0;
+
+				// copy the pixel data:
+				for (width = 0; width < spritetableatarist[i * 4 + 1].width; width++)
+				{
+					*dst = *src;
+					src += sizeof(uint32_t);
+					dst += sizeof(uint32_t);
+				}
+
+				dst -= spritetableatarist[i * 4 + 2].width * sizeof(uint32_t);
+
+				// shift pixel data two bits/pixels to the right:
+				for (width = 0; width < spritetableatarist[i * 4 + 2].width; width++)
+				{
+					uint8_t al = *dst;
+					uint8_t newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
+					carry = newcarry;
+					*dst = al;
+					dst += sizeof(uint32_t);
+				}
+			}
+		}
+
+		memset(spritetableatarist[i * 4 + 2].mask, 0, spritetableatarist[i * 4 + 2].width * spritetableatarist[i * 4 + 2].height);
 
 		spritetableatarist[i * 4 + 3].width  = spritetable[i * 4 + 3].width;
 		spritetableatarist[i * 4 + 3].height = spritetable[i * 4 + 3].height;
-		spritetableatarist[i * 4 + 3].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height * 4);
+		spritetableatarist[i * 4 + 3].shape  = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height * sizeof(uint32_t));
 		spritetableatarist[i * 4 + 3].mask   = Z_MallocPtr(spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height);
+
+		for (p = 0; p < 4; p++)
+		{
+			uint8_t *src = ((uint8_t*)spritetableatarist[i * 4 + 2].shape) + p;
+			uint8_t *dst = ((uint8_t*)spritetableatarist[i * 4 + 3].shape) + p;
+			int height;
+
+			for (height = 0; height < spritetableatarist[i * 4 + 2].height; height++)
+			{
+				int width;
+				uint8_t carry = 0;
+
+				// copy the pixel data:
+				for (width = 0; width < spritetableatarist[i * 4 + 2].width; width++)
+				{
+					*dst = *src;
+					src += sizeof(uint32_t);
+					dst += sizeof(uint32_t);
+				}
+
+				dst -= spritetableatarist[i * 4 + 3].width * sizeof(uint32_t);
+
+				// shift pixel data two bits/pixels to the right:
+				for (width = 0; width < spritetableatarist[i * 4 + 3].width; width++)
+				{
+					uint8_t al = *dst;
+					uint8_t newcarry = al & 3;
+					al = (al >> 2) | (carry << 6);
+					carry = newcarry;
+					*dst = al;
+					dst += sizeof(uint32_t);
+				}
+			}
+		}
+
+		memset(spritetableatarist[i * 4 + 3].mask, 0, spritetableatarist[i * 4 + 3].width * spritetableatarist[i * 4 + 3].height);
 	}
 
 	Z_FreePtr(spritebuffer);
@@ -646,7 +759,6 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 void DrawSprite(int xcoord, int ycoord, int spritenum)
 {
 	int w, h;
-	spritenum &= ~3; // TODO
 	uint8_t *src = (uint8_t*)spritetableatarist[spritenum].shape;
 	uint8_t *msk =           spritetableatarist[spritenum].mask;
 
