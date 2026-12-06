@@ -469,8 +469,8 @@ extern highscoretype highscores;
 */
 
 void RF_Clear(void);
-boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum);
-boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum);
+void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum);
+void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum);
 
 void ReadLevel(int16_t number);
 void DrawPicFile(char *filename);
