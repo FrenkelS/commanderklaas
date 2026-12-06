@@ -728,38 +728,30 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	if (tilenum & 0x8000)
+	int h;
+	uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
+
+	if (renderDirect)
 	{
-		// masked
-		Quit("Implement me: DrawTile masked");
+		// start drawing
+		for (h = 0; h < 16; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+			src += 16 / PIXELS_PER_BYTE;
+			ycoord++;
+		}
 	}
 	else
 	{
-		int h;
-		uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
 
-		if (renderDirect)
+		// start drawing
+		for (h = 0; h < 16; h++)
 		{
-			// start drawing
-			for (h = 0; h < 16; h++)
-			{
-				uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-				_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
-				src += 16 / PIXELS_PER_BYTE;
-				ycoord++;
-			}
-		}
-		else
-		{
-			uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
-
-			// start drawing
-			for (h = 0; h < 16; h++)
-			{
-				_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
-				dst += SCREENWIDTH;
-				src += 16 / PIXELS_PER_BYTE;
-			}
+			_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+			dst += SCREENWIDTH;
+			src += 16 / PIXELS_PER_BYTE;
 		}
 	}
 }

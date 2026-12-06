@@ -1026,28 +1026,20 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
-	if (tilenum & 0x8000)
+	int i;
+
+	volatile uint8_t far *src = MY_FP(animtable[tilenum], 0 + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
+
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+
+	// start drawing
+	for (i = 0; i < 16; i++)
 	{
-		// masked
-		Quit("Implement me: DrawTile masked");
-	}
-	else
-	{
-		int i;
-
-		volatile uint8_t far *src = MY_FP(animtable[tilenum], 0 + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
-		uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
-
-		outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
-		outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
-
-		// start drawing
-		for (i = 0; i < 16; i++)
-		{
-			*dst++ = *src++;
-			*dst++ = *src++;
-			dst += SCREENWIDTH - 2;
-		}
+		*dst++ = *src++;
+		*dst++ = *src++;
+		dst += SCREENWIDTH - 2;
 	}
 }
 

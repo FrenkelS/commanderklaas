@@ -218,6 +218,9 @@ boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 					// this spot also needs to be erased:
 					*coverlistptr = ty*PORTTILESWIDE + tx;
 					coverlistptr++;
+
+					// Episode 1 doesn't have masked tiles, Episodes 2 and 3 do
+					Quit("Implement me: DrawTile masked");
 				}
 				// non-transparent foreground tiles don't need to be
 				// added to the erase list (no sprite image visible)
