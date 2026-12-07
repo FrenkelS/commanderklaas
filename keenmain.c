@@ -123,7 +123,7 @@ void RF_Clear(void)
 =====================
 */
 
-void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
+boolean RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 {
 	int16_t tx, ty;
 	int16_t tx_min, tx_max, ty_min, ty_max, px, py, num, tilenum, tiletype;
@@ -133,7 +133,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 
 	if (px < -32 || py < -32 || px > 336 || py > 199)	// minor BUG: py check should be 'py >= 208'
 	{
-		return;
+		return false;
 	}
 
 	num = shapenum * 4 + (px & 7)/2;
@@ -147,7 +147,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 	}
 	else if (tx_min > PORTTILESWIDE)
 	{
-		return;
+		return false;
 	}
 
 	tx_max = (px + image.width - 1) / 2;
@@ -157,7 +157,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 	}
 	else if (tx_max < 0)
 	{
-		return;
+		return false;
 	}
 
 	ty_min = py/16;
@@ -167,7 +167,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 	}
 	else if (ty_min > PORTTILESHIGH)
 	{
-		return;
+		return false;
 	}
 
 	ty_max = (py + image.height - 1) / 16;
@@ -177,7 +177,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 	}
 	else if (ty_max < 0)
 	{
-		return;
+		return false;
 	}
 
 	px += 4;
@@ -236,6 +236,8 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 	spritelistptr->num = num;
 	spritesshown++;
 	spritelistptr++;
+
+	return true;
 }
 
 
@@ -247,7 +249,7 @@ void RF_PlaceSprite(int32_t x, int32_t y, int16_t shapenum)
 =====================
 */
 
-void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
+boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 {
 	int16_t tx, ty;
 	int16_t tx_min, tx_max, ty_min, ty_max, px, py;
@@ -257,7 +259,7 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 
 	if (px < -32 || py < -32)
 	{
-		return;
+		return false;
 	}
 
 	px = (px+32)/8 - 4;
@@ -268,7 +270,7 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 	}
 	else if (tx_min > PORTTILESWIDE)
 	{
-		return;
+		return false;
 	}
 
 	tx_max = (px + image.width - 1)/2;	//BUG: shouldn't use sprite width for tiles!
@@ -278,7 +280,7 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 	}
 	else if (tx_max < 0)
 	{
-		return ;
+		return false;
 	}
 
 	ty_min = py/16;
@@ -288,7 +290,7 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 	}
 	else if (ty_min > PORTTILESHIGH-1)
 	{
-		return;
+		return false;
 	}
 
 	ty_max = (py + image.height - 1)/16;	//BUG: shouldn't use sprite height for tiles!
@@ -298,7 +300,7 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 	}
 	else if (ty_max < 0)
 	{
-		return;
+		return false;
 	}
 
 	px += 4;
@@ -324,6 +326,8 @@ void RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 	tilelistptr->num = tilenum;
 	tilesshown++;
 	tilelistptr++;
+
+	return true;
 }
 
 /*
