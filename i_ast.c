@@ -222,7 +222,11 @@ unsigned int getTimecountAsUint16_t(void)
 
 void setTimecount(long tc)
 {
+	Jdisint(13);
+
 	timecount = tc;
+
+	Jenabint(13);
 }
 
 
