@@ -43,6 +43,22 @@ static volatile int NBKscan;
 static void *oldkeyboardisr;
 
 
+static volatile uint8_t *PSG_REGISTER_INDEX_ADDRESS = (void*)0xff8800;
+static volatile uint8_t *PSG_REGISTER_DATA_ADDRESS  = (void*)0xff8802;
+
+#define PSG_R0_TONE_A_PITCH_LOW_BYTE 	0
+#define PSG_R1_TONE_A_PITCH_HIGH_BYTE	1
+#define PSG_R7_MIXER_MODE				7
+#define PSG_R8_VOLUME_CHANNEL_A			8
+
+static uint8_t *SoundData;
+static int16_t * volatile sndPtr; // Pointer to frequency of current sound
+static volatile uint8_t sndPriority; // current sound's priority
+
+static int16_t *pausesndPtr;
+static uint8_t pausepriority;
+
+
 static volatile long timecount;
 
 
@@ -230,9 +246,56 @@ void setTimecount(long tc)
 }
 
 
-__attribute__((interrupt)) static void I_TimerISR(void)
+inline static void write_PSG(uint8_t registerIndex, uint8_t registerValue)
+{
+	*PSG_REGISTER_INDEX_ADDRESS = registerIndex;
+	*PSG_REGISTER_DATA_ADDRESS  = registerValue;
+}
+
+
+__attribute__((interrupt)) static void UpdateSPKR(void)
 {
 	timecount++;
+
+	// play the speaker
+	if (sndPtr == NULL)
+	{
+		write_PSG(PSG_R0_TONE_A_PITCH_LOW_BYTE,  0);
+		write_PSG(PSG_R1_TONE_A_PITCH_HIGH_BYTE, 0);
+	}
+	else
+	{
+		int16_t frequency = *sndPtr++;
+		if (frequency == 0)
+		{
+			// a zero frequency is no sound, but don't stop
+			write_PSG(PSG_R0_TONE_A_PITCH_LOW_BYTE,  0);
+			write_PSG(PSG_R1_TONE_A_PITCH_HIGH_BYTE, 0);
+		}
+		else if (frequency == -1)
+		{
+			// a -1 frequency is end of sound
+
+			write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
+
+			sndPtr      = NULL;
+			sndPriority = 0;
+		}
+		else
+		{
+			// play frequency
+			if (ctrls.soundmode == off)
+			{
+				write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
+			}
+			else
+			{
+				// now write 12 bits value into R0 and R1
+				write_PSG(PSG_R0_TONE_A_PITCH_LOW_BYTE,  (frequency >> 0) & 0xff); // first 8 bits into R0. PSG_APITCHLOW = 0 (R0)
+				write_PSG(PSG_R1_TONE_A_PITCH_HIGH_BYTE, (frequency >> 8) & 0xff); // last  4 bits into R1, so let's ignore first 8 bits. PSG_APITCHHIGH = 1 (R1)
+			}
+		}
+	}
 
 	// Clear interrupt
 	*pMfpIsra &= ~(1 << 5);
@@ -251,11 +314,51 @@ __attribute__((interrupt)) static void I_TimerISR(void)
 
 void StartupSound(void)
 {
+	spksndtype *sndData;
+	int i;
+
+#ifdef SOUNDSLINKED
+	{
+		extern char _sounds[];
+		SoundData = _sounds;
+	}
+#else
+	strcpy(str, "SOUNDS.");
+	strcat(str, _extension);
+	SoundData = bloadin(str);
+#endif
+
+	sndData = (spksndtype*)SoundData;
+
+	for (i = 1; i < LASTSOUND; i++)
+	{
+		sndData[i].start = SHORT(sndData[i].start);
+
+		int16_t *ptr = (int16_t*)&SoundData[sndData[i].start];
+		while (*ptr != -1)
+		{
+			if (*ptr == 0)
+			{
+				*ptr++ = 0;
+			}
+			else
+			{
+				*ptr++ = (2000000 / 16) / (1193181 / SHORT(*ptr));
+			}
+		}
+	}
+
+	sndPtr      = NULL;
+	sndPriority = 0;
+
 	Super(0L);
+
+	write_PSG(PSG_R7_MIXER_MODE, 0b00111110); // activate (0) only Tone on channel A, yes activation is 0!
+	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
 
 	// 6 -> 100
 	// 2457600 / (100 * 169) ~= 145.6 Hz
-	Xbtimer(XB_TIMERA, 6, 169, I_TimerISR);
+	Xbtimer(XB_TIMERA, 6, 169, UpdateSPKR);
 }
 
 
@@ -268,6 +371,9 @@ void StartupSound(void)
 static void ShutdownSound(void)
 {
 	Xbtimer(XB_TIMERA, 0, 0, NULL);
+
+	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
+	write_PSG(PSG_R7_MIXER_MODE, 0b00111111); // mixer, deactivate (1 !) all
 }
 
 
@@ -284,8 +390,22 @@ static void ShutdownSound(void)
 
 void PlaySound(int sound)
 {
-	UNUSED(sound);
-	// TODO
+	spksndtype *sndData = (spksndtype*)SoundData;
+
+	uint8_t prio = sndData[sound].priority;
+	if (prio >= sndPriority)
+	{
+		uint8_t *ptr = &SoundData[sndData[sound].start];
+		sndPriority = prio;
+
+		Jdisint(13);
+
+		sndPtr = (int16_t*)ptr;
+
+		write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000111); // volume channel A, ON
+
+		Jenabint(13);
+	}
 }
 
 
@@ -297,7 +417,18 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
-	// TODO
+	// save off the current values
+	pausesndPtr   = (int16_t*)sndPtr;
+	pausepriority = sndPriority;
+
+	Jdisint(13);
+
+	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
+
+	sndPtr      = NULL;
+	sndPriority = 0;
+
+	Jenabint(13);
 }
 
 
@@ -309,7 +440,15 @@ void PauseSound(void)
 
 void ContinueSound(void)
 {
-	// TODO
+	// restore the old values
+	Jdisint(13);
+
+	sndPtr      = pausesndPtr;
+	sndPriority = pausepriority;
+
+	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000111); // volume channel A, ON
+
+	Jenabint(13);
 }
 
 
@@ -322,7 +461,10 @@ void ContinueSound(void)
 
 void WaitEndSound(void)
 {
-	// TODO
+	while (sndPtr != NULL)
+	{
+		// wait until the timer interrupt sets sndPtr to NULL
+	}
 }
 
 
@@ -336,7 +478,9 @@ void WaitEndSound(void)
 void WaitVBL(int num)
 {
 	while (num--)
+	{
 		Vsync();
+	}
 }
 
 
