@@ -565,24 +565,25 @@ void SaveFile(char *filename, void huge *buffer, long size)
 ====================================
 */
 
-void huge *bloadin (char *filename)
+void huge *bloadin(char *filename)
 {
- int handle;
- off_t length;
- char huge *location;
- struct stat fileinfo;
+	struct stat fileinfo;
+	off_t length;
+	char huge *location;
 
- if ( (handle = open (filename,O_BINARY)) != -1 )
-   {
-    fstat(handle, &fileinfo);
-    length = fileinfo.st_size;
-    location = Z_MallocPtr(length);
-    close (handle);
-    LoadFile (filename,location);
-    return location;
-   }
- else
-   return NULL;
+	int handle = open(filename, O_BINARY);
+
+	if (handle == -1)
+	{
+		Quit("Can't open %s", filename);
+	}
+
+	fstat(handle, &fileinfo);
+	length = fileinfo.st_size;
+	location = Z_MallocPtr(length);
+	close(handle);
+	LoadFile(filename, location);
+	return location;
 }
 
 
@@ -882,7 +883,7 @@ int Input(char *string,int max)
 
 int level/*,bestlevel*/;
 
-char *_extension = "PCR";
+char _extension[4] = "PCR";
 
 
 ////////////////////////

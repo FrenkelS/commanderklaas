@@ -254,7 +254,7 @@ typedef struct { int16_t width;
 		 uint16_t planesize;
 	       } LevelDef;
 
-extern char *_extension;
+extern char _extension[4];
 
 extern uint16_t far *mapplane[4];		// points into map
 extern int16_t mapwwide,mapheight;
