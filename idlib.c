@@ -330,7 +330,7 @@ void CalibrateKeys (void)
 ===========================
 */
 
-static ControlStruct ControlKBD ()
+static ControlStruct ControlKBD(void)
 {
  int xmove=0,
      ymove=0;

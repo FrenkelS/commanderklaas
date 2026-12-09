@@ -73,4 +73,4 @@ unsigned long GetSystemTime(void);
 
 int ErrorHandler(void);
 
-void Quit(char *error, ...);
+_Noreturn void Quit(char *error, ...);

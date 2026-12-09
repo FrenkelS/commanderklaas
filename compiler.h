@@ -43,6 +43,8 @@ typedef long off_t;
 #define PACKEDATTR_PRE
 #define PACKEDATTR_POST
 
+#define _Noreturn
+
 
 #if __TURBOC__ < 0x0297
 #define outpw outport
@@ -86,6 +88,8 @@ int _dos_allocmem(unsigned int size, segment_t* seg);
 
 #define PACKEDATTR_PRE	_Packed
 #define PACKEDATTR_POST
+
+#define _Noreturn __declspec(aborts)
 
 void harderr(int (*handler)());
 void hardresume(int __axret);

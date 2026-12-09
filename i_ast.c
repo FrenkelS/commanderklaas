@@ -343,7 +343,8 @@ void StartupSound(void)
 			}
 			else
 			{
-				*ptr++ = (2000000 / 16) / (1193181 / SHORT(*ptr));
+				int16_t tmp = *ptr;
+				*ptr++ = (2000000 / 16) / (1193181 / SHORT(tmp));
 			}
 		}
 	}

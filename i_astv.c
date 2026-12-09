@@ -184,7 +184,7 @@ void LoadGraphics(void)
 	unsigned int i;
 	uint8_t *latchbuffer;
 	uint32_t *tiles;		// 16*16 tileset
-	void *spritebuffer;
+	uint8_t *spritebuffer;
 
 	strcpy(filename, "EGAHEAD.");
 	strcat(filename, _extension);
