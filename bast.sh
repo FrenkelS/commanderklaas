@@ -2,7 +2,7 @@ cd rck1
 rm rck1ast.tos
 cd ..
 
-CFLAGS="-march=68000 -Os -fomit-frame-pointer -mfastcall -flto -fwhole-program -Wall -Wextra"
+CFLAGS="-march=68000 -Ofast -fomit-frame-pointer -mfastcall -flto -fwhole-program -Wall -Wextra"
 
 GLOBOBJS=""
 GLOBOBJS+=" tinfck1.c"
