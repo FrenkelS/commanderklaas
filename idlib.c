@@ -519,15 +519,12 @@ void ClearKeys (void)
 
 void LoadFile(char *filename,char huge *buffer)
 {
-	int handle;
 	off_t length;
 	struct stat fileinfo;
 	FILE *fp;
 
-	handle = open(filename, O_BINARY);
-	fstat(handle, &fileinfo);
+	stat(filename, &fileinfo);
 	length = fileinfo.st_size;
-	close(handle);
 
 	fp = fopen(filename, "rb");
 	_ffread(buffer, length, 1, fp);
@@ -571,17 +568,13 @@ void huge *bloadin(char *filename)
 	off_t length;
 	char huge *location;
 
-	int handle = open(filename, O_BINARY);
-
-	if (handle == -1)
+	if (stat(filename, &fileinfo) == -1)
 	{
 		Quit("Can't open %s", filename);
 	}
 
-	fstat(handle, &fileinfo);
 	length = fileinfo.st_size;
 	location = Z_MallocPtr(length);
-	close(handle);
 	LoadFile(filename, location);
 	return location;
 }
@@ -814,15 +807,12 @@ void PrintInt (int val)
 ////////////////////////////////////////////////////////////////////
 long Verify(char *filename)
 {
- int handle;
- off_t size;
- struct stat fileinfo;
+	struct stat fileinfo;
 
- if ((handle=open(filename,O_BINARY))==-1) return 0;
- fstat(handle, &fileinfo);
- size = fileinfo.st_size;
- close(handle);
- return size;
+	if (stat(filename, &fileinfo) == -1)
+		return 0;
+
+	return fileinfo.st_size;
 }
 
 
@@ -1028,15 +1018,13 @@ void huge * bloadinLZW(char *filename)
 	length = LONG(length);
 	read(handle, &lzw_maxcodelen, sizeof(lzw_maxcodelen));
 	lzw_maxcodelen = SHORT(lzw_maxcodelen);
-	close(handle);	// BUG? why close and then re-open the file?
+	close(handle);
 
 	lzw_dest = Z_MallocPtr(length);	// this quits if allocation failed
 	dest = lzw_dest;	// this quits if allocation failed
 
-	handle = open(filename, O_BINARY);	// BUG? result isn't checked!
-	fstat(handle, &fileinfo);
+	stat(filename, &fileinfo);	// BUG? result isn't checked!
 	complength = fileinfo.st_size;
-	close(handle);
 
 	lzw_compbuf = Z_MallocPtr(complength);
 	buffer = lzw_compbuf;

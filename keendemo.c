@@ -204,6 +204,7 @@ void DemoLoop(void)
 	char scorefile[13] = "SCORES.";
 	char names[3][15] = {"Yorpy","Gargile","Zzapp!"};
 	int i;
+	struct stat st;
 
 	strcat(scorefile, _extension);
 	strcat(helpfile, _extension);
@@ -244,7 +245,7 @@ void DemoLoop(void)
 	canSave = false;
 #endif
 
-	if (access(scorefile, 0) != 0)
+	if (stat(scorefile, &st) == -1)
 	{
 		// highscore file doesn't exist, use defaults:
 		highscoretype tmphighscores;

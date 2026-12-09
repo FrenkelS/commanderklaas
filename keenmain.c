@@ -345,7 +345,7 @@ boolean RF_PlaceTile(int32_t x, int32_t y, int16_t tilenum)
 void ReadLevel(int16_t number)
 {
 	void far *buffPtr;
-	int16_t i, handle;
+	int16_t i;
 	off_t size;
 	char numbuf[4];
 	char filename[12];
@@ -370,10 +370,8 @@ void ReadLevel(int16_t number)
 	LoadFile(filename, picbuf);
 	RLEWExpand(picbuf, (uint16_t far*)bigbuffer);
 #else
-	handle = open(filename, O_BINARY);
-	fstat(handle, &fileinfo);
+	stat(filename, &fileinfo);
 	size = fileinfo.st_size;
-	close(handle);
 
 #if BIGBUFFERSIZE > 0x10000
 	buffPtr = (char far *)((char huge *)bigbuffer+((BIGBUFFERSIZE-1)-size));

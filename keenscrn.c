@@ -395,6 +395,7 @@ void SaveMenu(void)
 	char filename[13] = "SAVED?.";
 	gametype tmpgamestate;
 	int i;
+	struct stat st;
 
 	strcat(filename, _extension);
 	if (!canSave)
@@ -425,7 +426,7 @@ void SaveMenu(void)
 		}
 
 		filename[5] = c;
-		if (access(filename, 0) == 0)
+		if (stat(filename, &st) == 0)
 		{
 			ExpWin(20, 3);
 			Print("That game position\n");
