@@ -129,8 +129,8 @@ void hardresume(int __axret);
 #include <endian.h>
 #include <support.h>
 
-#define itoa _ltoa
-#define ltoa _ltoa
+char *itoa(int  value, char *buffer, int radix);
+char *ltoa(long value, char *buffer, int radix);
 
 #define O_BINARY 0
 #endif

@@ -16,4 +16,5 @@ GLOBOBJS+=" i_astv.c"
 GLOBOBJS+=" endscrn.c"
 GLOBOBJS+=" cgcc.c"
 
-m68k-atari-mintelf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1ast.tos -s
+#m68k-atari-mintelf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1ast.tos -s
+m68k-atari-mintelf-gcc -nostdlib libcmini/crt0.o $GLOBOBJS $CFLAGS -o rck1/rck1ast.tos -s -Llibcmini -lcmini -lgcc
