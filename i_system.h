@@ -69,8 +69,6 @@ void Z_FreePtr(void far *ptr);
 void huge *increaseHugePointer(void huge *ptr);
 void far *normalizeFarPointer(void far *ptr);
 
-unsigned long GetSystemTime(void);
-
 int ErrorHandler(void);
 
 _Noreturn void Quit(char *error, ...);

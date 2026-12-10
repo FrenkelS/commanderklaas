@@ -35,6 +35,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <time.h>
 
 typedef unsigned int segment_t;
 

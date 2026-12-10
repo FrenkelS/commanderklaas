@@ -253,12 +253,6 @@ void far *normalizeFarPointer(void far *ptr)
 }
 
 
-unsigned long GetSystemTime(void)
-{
-	return 0;
-}
-
-
 /*
 =====================
 =

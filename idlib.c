@@ -1284,6 +1284,21 @@ char lzw_stack[2];
 //
 //============================================================================
 
+
+static unsigned long GetSystemTime(void)
+{
+	time_t now   = time(NULL);
+	struct tm *t = localtime(&now);
+
+	uint32_t mday = t->tm_mday;
+	uint32_t hour = t->tm_hour;
+	uint32_t min  = t->tm_min;
+	uint32_t sec  = t->tm_sec;
+
+	return (mday << 24) | (hour << 16) | (min << 8) | sec;
+}
+
+
 //=================================================
 //
 // InitRnd (boolean randomize)

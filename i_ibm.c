@@ -748,26 +748,6 @@ void far *normalizeFarPointer(void far *ptr)
 }
 
 
-unsigned long GetSystemTime(void)
-{
-	union REGS regs;
-	uint32_t hour;
-	uint32_t minute;
-	uint32_t second;
-	uint32_t centisecond;
-
-	regs.h.ah = 0x2c;
-	int86(0x21, &regs, &regs);
-
-	hour        = regs.h.ch;
-	minute      = regs.h.cl;
-	second      = regs.h.dh;
-	centisecond = regs.h.dl;
-
-	return (hour << 24) | (minute << 16) | (second << 8) | centisecond;
-}
-
-
 /*
 =====================
 =
