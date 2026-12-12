@@ -1052,8 +1052,8 @@ void huge * bloadinLZW(char *filename)
 
 	LZW_Decompress();
 
-	Z_FreePtr(lzw_codes);
 	Z_FreePtr(lzw_values);
+	Z_FreePtr(lzw_codes);
 	Z_FreePtr(buffer);
 
 	return dest;
