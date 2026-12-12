@@ -28,6 +28,8 @@
 
 void ShutdownGraphics(void);
 
+extern boolean GRPstarted;
+
 
 #define ACIA_RX_OVERRUN (1<<5)
 #define ACIA_RX_DATA    (1<<0)
@@ -605,7 +607,10 @@ int ErrorHandler(void)
 
 void Quit(char *error, ...)
 {
-	ShutdownGraphics();
+	if (GRPstarted)
+	{
+		ShutdownGraphics();
+	}
 
 	if (!*error)
 	{

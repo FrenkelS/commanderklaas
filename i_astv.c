@@ -34,6 +34,9 @@
 #define TILE_SIZE ((16 / 2) * 16)
 
 
+boolean GRPstarted = false;
+
+
 typedef struct {
 	int width;
 	int height;
@@ -139,6 +142,8 @@ static void SetGraphicsMode(void)
 	physbase = Physbase();
 
 	renderDirect = true;
+
+	GRPstarted = true;
 }
 
 
