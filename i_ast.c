@@ -62,56 +62,60 @@ static uint8_t pausepriority;
 static volatile long timecount;
 
 
-
 __attribute__((interrupt)) static void I_KeyboardISR(void)
 {
+	static char packetSize = 0;
+
 	uint8_t aciaCtrl = *pAciaCtrl;
+
 	if (aciaCtrl & ACIA_RX_OVERRUN)
 	{
 		// Handle RX overrun
 		*pAciaData;
+		packetSize = 0;
 	}
 	else
 	{
-		while (aciaCtrl & ACIA_RX_DATA)
+		if (aciaCtrl & ACIA_RX_DATA)
 		{
 			uint8_t k = *pAciaData;
-			aciaCtrl = *pAciaCtrl;
-			if (k >= 0xf6)
+
+			if (packetSize == 0)
 			{
-				char packetSize;
-				switch (k)
+				if (k >= 0xf6)
 				{
-					case 0xf6: packetSize = (Kbdvbase())->kbstate; break;
-					case 0xf7: packetSize = 4; break;
-					case 0xf8:
-					case 0xf9:
-					case 0xfa:
-					case 0xfb: packetSize = 2; break;
-					case 0xfc: packetSize = 6; break;
-					case 0xfd: packetSize = 2; break;
-					case 0xfe:
-					case 0xff: packetSize = 1; break;
+					switch (k)
+					{
+						case 0xf6: packetSize = (Kbdvbase())->kbstate; break;
+						case 0xf7: packetSize = 5; break;
+						case 0xf8:
+						case 0xf9:
+						case 0xfa:
+						case 0xfb: packetSize = 2; break;
+						case 0xfc: packetSize = 6; break;
+						case 0xfd: packetSize = 2; break;
+						case 0xfe:
+						case 0xff: packetSize = 1; break;
+					}
 				}
-				while (packetSize--)
+				else
 				{
-					*pAciaData;
-					aciaCtrl = *pAciaCtrl;
+					if (k & 0x80)
+					{
+						// key released
+						keydown[k & 0x7f] = false;
+					}
+					else
+					{
+						// key down
+						NBKscan = k | 0x80; // high bit set after press, cleared after NoBiosKey gets it
+						keydown[k] = true;
+					}
 				}
 			}
 			else
 			{
-				if (k & 0x80)
-				{
-					// key released
-					keydown[k & 0x7f] = false;
-				}
-				else
-				{
-					// key down
-					NBKscan = k | 0x80; // high bit set after press, cleared after NoBiosKey gets it
-					keydown[k] = true;
-				}
+				packetSize--;
 			}
 		}
 	}
