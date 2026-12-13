@@ -787,9 +787,9 @@ static void VidRefresh(int pox, int poy)
 	unsigned int i;
 
 	// VidInitDraw
-	screenstart = 2 * (16 / 8);
-	if (pox & 8) // scrolled more than 8 pixels to the right?
-		screenstart++;
+	screenstart  = 2 * (16 / 8);
+	screenstart += (pox & 15) / 8; // scrolled more than 8 pixels to the right?
+	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 	screenpan = pox & 7;
 
@@ -801,8 +801,6 @@ static void VidRefresh(int pox, int poy)
 		drawseg = 0xA300;
 		screenstart += 0x3000;
 	}
-
-	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 
 
 	outpw(GC_INDEX, GC_MODE + 1 * 256);
