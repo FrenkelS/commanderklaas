@@ -1233,43 +1233,52 @@ void RLEExpand(unsigned char far *src, unsigned char far *dst)
 
 void RLEWExpand(uint16_t far *source, uint16_t far *dest)
 {
-  int32_t length;
-  uint16_t value,count,i;
-  uint16_t far *end;
+	int32_t length;
+	uint16_t value, count, i;
+	uint16_t far *end;
 
-  length = *(int32_t far *)source;
-  length = LONG(length);
-  end = dest + (length)/2;
+	if (dest == NULL)
+	{
+		Quit("FIXME: NullPointerException");
+	}
 
-  source+=2;		// skip length words
-//
-// expand it
-//
-  do
-  {
-    value = *source++;
-    value = SHORT(value);
-    if (value != RLETAG)
-    //
-    // uncompressed
-    //
-      *dest++=value;
-    else
-    {
-    //
-    // compressed string
-    //
-      count = *source++;
-      value = *source++;
+	length = *(int32_t far *)source;
+	length = LONG(length);
+	end = dest + (length) / 2;
 
-      count = SHORT(count);
-      value = SHORT(value);
+	source += 2;		// skip length words
 
-      for (i=1;i<=count;i++)
-        *dest++ = value;
-    }
-  } while (dest<end);
+	//
+	// expand it
+	//
+	do
+	{
+		value = *source++;
+		value = SHORT(value);
+		if (value != RLETAG)
+		{
+			//
+			// uncompressed
+			//
+			*dest++ = value;
+		}
+		else
+		{
+			//
+			// compressed string
+			//
+			count = *source++;
+			value = *source++;
 
+			count = SHORT(count);
+			value = SHORT(value);
+
+			for (i = 1; i <= count; i++)
+			{
+				*dest++ = value;
+			}
+		}
+	} while (dest < end);
 }
 
 
