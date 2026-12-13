@@ -659,7 +659,7 @@ exittype LevelLoop(int16_t currentlevel);
 
 extern int16_t storyanim[];
 
-void DemoLoop(void);
+_Noreturn void DemoLoop(void);
 void WorldMap(void);
 void ScanWorldMap(void);
 void EraseWindow(void);
