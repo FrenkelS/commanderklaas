@@ -23,19 +23,18 @@ void SetBorderColor(uint8_t borderColor);
 
 void LoadGraphics(void);
 
-void DrawPic(int xcoord, int ycoord, int picnum);
-
 void FadeOut(void);
 void FadeIn(void);
+
+void DrawPic(int xcoord, int ycoord, int picnum);
+void DrawChar(int xcoord, int ycoord, int charnum);
+void DrawSprite(int xcoord, int ycoord, int spritenum);
+void DrawTile(int xcoord, int ycoord, int tilenum);
 
 void clearPageCounter(void);
 
 void RF_Refresh(void);
 void RF_ForceRefresh(void);
-
-void DrawChar(int xcoord, int ycoord, int charnum);
-void DrawSprite(int xcoord, int ycoord, int spritenum);
-void DrawTile(int xcoord, int ycoord, int tilenum);
 
 void DoDrawPicFile(void far *buffer);
 

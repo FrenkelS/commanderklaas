@@ -53,22 +53,6 @@ void LoadGraphics(void)
 }
 
 
-//============
-//
-// DrawPic (int xcoord, int ycoord, int picnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawPic(int xcoord, int ycoord, int picnum)
-{
-	UNUSED(xcoord);
-	UNUSED(ycoord);
-	UNUSED(picnum);
-}
-
-
 ////////////////////////////////////////////////////////////////////
 //
 // Fade screen out
@@ -91,33 +75,19 @@ void FadeIn(void)
 }
 
 
-void clearPageCounter(void)
-{
-}
-
-
-/*
-=====================
-=
-= RF_Refresh
-=
-=====================
-*/
-
-void RF_Refresh(void)
-{
-}
-
-
-//====================
+//============
 //
-// RF_ForceRefresh
-// Forces refresh to redraw all tiles
+// DrawPic (int xcoord, int ycoord, int picnum)
 //
-//====================
+// xcoord in bytes, ycoord in pixels
+//
+//============
 
-void RF_ForceRefresh(void)
+void DrawPic(int xcoord, int ycoord, int picnum)
 {
+	UNUSED(xcoord);
+	UNUSED(ycoord);
+	UNUSED(picnum);
 }
 
 
@@ -166,6 +136,36 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	UNUSED(xcoord);
 	UNUSED(ycoord);
 	UNUSED(tilenum);
+}
+
+
+void clearPageCounter(void)
+{
+}
+
+
+/*
+=====================
+=
+= RF_Refresh
+=
+=====================
+*/
+
+void RF_Refresh(void)
+{
+}
+
+
+//====================
+//
+// RF_ForceRefresh
+// Forces refresh to redraw all tiles
+//
+//====================
+
+void RF_ForceRefresh(void)
+{
 }
 
 

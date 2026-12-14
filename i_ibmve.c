@@ -582,41 +582,6 @@ void LoadGraphics(void)
 }
 
 
-//============
-//
-// DrawPic (int xcoord, int ycoord, int picnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawPic(int xcoord, int ycoord, int picnum)
-{
-	int picwidth  = pictable[picnum].width;
-	int picheight = pictable[picnum].height;
-
-	volatile uint8_t far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
-	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
-
-	// write to all planes
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-
-	// set write mode 1
-	outpw(GC_INDEX, GC_MODE + 1 * 256);
-
-	while (picheight--)
-	{
-		int cx = picwidth;
-		while (cx--)
-		{
-			*dst++ = *src++;
-		}
-
-		dst += SCREENWIDTH - picwidth;
-	}
-}
-
-
 ////////////////////////////////////////////////////////////////////
 //
 // Fade EGA screen out
@@ -725,11 +690,161 @@ void FadeIn(void)
 }
 
 
+//============
+//
+// DrawPic (int xcoord, int ycoord, int picnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//============
+
+void DrawPic(int xcoord, int ycoord, int picnum)
+{
+	int picwidth  = pictable[picnum].width;
+	int picheight = pictable[picnum].height;
+
+	volatile uint8_t far *src = MY_FP(picseg, pictable[picnum].shapeoff + __djgpp_conventional_base);
+	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
+
+	// write to all planes
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+
+	// set write mode 1
+	outpw(GC_INDEX, GC_MODE + 1 * 256);
+
+	while (picheight--)
+	{
+		int cx = picwidth;
+		while (cx--)
+		{
+			*dst++ = *src++;
+		}
+
+		dst += SCREENWIDTH - picwidth;
+	}
+}
+
+
+//=============
+//
+// DrawChar (int xcoord, int ycoord, int charnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//=============
+
+void DrawChar(int xcoord, int ycoord, int charnum)
+{
+	volatile uint8_t far *src = MY_FP(charseg, charnum * 8 + __djgpp_conventional_base); // segment for all tile8s
+	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
+
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
+
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+	dst += SCREENWIDTH;
+	*dst = *src++;
+}
+
+
+//============
+//
+// DrawSprite (int xcoord, int ycoord, int spritenum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//============
+
+void DrawSprite(int xcoord, int ycoord, int spritenum)
+{
+	int plane;
+
+	uint8_t far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
+	uint8_t far *m = MY_FP(egasprites[4], spritetable[spritenum].shapeoff);
+
+	outpw(GC_INDEX, GC_MODE); // write mode 0
+
+	for (plane = 0; plane < 4; plane++)
+	{
+		// draw the plane's data
+		int h = spritetable[spritenum].height;
+
+		uint8_t far *msk = m;
+		uint8_t far *src = MY_FP(egasprites[plane], spritetable[spritenum].shapeoff);
+		volatile uint8_t far *dst = d;
+
+		outp(GC_INDEX, GC_READMAP);
+		outp(GC_INDEX + 1, plane);
+
+		outp(SC_INDEX, SC_MAPMASK);
+		outp(SC_INDEX + 1, 1 << plane);
+
+		while (h--)
+		{
+			int w = spritetable[spritenum].width; // 1 <= w <= 8
+			while (w--)
+			{
+				*dst = (*dst & *msk) | *src;
+				src++;
+				msk++;
+				dst++;
+			}
+			dst += SCREENWIDTH - spritetable[spritenum].width;
+		}
+	}
+
+//
+// drawing done
+//
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
+}
+
+
+//=============
+//
+// DrawTile (int xcoord, int ycoord, int charnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//=============
+
+void DrawTile(int xcoord, int ycoord, int tilenum)
+{
+	int i;
+
+	volatile uint8_t far *src = MY_FP(animtable[tilenum], 0 + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
+	         uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
+
+	outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
+	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
+
+	// start drawing
+	for (i = 0; i < 16; i++)
+	{
+		*dst++ = *src++;
+		*dst++ = *src++;
+		dst += SCREENWIDTH - 2;
+	}
+}
+
+
 static void DrawTile16(segment_t si, unsigned int di)
 {
 	int i;
-	volatile uint8_t far *src = MY_FP(si, 0 + __djgpp_conventional_base);
-	uint8_t far *dst = MY_FP(drawseg, di + __djgpp_conventional_base);
+	volatile uint8_t far *src = MY_FP(si,       0 + __djgpp_conventional_base);
+	         uint8_t far *dst = MY_FP(drawseg, di + __djgpp_conventional_base);
 
 	for (i = 0; i < 16; i++)
 	{
@@ -924,121 +1039,6 @@ void RF_ForceRefresh(void)
 {
 	memset(oldtiles,  0xff, sizeof(oldtiles));
 	memset(oldtiles2, 0xff, sizeof(oldtiles2));
-}
-
-
-//=============
-//
-// DrawChar (int xcoord, int ycoord, int charnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//=============
-
-void DrawChar(int xcoord, int ycoord, int charnum)
-{
-	volatile uint8_t far *src = MY_FP(charseg, charnum * 8 + __djgpp_conventional_base); // segment for all tile8s
-	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
-
-	outpw(GC_INDEX, GC_MODE + 1 * 256); // set write mode 1
-
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-	dst += SCREENWIDTH;
-	*dst = *src++;
-}
-
-
-//============
-//
-// DrawSprite (int xcoord, int ycoord, int spritenum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawSprite(int xcoord, int ycoord, int spritenum)
-{
-	int plane;
-
-	uint8_t far *d = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base);
-	uint8_t far *m = MY_FP(egasprites[4], spritetable[spritenum].shapeoff);
-
-	outpw(GC_INDEX, GC_MODE); // write mode 0
-
-	for (plane = 0; plane < 4; plane++)
-	{
-		// draw the plane's data
-		int h = spritetable[spritenum].height;
-
-		uint8_t far *msk = m;
-		uint8_t far *src = MY_FP(egasprites[plane], spritetable[spritenum].shapeoff);
-		volatile uint8_t far *dst = d;
-
-		outp(GC_INDEX, GC_READMAP);
-		outp(GC_INDEX + 1, plane);
-
-		outp(SC_INDEX, SC_MAPMASK);
-		outp(SC_INDEX + 1, 1 << plane);
-
-		while (h--)
-		{
-			int w = spritetable[spritenum].width; // 1 <= w <= 8
-			while (w--)
-			{
-				*dst = (*dst & *msk) | *src;
-				src++;
-				msk++;
-				dst++;
-			}
-			dst += SCREENWIDTH - spritetable[spritenum].width;
-		}
-	}
-
-//
-// drawing done
-//
-	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256);
-}
-
-
-//=============
-//
-// DrawTile (int xcoord, int ycoord, int charnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//=============
-
-void DrawTile(int xcoord, int ycoord, int tilenum)
-{
-	int i;
-
-	volatile uint8_t far *src = MY_FP(animtable[tilenum], 0 + __djgpp_conventional_base); // convert tile number to memory address (and handle animation)
-	uint8_t far *dst = MY_FP(screenseg, ylookup[ycoord] + xcoord + __djgpp_conventional_base); // screen destination
-
-	outpw(SC_INDEX, SC_MAPMASK + 15 * 256); // write to all planes
-	outpw(GC_INDEX, GC_MODE + 1 * 256); // write mode 1
-
-	// start drawing
-	for (i = 0; i < 16; i++)
-	{
-		*dst++ = *src++;
-		*dst++ = *src++;
-		dst += SCREENWIDTH - 2;
-	}
 }
 
 

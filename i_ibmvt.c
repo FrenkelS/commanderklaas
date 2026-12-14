@@ -374,43 +374,6 @@ void LoadGraphics(void)
 }
 
 
-//============
-//
-// DrawPic (int xcoord, int ycoord, int picnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawPic(int xcoord, int ycoord, int picnum)
-{
-	int h;
-	uint8_t far *src = pictabletandy[picnum].shape;
-
-	if (renderDirect)
-	{
-		for (h = 0; h < pictabletandy[picnum].height; h++)
-		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, pictabletandy[picnum].width);
-			src += pictabletandy[picnum].width;
-			ycoord++;
-		}
-	}
-	else
-	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
-		
-		for (h = 0; h < pictabletandy[picnum].height; h++)
-		{
-			_fmemcpy(dst, src, pictabletandy[picnum].width);
-			dst += SCREENWIDTH;
-			src += pictabletandy[picnum].width;
-		}
-	}
-}
-
-
 ////////////////////////////////////////////////////////////////////
 //
 // Fade screen out
@@ -456,6 +419,179 @@ void FadeIn(void)
 	WaitVBL(8);
 
 	SetPalette(&colors[3][0]);
+}
+
+
+//============
+//
+// DrawPic (int xcoord, int ycoord, int picnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//============
+
+void DrawPic(int xcoord, int ycoord, int picnum)
+{
+	int h;
+	uint8_t far *src = pictabletandy[picnum].shape;
+
+	if (renderDirect)
+	{
+		for (h = 0; h < pictabletandy[picnum].height; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, pictabletandy[picnum].width);
+			src += pictabletandy[picnum].width;
+			ycoord++;
+		}
+	}
+	else
+	{
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
+		
+		for (h = 0; h < pictabletandy[picnum].height; h++)
+		{
+			_fmemcpy(dst, src, pictabletandy[picnum].width);
+			dst += SCREENWIDTH;
+			src += pictabletandy[picnum].width;
+		}
+	}
+}
+
+
+//=============
+//
+// DrawChar (int xcoord, int ycoord, int charnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//=============
+
+void DrawChar(int xcoord, int ycoord, int charnum)
+{
+	int h;
+	uint8_t far *src = &chars[charnum * CHAR_SIZE];
+
+	if (renderDirect)
+	{
+		for (h = 0; h < 8; h++)
+		{
+			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
+			src += 8 / PIXELS_PER_BYTE;
+			ycoord++;
+		}
+	}
+	else
+	{
+		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
+
+		for (h = 0; h < 8; h++)
+		{
+			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
+			dst += SCREENWIDTH;
+			src += 8 / PIXELS_PER_BYTE;
+		}
+	}
+}
+
+
+//============
+//
+// DrawSprite (int xcoord, int ycoord, int spritenum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//============
+
+void DrawSprite(int xcoord, int ycoord, int spritenum)
+{
+	int w, h;
+	int spriteindex = spritenum >> 2;
+	int spriteshift = spritenum & 3; 
+	uint8_t far *src = spritetabletandy[spriteindex].shape;
+	uint8_t far *msk = spritetabletandy[spriteindex].mask;
+
+	// renderDirect
+	for (h = 0; h < spritetabletandy[spriteindex].height; h++)
+	{
+		uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spriteshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+
+		for (w = 0; w < spritetabletandy[spriteindex].width; w++)
+		{
+			*dst = (*dst & *msk) | *src;
+			src++;
+			msk++;
+			dst++;
+		}
+		ycoord++;
+	}
+}
+
+
+static void DrawSpriteNotDirect(int xcoord, int ycoord, int spritenum)
+{
+	int w, h;
+	int spriteindex = spritenum >> 2;
+	int spriteshift = spritenum & 3; 
+	uint8_t far *src = spritetabletandy[spriteindex].shape;
+	uint8_t far *msk = spritetabletandy[spriteindex].mask;
+	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spriteshift];
+
+	// !renderDirect
+	for (h = 0; h < spritetabletandy[spriteindex].height; h++)
+	{
+		for (w = 0; w < spritetabletandy[spriteindex].width; w++)
+		{
+			*dst = (*dst & *msk) | *src;
+			src++;
+			msk++;
+			dst++;
+		}
+		dst += SCREENWIDTH - spritetabletandy[spriteindex].width;
+	}
+}
+
+
+//=============
+//
+// DrawTile (int xcoord, int ycoord, int charnum)
+//
+// xcoord in bytes, ycoord in pixels
+//
+//=============
+
+void DrawTile(int xcoord, int ycoord, int tilenum)
+{
+	int h;
+	uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
+
+	// renderDirect
+	// start drawing
+	for (h = 0; h < 16; h++)
+	{
+		uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
+		_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+		src += 16 / PIXELS_PER_BYTE;
+		ycoord++;
+	}
+}
+
+
+static void DrawTileNotDirect(int xcoord, int ycoord, int tilenum)
+{
+	int h;
+	uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
+	uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
+
+	// !renderDirect
+	// start drawing
+	for (h = 0; h < 16; h++)
+	{
+		_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
+		dst += SCREENWIDTH;
+		src += 16 / PIXELS_PER_BYTE;
+	}
 }
 
 
@@ -544,7 +680,7 @@ static void VidRefresh(int pox, int poy)
 //
 	for (i = 0; i < spritesshown; i++)
 	{
-		DrawSprite(spritelist[i].x, spritelist[i].y, spritelist[i].num);
+		DrawSpriteNotDirect(spritelist[i].x, spritelist[i].y, spritelist[i].num);
 	}
 
 //
@@ -552,7 +688,7 @@ static void VidRefresh(int pox, int poy)
 //
 	for (i = 0; i < tilesshown; i++)
 	{
-		DrawTile(tilelist[i].x, tilelist[i].y, tilelist[i].num);
+		DrawTileNotDirect(tilelist[i].x, tilelist[i].y, tilelist[i].num);
 	}
 
 //
@@ -627,133 +763,6 @@ void RF_Refresh(void)
 void RF_ForceRefresh(void)
 {
 	memset(oldtiles, 0xff, sizeof(oldtiles));
-}
-
-
-//=============
-//
-// DrawChar (int xcoord, int ycoord, int charnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//=============
-
-void DrawChar(int xcoord, int ycoord, int charnum)
-{
-	int h;
-	uint8_t far *src = &chars[charnum * CHAR_SIZE];
-
-	if (renderDirect)
-	{
-		for (h = 0; h < 8; h++)
-		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
-			src += 8 / PIXELS_PER_BYTE;
-			ycoord++;
-		}
-	}
-	else
-	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
-
-		for (h = 0; h < 8; h++)
-		{
-			_fmemcpy(dst, src, 8 / PIXELS_PER_BYTE);
-			dst += SCREENWIDTH;
-			src += 8 / PIXELS_PER_BYTE;
-		}
-	}
-}
-
-
-//============
-//
-// DrawSprite (int xcoord, int ycoord, int spritenum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//============
-
-void DrawSprite(int xcoord, int ycoord, int spritenum)
-{
-	int w, h;
-	int spriteindex = spritenum >> 2;
-	int spriteshift = spritenum & 3; 
-	uint8_t far *src = spritetabletandy[spriteindex].shape;
-	uint8_t far *msk = spritetabletandy[spriteindex].mask;
-
-	if (renderDirect)
-	{
-		for (h = 0; h < spritetabletandy[spriteindex].height; h++)
-		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE + spriteshift - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-
-			for (w = 0; w < spritetabletandy[spriteindex].width; w++)
-			{
-				*dst = (*dst & *msk) | *src;
-				src++;
-				msk++;
-				dst++;
-			}
-			ycoord++;
-		}
-	}
-	else
-	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE + spriteshift];
-
-		for (h = 0; h < spritetabletandy[spriteindex].height; h++)
-		{
-			for (w = 0; w < spritetabletandy[spriteindex].width; w++)
-			{
-				*dst = (*dst & *msk) | *src;
-				src++;
-				msk++;
-				dst++;
-			}
-			dst += SCREENWIDTH - spritetabletandy[spriteindex].width;
-		}
-	}
-}
-
-
-//=============
-//
-// DrawTile (int xcoord, int ycoord, int charnum)
-//
-// xcoord in bytes, ycoord in pixels
-//
-//=============
-
-void DrawTile(int xcoord, int ycoord, int tilenum)
-{
-	int h;
-	uint8_t far *src = MY_FP(animtable[tilenum], 0); // convert tile number to memory address (and handle animation)
-
-	if (renderDirect)
-	{
-		// start drawing
-		for (h = 0; h < 16; h++)
-		{
-			uint8_t far *dst = MY_FP(0xb800, (ycoord / NUMBANKS) * SCREENWIDTH_TANDY + (ycoord & (NUMBANKS - 1)) * 0x2000 + xcoord * 8 / PIXELS_PER_BYTE - (2 * 16 / PIXELS_PER_BYTE) + __djgpp_conventional_base);
-			_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
-			src += 16 / PIXELS_PER_BYTE;
-			ycoord++;
-		}
-	}
-	else
-	{
-		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE]; // screen destination
-
-		// start drawing
-		for (h = 0; h < 16; h++)
-		{
-			_fmemcpy(dst, src, 16 / PIXELS_PER_BYTE);
-			dst += SCREENWIDTH;
-			src += 16 / PIXELS_PER_BYTE;
-		}
-	}
 }
 
 
