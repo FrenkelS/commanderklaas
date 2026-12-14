@@ -79,7 +79,7 @@
 
 #elif VERSION == VER_131 //----------------------------------------------------
 
-#define VERSIONNAME "1.31 1/23/91"
+#define VERSIONNAME "1.31 14-Dec-2026"
 
 #elif VERSION == VER_132 //----------------------------------------------------
 
@@ -143,9 +143,9 @@
 
 
 #ifdef VERSIONNAME
-#define LOADMSG "Loading Commander Keen part "PARTNAME"... (version "VERSIONNAME")"
+#define LOADMSG "Loading Commander Klaas part "PARTNAME"... (version "VERSIONNAME")"
 #else
-#define LOADMSG "Loading Commander Keen part "PARTNAME"..."
+#define LOADMSG "Loading Commander Klaas part "PARTNAME"..."
 #endif
 
 #if VERSION <= VER_120
