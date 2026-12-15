@@ -44,7 +44,6 @@ static volatile uint8_t sndPriority; // current sound's priority
 
 static int16_t far *pausesndPtr;
 static uint8_t pausepriority;
-static int pauseintcount;
 
 #if defined __DJGPP__ 
 static _go32_dpmi_seginfo oldint8, newint8;
@@ -404,17 +403,18 @@ void PlaySound(int sound)
 	spksndtype far *sndData = (spksndtype far*)SoundData;
 
 	uint8_t prio = sndData[sound].priority;
+
+	_disable();
+
 	if (prio >= sndPriority)
 	{
 		uint8_t far *ptr = &SoundData[sndData[sound].start];
+
 		sndPriority = prio;
-
-		_disable();
-
 		sndPtr = (int16_t far*)ptr;
-
-		_enable();
 	}
+
+	_enable();
 }
 
 
@@ -426,12 +426,11 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
+	_disable();
+
 	// save off the current values
 	pausesndPtr   = (int16_t far*)sndPtr;
 	pausepriority = sndPriority;
-	pauseintcount = intcount;
-
-	_disable();
 
 	sndPtr      = NULL;
 	sndPriority = 0;
@@ -455,7 +454,6 @@ void ContinueSound(void)
 
 	sndPtr      = pausesndPtr;
 	sndPriority = pausepriority;
-	intcount    = pauseintcount;
 
 	_enable();
 }
