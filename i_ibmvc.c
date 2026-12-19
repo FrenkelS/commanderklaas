@@ -241,7 +241,7 @@ static void SetGraphicsMode(void)
 		I_SetPaletteNonCGA(2, 12);
 	}
 
-	drawptr = Z_MallocPtr(SCREENWIDTH * 256u);
+	drawptr = Z_MallocPtr(SCREENWIDTH * 264u);
 
 	renderDirect = true;
 }

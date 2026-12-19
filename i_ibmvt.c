@@ -164,7 +164,7 @@ static void SetGraphicsMode(void)
 	regs.h.al = 9;
 	int86(0x10, &regs, &regs);
 
-	drawptr = Z_MallocPtr(SCREENWIDTH * 256u);
+	drawptr = Z_MallocPtr(SCREENWIDTH * 264u);
 
 	renderDirect = true;
 }

@@ -89,7 +89,7 @@ static int16_t oldcolors[16];
 static uint8_t *physbase;
 
 static uint32_t *screenptr;
-static uint32_t drawptr[SCREENWIDTH * 256u];	// back buffer
+static uint32_t drawptr[SCREENWIDTH * 264u];	// back buffer
 
 
 #define MAXTILES 700

@@ -1237,11 +1237,6 @@ void RLEWExpand(uint16_t far *source, uint16_t far *dest)
 	uint16_t value, count, i;
 	uint16_t far *end;
 
-	if (dest == NULL)
-	{
-		Quit("FIXME: NullPointerException");
-	}
-
 	length = *(int32_t far *)source;
 	length = LONG(length);
 	end = dest + (length) / 2;
