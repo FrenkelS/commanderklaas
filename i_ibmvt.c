@@ -134,32 +134,13 @@ void CheckGraphicsCard(void)
 
 void SetPalette(const uint8_t far *pal)
 {
-#if defined __DJGPP__
-	__dpmi_regs regs;
+	int i;
 
-	dosmemput(pal, 17, __tb);
-
-	regs.x.es = MY_FP_SEG(__tb);
-	regs.x.dx = MY_FP_OFF(__tb);
-	regs.x.ax = 0x1002;
-	__dpmi_int(0x10, &regs);
-#elif defined __WATCOMC__ && defined _M_I386
-	union REGS regs;
-	struct SREGS sregs;
-
-	sregs.es   = FP_SEG(pal);
-	regs.x.edx = FP_OFF(pal);
-	regs.w.ax  = 0x1002;
-	int386x(0x10, &regs, &regs, &sregs);
-#else
-	union REGS regs;
-	struct SREGS sregs;
-
-	sregs.es  = MY_FP_SEG(pal);
-	regs.x.dx = MY_FP_OFF(pal);
-	regs.x.ax = 0x1002;
-	int86x(0x10, &regs, &regs, &sregs);
-#endif
+	for (i = 0; i < 16; i++)
+	{
+		outp(0x3da, 0x10 + i);
+		outp(0x3de, pal[i]);
+	}
 }
 
 
@@ -448,7 +429,7 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 	else
 	{
 		uint8_t far *dst = &screenptr[ycoord * SCREENWIDTH + xcoord * 8 / PIXELS_PER_BYTE];
-		
+
 		for (h = 0; h < pictabletandy[picnum].height; h++)
 		{
 			_fmemcpy(dst, src, pictabletandy[picnum].width);
