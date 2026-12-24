@@ -468,23 +468,9 @@ void ContinueSound(void)
 
 void WaitEndSound(void)
 {
-	int16_t far *ptr;
-
-	_disable();
-
-	ptr = sndPtr;
-
-	_enable();
-
-	while (ptr != NULL)
+	while (sndPtr != NULL)
 	{
 		// wait until the timer interrupt sets sndPtr to NULL
-
-		_disable();
-
-		ptr = sndPtr;
-
-		_enable();
 	}
 }
 

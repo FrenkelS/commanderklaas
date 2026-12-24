@@ -244,11 +244,7 @@ unsigned int getTimecountAsUint16_t(void)
 
 void setTimecount(long tc)
 {
-	Jdisint(13);
-
 	timecount = tc;
-
-	Jenabint(13);
 }
 
 
@@ -400,19 +396,20 @@ void PlaySound(int sound)
 	spksndtype *sndData = (spksndtype*)SoundData;
 
 	uint8_t prio = sndData[sound].priority;
+
+	Jdisint(13);
+
 	if (prio >= sndPriority)
 	{
 		uint8_t *ptr = &SoundData[sndData[sound].start];
+
 		sndPriority = prio;
-
-		Jdisint(13);
-
 		sndPtr = (int16_t*)ptr;
 
 		write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000111); // volume channel A, ON
-
-		Jenabint(13);
 	}
+
+	Jenabint(13);
 }
 
 
@@ -424,16 +421,16 @@ void PlaySound(int sound)
 
 void PauseSound(void)
 {
+	Jdisint(13);
+
 	// save off the current values
 	pausesndPtr   = (int16_t*)sndPtr;
 	pausepriority = sndPriority;
 
-	Jdisint(13);
-
-	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
-
 	sndPtr      = NULL;
 	sndPriority = 0;
+
+	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
 
 	Jenabint(13);
 }
