@@ -232,6 +232,58 @@ static void planar2chunkymasked(uint8_t far *dst, uint8_t far *src, size_t n)
 }
 
 
+static boolean canSpriteBeSmaller(unsigned int i)
+{
+	int c = 0;
+	int m = 0xff;
+	int y;
+
+	for (y = 0; y < spritetabletandy[i].height; y++)
+	{
+		c |= spritetabletandy[i].shape[y * spritetabletandy[i].width + spritetabletandy[i].width - 1];
+		m &= spritetabletandy[i].mask[ y * spritetabletandy[i].width + spritetabletandy[i].width - 1];
+	}
+
+	return c == 0 && m == 0xff;
+}
+
+
+static void makeSpriteSmaller(unsigned int i)
+{
+	uint8_t far *oldshape = spritetabletandy[i].shape;
+	uint8_t far *oldmask  = spritetabletandy[i].mask;
+	int w, h;
+	uint8_t far *srcs;
+	uint8_t far *srcm;
+	uint8_t far *dsts;
+	uint8_t far *dstm;
+
+	spritetabletandy[i].width--;
+	spritetabletandy[i].shape = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
+	spritetabletandy[i].mask  = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
+
+	w = spritetabletandy[i].width;
+
+	srcs = oldshape;
+	srcm = oldmask;
+	dsts = spritetabletandy[i].shape;
+	dstm = spritetabletandy[i].mask;
+
+	for (h = 0; h < spritetabletandy[i].height; h++)
+	{
+		_fmemcpy(dsts, srcs, w);
+		_fmemcpy(dstm, srcm, w);
+		dsts += w;
+		dstm += w;
+		srcs += w + 1;
+		srcm += w + 1;
+	}
+
+	Z_FreePtr(oldshape);
+	Z_FreePtr(oldmask);
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -309,6 +361,11 @@ void LoadGraphics(void)
 		spritetabletandy[i].mask   = Z_MallocPtr(spritetabletandy[i].width * spritetabletandy[i].height);
 		planar2chunky(spritetabletandy[i].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
 		planar2chunkymasked(spritetabletandy[i].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
+
+		while (canSpriteBeSmaller(i))
+		{
+			makeSpriteSmaller(i);
+		}
 	}
 
 	Z_FreePtr(spritebuffer);

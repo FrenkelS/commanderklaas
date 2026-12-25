@@ -323,6 +323,58 @@ static void planar2chunkymasked(uint8_t far *dst, uint8_t far *src, size_t n)
 }
 
 
+static boolean canSpriteBeSmaller(unsigned int i)
+{
+	int c = 0;
+	int m = 0xff;
+	int y;
+
+	for (y = 0; y < spritetablecga[i].height; y++)
+	{
+		c |= spritetablecga[i].shape[y * spritetablecga[i].width + spritetablecga[i].width - 1];
+		m &= spritetablecga[i].mask[ y * spritetablecga[i].width + spritetablecga[i].width - 1];
+	}
+
+	return c == 0 && m == 0xff;
+}
+
+
+static void makeSpriteSmaller(unsigned int i)
+{
+	uint8_t far *oldshape = spritetablecga[i].shape;
+	uint8_t far *oldmask  = spritetablecga[i].mask;
+	int w, h;
+	uint8_t far *srcs;
+	uint8_t far *srcm;
+	uint8_t far *dsts;
+	uint8_t far *dstm;
+
+	spritetablecga[i].width--;
+	spritetablecga[i].shape = Z_MallocPtr(spritetablecga[i].width * spritetablecga[i].height);
+	spritetablecga[i].mask  = Z_MallocPtr(spritetablecga[i].width * spritetablecga[i].height);
+
+	w = spritetablecga[i].width;
+
+	srcs = oldshape;
+	srcm = oldmask;
+	dsts = spritetablecga[i].shape;
+	dstm = spritetablecga[i].mask;
+
+	for (h = 0; h < spritetablecga[i].height; h++)
+	{
+		_fmemcpy(dsts, srcs, w);
+		_fmemcpy(dstm, srcm, w);
+		dsts += w;
+		dstm += w;
+		srcs += w + 1;
+		srcm += w + 1;
+	}
+
+	Z_FreePtr(oldshape);
+	Z_FreePtr(oldmask);
+}
+
+
 ////////////////////////////////////////////////////////////////////
 //
 // LoadGraphics
@@ -338,8 +390,6 @@ void LoadGraphics(void)
 	segment_t tileseg;		// 16*16 tileset
 	void huge *spritebuffer;
 	int w, h;
-	uint8_t ts;
-	uint8_t tm;
 	uint8_t far *srcs;
 	uint8_t far *srcm;
 	uint8_t far *dsts;
@@ -408,9 +458,14 @@ void LoadGraphics(void)
 		planar2chunky(spritetablecga[i * 2 + 0].shape, MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), grhead->spritesize, spritetable[i * 4].width * spritetable[i * 4].height);
 		planar2chunkymasked(spritetablecga[i * 2 + 0].mask, addHugePointer(MY_FP(MY_FP_SEG(spritebuffer) + spritetable[i * 4].shapeseg, spritetable[i * 4].shapeoff), 4 * grhead->spritesize), spritetable[i * 4].width * spritetable[i * 4].height);
 
+		if (canSpriteBeSmaller(i * 2 + 0))
+		{
+			makeSpriteSmaller(i * 2 + 0);
+		}
+
 		// create shifted copy of the sprite
-		spritetablecga[i * 2 + 1].width  = (spritetable[i * 4].width * 8 / PIXELS_PER_BYTE) + 1;
-		spritetablecga[i * 2 + 1].height = spritetable[i * 4].height;
+		spritetablecga[i * 2 + 1].width  = spritetablecga[i * 2 + 0].width + 1;
+		spritetablecga[i * 2 + 1].height = spritetablecga[i * 2 + 0].height;
 		spritetablecga[i * 2 + 1].shape  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
 		spritetablecga[i * 2 + 1].mask   = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
 
@@ -418,9 +473,6 @@ void LoadGraphics(void)
 		srcm = spritetablecga[i * 2 + 0].mask;
 		dsts = spritetablecga[i * 2 + 1].shape;
 		dstm = spritetablecga[i * 2 + 1].mask;
-
-		ts = 0x00;
-		tm = 0xff;
 
 		for (h = 0; h < spritetablecga[i * 2 + 0].height; h++)
 		{
@@ -437,38 +489,11 @@ void LoadGraphics(void)
 			}
 			*dsts++ = sp | 0x00;
 			*dstm++ = mp | 0x0f;
-			ts |= (sp | 0x00);
-			tm &= (mp | 0x0f);
 		}
 
-		if (ts == 0x00 && tm == 0xff)
+		if (canSpriteBeSmaller(i * 2 + 1))
 		{
-			uint8_t far *oldshape = spritetablecga[i * 2 + 1].shape;
-			uint8_t far *oldmask  = spritetablecga[i * 2 + 1].mask;
-
-			spritetablecga[i * 2 + 1].width--;
-			spritetablecga[i * 2 + 1].shape = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
-			spritetablecga[i * 2 + 1].mask  = Z_MallocPtr(spritetablecga[i * 2 + 1].width * spritetablecga[i * 2 + 1].height);
-
-			w = spritetablecga[i * 2 + 1].width;
-
-			srcs = oldshape;
-			srcm = oldmask;
-			dsts = spritetablecga[i * 2 + 1].shape;
-			dstm = spritetablecga[i * 2 + 1].mask;
-
-			for (h = 0; h < spritetablecga[i * 2 + 0].height; h++)
-			{
-				_fmemcpy(dsts, srcs, w);
-				_fmemcpy(dstm, srcm, w);
-				dsts += w;
-				dstm += w;
-				srcs += w + 1;
-				srcm += w + 1;
-			}
-
-			Z_FreePtr(oldshape);
-			Z_FreePtr(oldmask);
+			makeSpriteSmaller(i * 2 + 1);
 		}
 	}
 
