@@ -571,7 +571,7 @@ void LoadGraphics(void)
 void FadeOut(void)
 {
 	int i, k;
-return; // TODO
+
 	for (k = 0; k < 8; k++)
 	{
 		WaitVBL(3);
@@ -603,7 +603,7 @@ return; // TODO
 void FadeIn(void)
 {
 	int i, k;
-return; // TODO
+
 	for (k = 0; k < 8; k++)
 	{
 		WaitVBL(2);
