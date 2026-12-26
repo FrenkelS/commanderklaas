@@ -38,6 +38,11 @@
 static volatile uint8_t *VBASEHI  = (void*)0xffff8201;
 static volatile uint8_t *VBASEMID = (void*)0xffff8203;
 static volatile uint8_t *VBASELO  = (void*)0xffff820d;
+
+static volatile uint8_t *VADDRHI  = (void*)0xffff8205;
+static volatile uint8_t *VADDRMID = (void*)0xffff8207;
+static volatile uint8_t *VADDRLO  = (void*)0xffff8209;
+
 static volatile uint8_t *LINEWID  = (void*)0xffff820f;
 static volatile uint8_t *HSCROLL  = (void*)0xffff8265;
 
@@ -821,10 +826,8 @@ static void VidRefresh(int pox, int poy)
 
 	page ^= 1;
 	drawptr = pages[page];
-	if (page != 0)
-	{
-		screenstart += SCREENWIDTH * 264u * sizeof(uint32_t);
-	}
+	screenstart += SCREENWIDTH * 264u * page * sizeof(uint32_t);
+
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
 
@@ -874,6 +877,10 @@ static void VidRefresh(int pox, int poy)
 
 	*HSCROLL = screenpan;
 	*LINEWID = screenpan ? (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * 2 - 4 : (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * 2;
+
+	*VADDRHI  = ((uint32_t)&videomemory[screenstart] >> 16) & 0xff;
+	*VADDRMID = ((uint32_t)&videomemory[screenstart] >>  8) & 0xff;
+	*VADDRLO  = ((uint32_t)&videomemory[screenstart] >>  0) & 0xff;
 }
 
 
