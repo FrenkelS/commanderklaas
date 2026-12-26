@@ -65,6 +65,7 @@ static spritetypeatarist spritetableatarist[NUMSPRITES * 4];
 
 
 static uint32_t *oldtiles[BIGPORTSIZE];
+static uint32_t *oldtiles2[BIGPORTSIZE];
 
 
 static const int16_t palette[16] =
@@ -183,8 +184,8 @@ void ShutdownGraphics(void)
 	for (c = 0; c < 16; c++)
 		Setcolor(c, oldcolors[c]);
 
-	*LINEWID = 0;
 	*HSCROLL = 0;
+	*LINEWID = 0;
 }
 
 
@@ -794,17 +795,17 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 }
 
 
-static void DrawTile16(uint32_t *src, uint32_t *dst)
+static void DrawTile16(uint32_t *src, int xcoord, int ycoord)
 {
-	int h;
-
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	int w, h;
 
 	for (h = 0; h < 16; h++)
 	{
-		memcpy(dst, src, 16 / 8 * sizeof(uint32_t));
-		src += 16 / 8;
-		dst += SCREENWIDTH;
+		for (w = 0; w < 2; w++)
+		{
+			uint8_t *dst = &drawptr[2 * 16 * SCREENWIDTH * sizeof(uint32_t) + (ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) + 2 * (16 / 8) * sizeof(uint32_t)];
+			movep(*src++, dst);
+		}
 	}
 }
 
@@ -814,25 +815,21 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
-	unsigned int _drawoff = 0;
-
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	uint32_t **oldtilesptr = page == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
 		for (w = 0; w < PORTTILESWIDE; w++)
 		{
 			uint32_t *src = animtable[viewporttoplefttile[_tileoff]];
-			if (src != oldtiles[_tileoff])
+			if (src != oldtilesptr[_tileoff])
 			{
-				oldtiles[_tileoff] = src;
-				//DrawTile16(src, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
+				oldtilesptr[_tileoff] = src;
+				DrawTile16(src, w * 2, h * 16);
 			}
 			_tileoff++;
-			_drawoff += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
 	}
 }
 
@@ -851,20 +848,25 @@ void clearPageCounter(void)
 
 static void VidRefresh(int pox, int poy)
 {
-	unsigned int i;
 	unsigned int screenstart;
+	int screenpan;
 	uint16_t *viewporttoplefttile;
-	uint32_t *src;
-	uint8_t *dst;
-	size_t w;
-	int h;
-
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	unsigned int i;
 
 	// VidInitDraw
 	screenstart  = 2 * (16 / 8);
-	screenstart += (pox & 15) / 8;
+	screenstart += 2 * (pox & 31) / 16;
 	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
+	screenstart *= sizeof(uint32_t);
+
+	screenpan = pox & 15;
+
+	page ^= 1;
+	drawptr = pages[page];
+	if (page != 0)
+	{
+		screenstart += SCREENWIDTH * 264u * sizeof(uint32_t);
+	}
 
 	viewporttoplefttile = &mapplane[0][(poy >> 4) * mapwwide + (pox >> 4)];
 
@@ -875,14 +877,14 @@ static void VidRefresh(int pox, int poy)
 //
 	DrawPage(viewporttoplefttile);
 
-	//screenptr = &drawptr[0];
+	screenptr = drawptr;
 
 //
 // draw sprites (if any)
 //
 	for (i = 0; i < spritesshown; i++)
 	{
-		//DrawSpriteNotDirect(spritelist[i].x, spritelist[i].y, spritelist[i].num);
+		DrawSprite(spritelist[i].x, spritelist[i].y, spritelist[i].num);
 	}
 
 //
@@ -890,13 +892,13 @@ static void VidRefresh(int pox, int poy)
 //
 	for (i = 0; i < tilesshown; i++)
 	{
-		//DrawTile16(animtable[tilelist[i].num], &drawptr[tilelist[i].y * SCREENWIDTH + tilelist[i].x]);
+		DrawTile(tilelist[i].x, tilelist[i].y, tilelist[i].num);
 	}
 
 //
 // run user refresh vector (if not NULL)
 //
-	//screenptr = &drawptr[screenstart & ~((16 * 8 / 8) - 1)];
+	screenptr = &videomemory[screenstart & ~((16 * 8 / 8) * sizeof(uint32_t) - 1)];
 	if (uservect != NULL)
 	{
 		uservect();
@@ -904,21 +906,16 @@ static void VidRefresh(int pox, int poy)
 
 
 //
-// blit buffer
+// page flip
 //
-	//src = &drawptr[screenstart];
-	dst = physbase;
+	WaitVBL(1);
 
-	for (h = 0; h < 200; h++)
-	{
-		for (w = 0; w < SCREENWIDTH_ATARI_ST / 2; w++)
-		{
-			movep(*src++, &dst[0]);
-			movep(*src++, &dst[1]);
-			dst += 2 * sizeof(uint32_t);
-		}
-		src += SCREENWIDTH - SCREENWIDTH_ATARI_ST;
-	}
+	*VBASEHI  = ((uint32_t)&videomemory[screenstart] >> 16) & 0xff;
+	*VBASEMID = ((uint32_t)&videomemory[screenstart] >>  8) & 0xff;
+	*VBASELO  = ((uint32_t)&videomemory[screenstart] >>  0) & 0xff;
+
+	*HSCROLL = screenpan;
+	*LINEWID = screenpan ? (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * 2 - 4 : (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * 2;
 }
 
 
@@ -936,11 +933,21 @@ void RF_Refresh(void)
 
 	VidRefresh(originx >> 8, originy >> 8);
 	ptr = coverlist;
-Quit("Implement me: %s %i", __FILE__, __LINE__);
-	while (ptr < coverlistptr)
+	if (page)
 	{
-		oldtiles[*ptr] = NULL;
-		ptr++;
+		while (ptr < coverlistptr)
+		{
+			oldtiles[*ptr] = NULL;
+			ptr++;
+		}
+	}
+	else
+	{
+		while (ptr < coverlistptr)
+		{
+			oldtiles2[*ptr] = NULL;
+			ptr++;
+		}
 	}
 }
 
@@ -954,8 +961,8 @@ Quit("Implement me: %s %i", __FILE__, __LINE__);
 
 void RF_ForceRefresh(void)
 {
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-	memset(oldtiles, 0, sizeof(oldtiles));
+	memset(oldtiles,  0, sizeof(oldtiles));
+	memset(oldtiles2, 0, sizeof(oldtiles2));
 }
 
 
