@@ -743,14 +743,11 @@ void DrawTile(int xcoord, int ycoord, int tilenum)
 	uint32_t *src = animtable[tilenum];
 	int w, h;
 
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-
-	// renderDirect
 	for (h = 0; h < 16; h++)
 	{
 		for (w = 0; w < 2; w++)
 		{
-			uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+			uint8_t *dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
 			movep(*src++, dst);
 		}
 	}
@@ -817,7 +814,6 @@ static void VidRefresh(int pox, int poy)
 
 	// VidInitDraw
 	screenstart  = 2 * (16 / 8);
-	//screenstart += (pox & 31) / 16;
 	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 	screenstart *= sizeof(uint32_t);
 
