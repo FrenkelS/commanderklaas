@@ -702,14 +702,11 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 	uint8_t *src = (uint8_t*)spritetableatarist[spritenum].shape;
 	uint8_t *msk =           spritetableatarist[spritenum].mask;
 
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-
-	// renderDirect
 	for (h = 0; h < spritetableatarist[spritenum].height; h++)
 	{
 		for (w = 0; w < spritetableatarist[spritenum].width; w++)
 		{
-			uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+			uint8_t *dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
 
 			*dst = (*dst & *msk) | *src;
 			src++;
@@ -728,39 +725,6 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 			dst += 2;
 
 			msk++;
-		}
-	}
-
-	{
-		int w, h;
-		uint8_t *src = (uint8_t*)spritetableatarist[spritenum].shape;
-		uint8_t *msk =           spritetableatarist[spritenum].mask;
-		uint8_t *dst = (uint8_t*)&screenptr[ycoord * SCREENWIDTH + xcoord];
-
-		// !renderDirect
-		for (h = 0; h < spritetableatarist[spritenum].height; h++)
-		{
-			for (w = 0; w < spritetableatarist[spritenum].width; w++)
-			{
-				*dst = (*dst & *msk) | *src;
-				src++;
-				dst++;
-
-				*dst = (*dst & *msk) | *src;
-				src++;
-				dst++;
-
-				*dst = (*dst & *msk) | *src;
-				src++;
-				dst++;
-
-				*dst = (*dst & *msk) | *src;
-				src++;
-				dst++;
-
-				msk++;
-			}
-			dst += (SCREENWIDTH - spritetableatarist[spritenum].width) * sizeof(uint32_t);
 		}
 	}
 }
@@ -853,7 +817,7 @@ static void VidRefresh(int pox, int poy)
 
 	// VidInitDraw
 	screenstart  = 2 * (16 / 8);
-	screenstart += 2 * (pox & 31) / 16;
+	//screenstart += (pox & 31) / 16;
 	screenstart += (poy & 15) * SCREENWIDTH + SCREENWIDTH * 2 * 16;
 	screenstart *= sizeof(uint32_t);
 
