@@ -354,8 +354,6 @@ void StartupSound(void)
 	sndPtr      = NULL;
 	sndPriority = 0;
 
-	Super(0L);
-
 	write_PSG(PSG_R7_MIXER_MODE, 0b00111110); // activate (0) only Tone on channel A, yes activation is 0!
 	write_PSG(PSG_R8_VOLUME_CHANNEL_A, 0b00000000); // volume channel A, OFF
 

@@ -132,6 +132,8 @@ static void SetGraphicsMode(void)
 {
 	int c;
 
+	Super(0L);
+
 	oldrez = Getrez();
 	Setscreen(-1L, -1L, 0);
 
@@ -839,7 +841,7 @@ void clearPageCounter(void)
 static void VidRefresh(int pox, int poy)
 {
 	unsigned int i;
-	unsigned int screenstart = 0;
+	unsigned int screenstart;
 	uint16_t *viewporttoplefttile;
 	uint32_t *src;
 	uint8_t *dst;
