@@ -680,11 +680,9 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 	int h;
 	uint32_t *src = &chars[charnum * CHAR_SIZE / sizeof(uint32_t)];
 
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
-
 	for (h = 0; h < 8; h++)
 	{
-		uint8_t *dst = &physbase[(ycoord + h) * SCREENWIDTH_ATARI_ST * sizeof(uint32_t) + 4 * xcoord - 3 * (xcoord & 1) - (2 * 16 / 8) * sizeof(uint32_t)];
+		uint8_t *dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * xcoord - 3 * (xcoord & 1)];
 		movep(*src++, dst);
 	}
 }
