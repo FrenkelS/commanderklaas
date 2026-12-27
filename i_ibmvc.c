@@ -826,7 +826,7 @@ static void DrawPage(uint16_t far *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
-	unsigned int _drawoff = 0;
+	unsigned int _drawoff = 2 * 16 * SCREENWIDTH + 2 * (16 / PIXELS_PER_BYTE);
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -836,7 +836,7 @@ static void DrawPage(uint16_t far *viewporttoplefttile)
 			if (si != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = si;
-				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / PIXELS_PER_BYTE) + _drawoff);
+				DrawTile16(si, _drawoff);
 			}
 			_tileoff++;
 			_drawoff += (16 / PIXELS_PER_BYTE);
