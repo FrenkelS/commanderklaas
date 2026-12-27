@@ -682,14 +682,24 @@ void DrawPic(int xcoord, int ycoord, int picnum)
 
 void DrawChar(int xcoord, int ycoord, int charnum)
 {
-	int h;
 	uint32_t *src = &chars[charnum * CHAR_SIZE / sizeof(uint32_t)];
+	uint8_t  *dst = &screenptr[ycoord * SCREENWIDTH * sizeof(uint32_t) + 4 * xcoord - 3 * (xcoord & 1)];
 
-	for (h = 0; h < 8; h++)
-	{
-		uint8_t *dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * xcoord - 3 * (xcoord & 1)];
-		movep(*src++, dst);
-	}
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src++, dst);
+	dst += SCREENWIDTH * sizeof(uint32_t);
+	movep(*src, dst);
 }
 
 
@@ -746,30 +756,29 @@ void DrawSprite(int xcoord, int ycoord, int spritenum)
 void DrawTile(int xcoord, int ycoord, int tilenum)
 {
 	uint32_t *src = animtable[tilenum];
-	int w, h;
+	int h;
 
 	for (h = 0; h < 16; h++)
 	{
-		for (w = 0; w < 2; w++)
-		{
-			uint8_t *dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1)];
-			movep(*src++, dst);
-		}
+		uint8_t *dst;
+		dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 *  xcoord      - 3 * ( xcoord      & 1)];
+		movep(*src++, dst);
+		dst = &screenptr[(ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + 1) - 3 * ((xcoord + 1) & 1)];
+		movep(*src++, dst);
 	}
 }
 
 
-static void DrawTile16(uint32_t *src, int xcoord, int ycoord)
+static void DrawTile16(uint32_t *src, uint8_t *dst)
 {
-	int w, h;
+	int h;
 
 	for (h = 0; h < 16; h++)
 	{
-		for (w = 0; w < 2; w++)
-		{
-			uint8_t *dst = &drawptr[2 * 16 * SCREENWIDTH * sizeof(uint32_t) + (ycoord + h) * SCREENWIDTH * sizeof(uint32_t) + 4 * (xcoord + w) - 3 * ((xcoord + w) & 1) + 2 * (16 / 8) * sizeof(uint32_t)];
-			movep(*src++, dst);
-		}
+		movep(*src++, dst);
+		dst++;
+		movep(*src++, dst);
+		dst += SCREENWIDTH * sizeof(uint32_t) - 1;
 	}
 }
 
@@ -779,6 +788,7 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
+	uint8_t *dst = &drawptr[(2 * 16 * SCREENWIDTH + 2 * (16 / 8)) * sizeof(uint32_t)];
 	uint32_t **oldtilesptr = page == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
@@ -789,11 +799,13 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 			if (src != oldtilesptr[_tileoff])
 			{
 				oldtilesptr[_tileoff] = src;
-				DrawTile16(src, w * 2, h * 16);
+				DrawTile16(src, dst);
 			}
 			_tileoff++;
+			dst += (16 / 8) * sizeof(uint32_t);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
+		dst += (16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE) * sizeof(uint32_t);
 	}
 }
 

@@ -805,7 +805,7 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
-	unsigned int _drawoff = 0;
+	uint32_t *dst = &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8)];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -815,13 +815,13 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 			if (src != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = src;
-				DrawTile16(src, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
+				DrawTile16(src, dst);
 			}
 			_tileoff++;
-			_drawoff += (16 / 8);
+			dst += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
+		dst += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
 	}
 }
 

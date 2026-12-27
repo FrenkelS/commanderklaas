@@ -754,7 +754,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 	dst += SCREENWIDTH;
 	*dst = *src++;
 	dst += SCREENWIDTH;
-	*dst = *src++;
+	*dst = *src;
 }
 
 
@@ -860,7 +860,7 @@ static void DrawPage(uint16_t far *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
-	unsigned int _drawoff = 0;
+	unsigned int _drawoff = 2 * 16 * SCREENWIDTH + 2 * (16 / 8);
 	segment_t *oldtilesptr = EGApage == 0 ? &oldtiles2[0] : &oldtiles[0];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
@@ -871,7 +871,7 @@ static void DrawPage(uint16_t far *viewporttoplefttile)
 			if (si != oldtilesptr[_tileoff])
 			{
 				oldtilesptr[_tileoff] = si;
-				DrawTile16(si, 2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff);
+				DrawTile16(si, _drawoff);
 			}
 			_tileoff++;
 			_drawoff += (16 / 8);
