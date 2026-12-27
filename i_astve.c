@@ -945,33 +945,51 @@ void RF_ForceRefresh(void)
 
 void DoDrawPicFile(void *buffer)
 {
+	int x, y;
+
 	uint8_t *bptr = buffer;
 	uint8_t *gptr = bptr + 0x2000;
 	uint8_t *rptr = gptr + 0x2000;
 	uint8_t *iptr = rptr + 0x2000;
 
-	uint8_t *dst = physbase;
+	uint8_t *dst;
 
-	int n = SCREENWIDTH_ATARI_ST * 200 / 2;
+	unsigned int screenstart = (2 * (16 / 8) + SCREENWIDTH * 2 * 16 + SCREENWIDTH * 264u * page) * sizeof(uint32_t);
 
-	unsigned int screenstart = 2 * (16 / 8) + SCREENWIDTH * 2 * 16;
-	//screenptr = &drawptr[screenstart & ~(16 - 1)];
+	screenptr = &videomemory[screenstart & ~((16 * 8 / 8) * sizeof(uint32_t) - 1)];
 
-	Quit("Implement me: %s %i", __FILE__, __LINE__);
+	WaitVBL(1);
 
-	while (n--)
+	*VBASEHI  = ((uint32_t)&videomemory[screenstart] >> 16) & 0xff;
+	*VBASEMID = ((uint32_t)&videomemory[screenstart] >>  8) & 0xff;
+	*VBASELO  = ((uint32_t)&videomemory[screenstart] >>  0) & 0xff;
+
+	*HSCROLL = 0;
+	*LINEWID = (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * 2;
+
+	*VADDRHI  = ((uint32_t)&videomemory[screenstart] >> 16) & 0xff;
+	*VADDRMID = ((uint32_t)&videomemory[screenstart] >>  8) & 0xff;
+	*VADDRLO  = ((uint32_t)&videomemory[screenstart] >>  0) & 0xff;
+
+	dst = screenptr + 2 * (16 / 8) * sizeof(uint32_t);
+
+	for (y = 0; y < 200; y++)
 	{
-		dst[0] = *bptr++;
-		dst[2] = *gptr++;
-		dst[4] = *rptr++;
-		dst[6] = *iptr++;
+		for (x = 0; x < 40 / 2; x++)
+		{
+			dst[0] = *bptr++;
+			dst[2] = *gptr++;
+			dst[4] = *rptr++;
+			dst[6] = *iptr++;
 
-		dst[1] = *bptr++;
-		dst[3] = *gptr++;
-		dst[5] = *rptr++;
-		dst[7] = *iptr++;
+			dst[1] = *bptr++;
+			dst[3] = *gptr++;
+			dst[5] = *rptr++;
+			dst[7] = *iptr++;
 
-		dst += 2 * sizeof(uint32_t);
+			dst += 2 * sizeof(uint32_t);
+		}
+		dst += (SCREENWIDTH - SCREENWIDTH_ATARI_ST) * sizeof(uint32_t);
 	}
 }
 
