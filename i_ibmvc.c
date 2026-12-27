@@ -766,7 +766,7 @@ static void DrawSpriteNotDirect(int xcoord, int ycoord, int spritenum)
 
 //=============
 //
-// DrawTile (int xcoord, int ycoord, int charnum)
+// DrawTile (int xcoord, int ycoord, int tilenum)
 //
 // xcoord in bytes, ycoord in pixels
 //
