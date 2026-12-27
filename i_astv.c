@@ -132,6 +132,8 @@ static void SetGraphicsMode(void)
 {
 	int c;
 
+	Super(0L);
+
 	oldrez = Getrez();
 	Setscreen(-1L, -1L, 0);
 
@@ -803,7 +805,7 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 	int h;
 	int w;
 	int _tileoff = 0;
-	unsigned int _drawoff = 0;
+	uint32_t *dst = &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8)];
 
 	for (h = 0; h < PORTTILESHIGH; h++)
 	{
@@ -813,13 +815,13 @@ static void DrawPage(uint16_t *viewporttoplefttile)
 			if (src != oldtiles[_tileoff])
 			{
 				oldtiles[_tileoff] = src;
-				DrawTile16(src, &drawptr[2 * 16 * SCREENWIDTH + 2 * (16 / 8) + _drawoff]);
+				DrawTile16(src, dst);
 			}
 			_tileoff++;
-			_drawoff += (16 / 8);
+			dst += (16 / 8);
 		}
 		viewporttoplefttile += mapwwide - PORTTILESWIDE;
-		_drawoff += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
+		dst += 16 * SCREENWIDTH - (16 / 8) * PORTTILESWIDE;
 	}
 }
 
@@ -839,7 +841,7 @@ void clearPageCounter(void)
 static void VidRefresh(int pox, int poy)
 {
 	unsigned int i;
-	unsigned int screenstart = 0;
+	unsigned int screenstart;
 	uint16_t *viewporttoplefttile;
 	uint32_t *src;
 	uint8_t *dst;
@@ -994,17 +996,16 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 {
 	uint32_t *src;
 	uint32_t *dst;
-	unsigned int blocksize;
-	const unsigned int constblocksize = ((maxY - minY) * 8) * SCREENWIDTH_ATARI_ST;
+	uint32_t *pb = (uint32_t*)physbase;
+	unsigned int blocksize = ((maxY - minY) * 8) * SCREENWIDTH_ATARI_ST;
 
 	switch (dir)
 	{
 	case 0:	// move graphics down (scroll up)
 		minY *= SCREENWIDTH_ATARI_ST * 8;
 
-		src = (uint32_t*)&physbase[(minY + SCREENWIDTH_ATARI_ST * 8) * sizeof(uint32_t)];
-		dst = (uint32_t*)&physbase[minY * sizeof(uint32_t)];
-		blocksize = constblocksize;
+		src = &pb[minY + SCREENWIDTH_ATARI_ST * 8];
+		dst = &pb[minY];
 		while (blocksize--)
 		{
 			*dst++ = *src++;
@@ -1015,9 +1016,8 @@ void ScrollTextWindow(int16_t minY, int16_t maxY, int16_t dir)
 		maxY *= SCREENWIDTH_ATARI_ST * 8;
 		maxY += SCREENWIDTH_ATARI_ST * 8 - 1;
 
-		src = (uint32_t*)&physbase[(maxY - SCREENWIDTH_ATARI_ST * 8) * sizeof(uint32_t)];
-		dst = (uint32_t*)&physbase[maxY * sizeof(uint32_t)];
-		blocksize = constblocksize;
+		src = &pb[maxY - SCREENWIDTH_ATARI_ST * 8];
+		dst = &pb[maxY];
 		while (blocksize--)
 		{
 			*dst-- = *src--;

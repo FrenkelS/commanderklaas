@@ -754,7 +754,7 @@ void DrawChar(int xcoord, int ycoord, int charnum)
 	dst += SCREENWIDTH;
 	*dst = *src++;
 	dst += SCREENWIDTH;
-	*dst = *src++;
+	*dst = *src;
 }
 
 
