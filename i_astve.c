@@ -81,16 +81,34 @@ static const int16_t palette[16] =
 	0x055, // cyan
 	0x500, // red
 	0x505, // magenta
-	0x520, // brown
+	0x5a0, // brown
 	0x555, // light gray
-	0x222, // dark gray
-	0x227, // light blue
-	0x272, // light green
-	0x277, // light cyan
-	0x722, // light red
-	0x727, // light magenta
-	0x772, // yellow
-	0x777  // white
+	0xaaa, // dark gray
+	0xaaf, // light blue
+	0xafa, // light green
+	0xaff, // light cyan
+	0xfaa, // light red
+	0xfaf, // light magenta
+	0xffa, // yellow
+	0xfff  // white
+};
+
+static const uint8_t linear2ste[16] =
+{
+	0, 0x8,
+	1, 0x9,
+	2, 0xa,
+	3, 0xb,
+	4, 0xc,
+	5, 0xd,
+	6, 0xe,
+	7, 0xf
+};
+
+static const uint8_t ste2linear[16] =
+{
+	0, 2, 4, 6,	8, 0xa, 0xc, 0xe,
+	1, 3, 5, 7,	9, 0xb, 0xd, 0xf
 };
 
 
@@ -577,20 +595,24 @@ void FadeOut(void)
 {
 	int i, k;
 
-	for (k = 0; k < 8; k++)
+	for (k = 0; k < 16; k++)
 	{
-		WaitVBL(3);
+		WaitVBL((k & 1) ? 1 : 2);
 
 		for (i = 0; i < 16; i++)
 		{
 			int c = palette[i];
-			int r = ((c >> 8) & 7) - k;
-			int g = ((c >> 4) & 7) - k;
-			int b = ((c >> 0) & 7) - k;
+			int r = ste2linear[(c >> 8) & 0xf] - k;
+			int g = ste2linear[(c >> 4) & 0xf] - k;
+			int b = ste2linear[(c >> 0) & 0xf] - k;
 
 			if (r < 0) r = 0;
 			if (g < 0) g = 0;
 			if (b < 0) b = 0;
+
+			r = linear2ste[r];
+			g = linear2ste[g];
+			b = linear2ste[b];
 
 			c = (r << 8) | (g << 4) | (b << 0);
 			Setcolor(i, c);
@@ -609,20 +631,24 @@ void FadeIn(void)
 {
 	int i, k;
 
-	for (k = 0; k < 8; k++)
+	for (k = 0; k < 16; k++)
 	{
-		WaitVBL(2);
+		WaitVBL(1);
 
 		for (i = 0; i < 16; i++)
 		{
 			int c = palette[i];
-			int r = ((c >> 8) & 7);
-			int g = ((c >> 4) & 7);
-			int b = ((c >> 0) & 7);
+			int r = ste2linear[(c >> 8) & 0xf];
+			int g = ste2linear[(c >> 4) & 0xf];
+			int b = ste2linear[(c >> 0) & 0xf];
 
 			if (k < r) r = k;
 			if (k < g) g = k;
 			if (k < b) b = k;
+
+			r = linear2ste[r];
+			g = linear2ste[g];
+			b = linear2ste[b];
 
 			c = (r << 8) | (g << 4) | (b << 0);
 			Setcolor(i, c);
