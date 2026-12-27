@@ -1,5 +1,5 @@
 cd rck1
-rm rck1ast.tos
+rm keen1st.tos
 cd ..
 
 CFLAGS="-march=68000 -Ofast -fomit-frame-pointer -mfastcall -flto -fwhole-program -Wall -Wextra"
@@ -16,5 +16,5 @@ GLOBOBJS+=" i_astv.c"
 GLOBOBJS+=" endscrn.c"
 GLOBOBJS+=" cgcc.c"
 
-#m68k-atari-mintelf-gcc $GLOBOBJS $CFLAGS -o rck1/rck1ast.tos -s
-m68k-atari-mintelf-gcc -nostdlib libcmini/crt0.o $GLOBOBJS $CFLAGS -o rck1/rck1ast.tos -s -Llibcmini -lcmini -lgcc
+#m68k-atari-mintelf-gcc $GLOBOBJS $CFLAGS -o rck1/keen1st.tos -s
+m68k-atari-mintelf-gcc -nostdlib libcmini/crt0.o $GLOBOBJS $CFLAGS -o rck1/keen1st.tos -s -Llibcmini -lcmini -lgcc
